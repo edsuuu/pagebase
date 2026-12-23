@@ -98,6 +98,11 @@ fn skip_blanks(sql: &str, mut position: usize) -> Result<usize> {
     }
 }
 
+/// Se `sql` só tem espaço e comentário, sem nenhuma instrução.
+pub fn is_blank(sql: &str) -> bool {
+    skip_blanks(sql, 0).is_ok_and(|position| position == sql.len())
+}
+
 /// Um comentário pode ter outros dentro, como no PostgreSQL.
 fn comment_length(rest: &str) -> Result<usize> {
     let bytes = rest.as_bytes();

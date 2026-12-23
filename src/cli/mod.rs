@@ -15,7 +15,7 @@ use std::sync::Arc;
 use pagebase::database::{Database, Session, TransactionStatus};
 use pagebase::error::DATABASE_IN_USE;
 use pagebase::server;
-use pagebase::sql::statement_ends;
+use pagebase::sql::{is_blank, statement_ends};
 use pagebase::storage::{pager, wal};
 
 const USAGE: &str = "uso:
@@ -274,19 +274,22 @@ fn execute_input(
         if read == 0 {
             break;
         }
-        if is_interactive && !is_continuation && pending[start..].trim() == LEAVE {
+        if is_interactive && !is_continuation && is_leave(&pending[start..]) {
             return Ok(());
         }
-        if !pending[start..].contains(';') {
-            continue;
+        if pending[start..].contains(';') {
+            // ponytail: um literal de muitas linhas com `;` é relido a cada linha dele.
+            let mut done = 0;
+            for end in statement_ends(&pending) {
+                run(&pending[done..end])?;
+                done = end;
+            }
+            pending.drain(..done);
         }
-        // ponytail: um literal de muitas linhas com `;` é relido a cada linha dele.
-        let mut done = 0;
-        for end in statement_ends(&pending) {
-            run(&pending[done..end])?;
-            done = end;
+        // Um comentário depois do `;` não é começo de instrução: guardado, engoliria o `sair` seguinte.
+        if is_interactive && is_blank(&pending) {
+            pending.clear();
         }
-        pending.drain(..done);
     }
     if !is_interactive {
         // A última instrução pode vir sem `;`.
@@ -299,6 +302,14 @@ fn execute_input(
         warn("a última instrução não terminou com ; e não rodou");
     }
     Ok(())
+}
+
+/// A abertura diz que tudo termina com `;`, então `sair;` também vale.
+fn is_leave(line: &str) -> bool {
+    line.trim()
+        .trim_end_matches(';')
+        .trim_end()
+        .eq_ignore_ascii_case(LEAVE)
 }
 
 fn prompt(is_continuation: bool) -> Result<(), String> {

@@ -350,7 +350,7 @@ O projeto passou a se chamar `pagebase`, sempre em minúsculas: crate, bibliotec
 - **`cargo install --path . --locked` no lugar de `./target/release/...`**, para o comando do README ser curto e igual ao da página.
 - **O prompt só aparece quando a entrada e a saída são um terminal.** De arquivo ou pipe nada mudou. Com a saída em um arquivo, o prompt iria parar no meio do resultado.
 - **Em um terminal, o que ficou sem `;` não roda no Ctrl+D**, e um aviso diz isso. Antes rodava; ali, Ctrl+D é desistência. De arquivo, a última instrução continua podendo vir sem `;`.
-- **`sair` só vale no começo de uma instrução.** No meio dela é texto do SQL, e a saída é o Ctrl+D.
+- **`sair` só vale no começo de uma instrução.** No meio dela é texto do SQL, e a saída é o Ctrl+D. Vale também com `;` e em maiúsculas, e um comentário solto não conta como começo.
 - **Sem histórico nem edição com as setas.** Pediria uma dependência no binário ou `unsafe`, que o projeto recusa. Está nos limites.
 - **O teste do prompt usa o `python3`** para abrir o pseudoterminal: a biblioteca padrão do Rust não abre um, e uma dependência de teste só para isso pesaria mais.
 - **A mensagem de banco em uso fala em "outro processo"**, não em servidor, porque agora pode ser outro `pagebase sql`.

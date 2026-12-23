@@ -15,4 +15,4 @@ mod lexer;
 pub mod parser;
 pub mod planner;
 
-pub use lexer::statement_ends;
+pub use lexer::{is_blank, statement_ends};

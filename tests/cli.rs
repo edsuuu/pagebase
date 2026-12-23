@@ -183,6 +183,24 @@ fn sql_in_a_terminal_shows_prompts_and_leaves_with_sair() {
 }
 
 #[test]
+fn a_comment_after_the_statement_does_not_hold_the_prompt() {
+    let directory = fresh_directory("cli_comment");
+    let output = typed_in_a_terminal(
+        &directory,
+        "CREATE TABLE t (id INTEGER); -- fim\n-- oi\n/* a\nb */\nSAIR;",
+    );
+    let shown = text(&output.stdout);
+    assert!(output.status.success(), "{shown}{}", text(&output.stderr));
+    assert_eq!(
+        shown.split_once('\n').unwrap().1,
+        "pagebase> CREATE TABLE t (id INTEGER); -- fim\nCREATE TABLE\n\
+         pagebase> -- oi\n\
+         pagebase> /* a\n     ...> b */\n\
+         pagebase> SAIR;\n"
+    );
+}
+
+#[test]
 fn control_d_leaves_the_terminal_without_running_what_was_not_finished() {
     let directory = fresh_directory("cli_control_d");
     let output = typed_in_a_terminal(
