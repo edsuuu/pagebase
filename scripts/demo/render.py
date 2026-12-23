@@ -14,6 +14,8 @@ from pathlib import Path
 
 # As telas que viram print, no último estado antes da limpeza seguinte. A quarta fica só no vídeo.
 PRINTS = {0: "prompt", 1: "queda", 2: "recuperacao"}
+# A tela da queda só tem dez linhas: o resto do papel sai do print. A altura está também em site/index.html.
+PRINT_HEIGHTS = {"queda": 336}
 PROMPTS = ("$ ", "pagebase> ", "     ...> ")
 # As cores são as de site/style.css, nos dois temas.
 THEMES = {
@@ -147,6 +149,7 @@ def render(cast, output, suffix, theme):
     for screen, name in PRINTS.items():
         subprocess.run(
             [*ffmpeg, "-ss", f"{ends[screen] - 0.2:.2f}", "-i", str(video), "-frames:v", "1",
+             "-vf", f"crop=iw:{PRINT_HEIGHTS.get(name, HEIGHT)}:0:0",
              str(output / f"print-{name}{suffix}.png")],
             check=True)
     print(f"{video.name}: {duration:.1f} s, {len(events)} linhas; prints: {', '.join(PRINTS.values())}")
