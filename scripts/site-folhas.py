@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""Desenha em site/index.html os anéis da figura, a partir de um índice de verdade.
+"""Escreve em site/index.html as folhas da primeira dobra, a partir de um índice de verdade.
 
-Cria um banco temporário com o binário do jatoba, lê as páginas do índice com `jatoba inspecionar` e
+Cria um banco temporário com o binário do pagebase, lê as páginas do índice com `pagebase inspecionar` e
 reescreve o que está entre os marcadores da página. Rode da raiz do projeto, depois de compilar:
 
-    python3 scripts/site-aneis.py [caminho/do/jatoba]
+    python3 scripts/site-folhas.py [caminho/do/pagebase]
 """
-import html
-import math
 import random
 import re
 import subprocess
@@ -15,24 +13,23 @@ import sys
 import tempfile
 from pathlib import Path
 
-SPECIES = ["angico", "cedro", "cumaru", "ipe", "jatoba", "peroba", "sucupira"]
+KINDS = ["arruela", "bucha", "junta", "parafuso", "pino", "porca", "rolamento"]
 ROWS = 900
-SHOWN_PIECE = 421
+SHOWN_PIECE = 423
 PAGE = Path(__file__).resolve().parent.parent / "site" / "index.html"
 NOTES = [
-    "tabua serrada no lote sete, secagem ao ar livre",
-    "viga lavrada a mao, sem rachadura aparente",
-    "prancha com veio reto, guardada no galpao dois",
-    "peca reservada para restaurar um assoalho antigo",
-    "sobra de poda urbana, aproveitada na marcenaria",
-    "ripa aplainada, umidade conferida na entrada",
+    "caixa aberta na conferencia, contagem refeita",
+    "lote novo, guardado na prateleira do fundo",
+    "medida em polegada, separar das metricas",
+    "reservada para a manutencao da prensa dois",
+    "devolvida pela oficina, embalagem sem lacre",
+    "pedido minimo de cem unidades por caixa",
 ]
-# Raio de dentro e de fora de cada anel, da raiz (centro) para as folhas.
-RINGS = [(0, 96), (108, 240), (252, 468)]
+LEVELS = ["Folha", "Página interna", "Raiz"]
 
 
 def token(piece):
-    return f"{SPECIES[piece % len(SPECIES)]}-{piece:04d}"
+    return f"{KINDS[piece % len(KINDS)]}-{piece:04d}"
 
 
 def run(binary, *arguments, text=None):
@@ -47,16 +44,16 @@ def build_database(binary, directory):
     pieces = list(range(1, ROWS + 1))
     chance.shuffle(pieces)
     lines = [
-        "CREATE TABLE madeira (id INTEGER PRIMARY KEY, ficha TEXT);",
-        "CREATE INDEX madeira_ficha ON madeira (ficha);",
+        "CREATE TABLE estoque (id INTEGER PRIMARY KEY, ficha TEXT);",
+        "CREATE INDEX estoque_ficha ON estoque (ficha);",
         "BEGIN;",
     ]
     for piece in pieces:
         note = "; ".join(chance.sample(NOTES, 3))
-        lines.append(f"INSERT INTO madeira VALUES ({piece}, '{token(piece)} {note}');")
+        lines.append(f"INSERT INTO estoque VALUES ({piece}, '{token(piece)} {note}');")
     lines.append("COMMIT;")
     run(binary, "sql", "--dados", directory, text="\n".join(lines))
-    # Abrir de novo copia o WAL para jatoba.db, de onde `inspecionar --pagina` lê.
+    # Abrir de novo copia o WAL para pagebase.db, de onde `inspecionar --pagina` lê.
     run(binary, "sql", "--dados", directory, "-c", "SELECT 1")
 
 
@@ -80,7 +77,7 @@ def read_page(binary, directory, number):
 
 def read_tree(binary, directory):
     catalog = run(binary, "inspecionar", "--dados", directory, "--pagina", "1")
-    root = int(re.search(r"\('indice', 'madeira_ficha', 'madeira', (\d+),", catalog).group(1))
+    root = int(re.search(r"\('indice', 'estoque_ficha', 'estoque', (\d+),", catalog).group(1))
 
     def walk(number, low, high):
         node = read_page(binary, directory, number)
@@ -112,95 +109,60 @@ def path_to(node, key):
     return path
 
 
-def grain(angle):
-    """Ondulação do tronco: a mesma em todos os anéis, para eles não se cruzarem."""
+def pages_of(tree, level):
+    return [node for node in all_nodes(tree) if node["level"] == level]
+
+
+def row(node, position, key):
+    """Uma linha da folha: no nó interno, o limite de baixo e a página filha; na folha, a chave."""
+    word, child = node["cells"][position]
+    if child is None:
+        return f"<li{' class=lida' if word == key else ''}>{word}</li>"
+    follows = node["cells"][position + 1][0] if position + 1 < len(node["cells"]) else node["high"]
+    is_read = key is not None and word <= key and (follows == "" or key < follows)
+    limit = f"≥ {word}" if word else "menor chave"
     return (
-        1
-        + 0.020 * math.sin(2 * angle + 0.7)
-        + 0.012 * math.sin(5 * angle + 2.1)
-        + 0.005 * math.sin(13 * angle)
+        f"<li{' class=lida' if is_read else ''} data-filho={child}>{limit} <span>p. {child}</span></li>"
     )
 
 
-def point(radius, angle):
-    reach = radius * grain(angle)
-    return f"{500 + reach * math.sin(angle):.1f} {500 - reach * math.cos(angle):.1f}"
-
-
-def sector(inner, outer, start, end):
-    steps = max(2, int((end - start) / 0.04) + 1)
-    angles = [start + (end - start) * i / steps for i in range(steps + 1)]
-    points = [point(outer, a) for a in angles]
-    if inner:
-        points += [point(inner, a) for a in reversed(angles)]
-    return "M" + "L".join(points) + "Z"
-
-
-def draw(tree, shown):
-    total = len(tree["keys"])
-    depth = tree["level"]
-    leaves = sum(1 for node in all_nodes(tree) if node["level"] == 0)
-    inner = sum(1 for node in all_nodes(tree) if node["level"] == 1)
-    lit = {node["page"] for node in shown}
-    shapes = []
-
-    def place(node, start):
-        end = start + 2 * math.pi * len(node["keys"]) / total
-        ring = depth - node["level"]
-        low_radius, high_radius = RINGS[ring]
-        outer = high_radius
-        if node["level"] == 0:
-            # A folha enche o setor de dentro para fora, na proporção do que a página tem ocupado.
-            shapes.append(f'<path class="livre" d="{sector(low_radius, high_radius, start, end)}"/>')
-            outer = low_radius + (high_radius - low_radius) * node["fill"]
-        if ring == 0:
-            end = start + 2 * math.pi
-        classes = f"pagina n{ring}" + (" lida" if node["page"] in lit else "")
-        shapes.append(
-            f'<path class="{classes}" data-pagina="{node["page"]}" '
-            f'data-de="{node["low"]}" data-ate="{node["high"]}" data-chaves="{len(node["cells"])}" '
-            f'data-cheia="{round(100 * node["fill"])}" data-primeira="{node["keys"][0]}" '
-            f'data-ultima="{node["keys"][-1]}" d="{sector(low_radius, outer, start, end)}"/>'
+def draw_level(tree, read, key):
+    """Um nível inteiro da árvore como formulário contínuo: as páginas na ordem das chaves."""
+    lines, sheets, feed = 0, [], None
+    for node in pages_of(tree, read["level"]):
+        items = [f'<li class="borda">página {node["page"]}</li>']
+        lines += 1
+        for position in range(len(node["cells"])):
+            items.append(row(node, position, key if node is read else None))
+            if "class=lida" in items[-1]:
+                feed = lines
+            lines += 1
+        sheets.append(
+            f'<ol class="pagina" data-pagina="{node["page"]}" data-cheia="{round(100 * node["fill"])}">'
+            + "".join(items)
+            + "</ol>"
         )
-        for child in node["children"]:
-            start = place(child, start)
-        return end
-
-    place(tree, 0.0)
-    bark = sector(0, 482, 0, 2 * math.pi)
-    description = (
-        f"Corte de tronco. No centro, a página raiz do índice; no anel do meio, {inner} páginas "
-        f"internas; no anel de fora, {leaves} folhas com {total} chaves. O caminho da raiz até a "
-        "folha procurada aparece em dourado."
-    )
+    noun = "chaves" if read["level"] == 0 else "filhos"
     return "\n".join(
         [
-            '<svg id="aneis" viewBox="0 0 1000 1000" role="img" aria-labelledby="aneis-nome aneis-texto">',
-            '<title id="aneis-nome">O índice madeira_ficha desenhado como os anéis de um tronco</title>',
-            f'<desc id="aneis-texto">{html.escape(description)}</desc>',
-            f'<path class="casca" d="{bark}"/>',
-            *shapes,
-            '<text x="500" y="492" class="rotulo">raiz</text>',
-            f'<text x="500" y="534" class="rotulo numero">p. {tree["page"]}</text>',
-            "</svg>",
+            '<div class="nivel">',
+            f'<p class="cabeca"><b>{LEVELS[read["level"]]}</b> <span class="numero">p. {read["page"]}</span>'
+            f'<small>{len(read["cells"])} {noun}, {round(100 * read["fill"])}% ocupada</small></p>',
+            f'<div class="janela" aria-hidden="true"><div class="formulario" style="--avanco: {feed}">',
+            *sheets,
+            "</div></div>",
+            "</div>",
         ]
     )
 
 
-def describe(path):
-    names = {2: "Raiz", 1: "Página interna", 0: "Folha"}
-    items = []
-    for node in path:
-        keys = len(node["cells"])
-        if node["level"]:
-            what = f"{keys} filhos, {round(100 * node['fill'])}% ocupada"
-        else:
-            what = f"{keys} chaves, de {node['keys'][0]} a {node['keys'][-1]}"
-        items.append(
-            f"<li><b>{names[node['level']]}</b> <span class=\"numero\">p. {node['page']}</span>"
-            f"<small>{what}</small></li>"
-        )
-    return "\n".join(items)
+def draw_strip(tree, leaf):
+    """As folhas em miniatura: largura pela quantidade de chaves, altura cheia pela ocupação."""
+    return "".join(
+        f'<i{" class=lida" if node is leaf else ""} style="--chaves: {len(node["cells"])}; '
+        f'--cheia: {round(100 * node["fill"])}%"></i>'
+        for node in pages_of(tree, 0)
+    )
 
 
 def replace(text, name, content):
@@ -211,32 +173,34 @@ def replace(text, name, content):
 
 
 def main():
-    binary = sys.argv[1] if len(sys.argv) > 1 else "target/release/jatoba"
+    binary = sys.argv[1] if len(sys.argv) > 1 else "target/release/pagebase"
     binary = str(Path(binary).resolve())
-    with tempfile.TemporaryDirectory(prefix="jatoba-aneis-") as directory:
+    with tempfile.TemporaryDirectory(prefix="pagebase-folhas-") as directory:
         build_database(binary, directory)
         tree = read_tree(binary, directory)
         key = token(SHOWN_PIECE)
-        query = f"SELECT id FROM madeira WHERE ficha >= '{key} ' AND ficha < '{key}!'"
+        query = f"SELECT id FROM estoque WHERE ficha BETWEEN '{key} ' AND '{key}!'"
         plan = run(binary, "sql", "--dados", directory, "-c", f"EXPLAIN {query}")
-        assert "pelo índice madeira_ficha" in plan, plan
+        assert "pelo índice estoque_ficha" in plan, plan
         assert f" {SHOWN_PIECE}\n" in run(binary, "sql", "--dados", directory, "-c", query)
 
-    assert tree["level"] == 2, f"a figura tem três anéis e a árvore tem {tree['level'] + 1} níveis"
+    assert tree["level"] == 2, f"a página mostra três níveis e a árvore tem {tree['level'] + 1}"
     assert tree["keys"] == sorted(token(piece) for piece in range(1, ROWS + 1))
-    # A mesma regra que a página usa para achar o caminho, conferida para todas as peças.
     for piece in range(1, ROWS + 1):
         assert token(piece) in path_to(tree, token(piece))[-1]["keys"], token(piece)
 
     path = path_to(tree, key)
     pages = sum(1 for _ in all_nodes(tree))
     text = PAGE.read_text()
-    assert f"ficha &gt;= '{key} '" in text, f"a consulta escrita na página não procura {key}"
-    text = replace(text, "aneis", draw(tree, path))
-    text = replace(text, "caminho", describe(path))
-    text = replace(text, "total", f"<p class=\"nota\">{len(path)} páginas lidas, de {pages} do índice.</p>")
+    assert f"'{key} '" in text, f"a consulta escrita na página não procura {key}"
+    position = tree["keys"].index(key) + 1
+    assert f'max="{ROWS}" value="{position}"' in text, f"o controle deve começar em {position}"
+    text = replace(text, "folhas", "\n".join(draw_level(tree, node, key) for node in path))
+    text = replace(text, "tira", draw_strip(tree, path[-1]))
+    numbers = ", ".join(str(node["page"]) for node in path)
+    text = replace(text, "total", f"Páginas lidas: {numbers}. São {len(path)}, de {pages} do índice.")
     PAGE.write_text(text)
-    print(f"{PAGE.name}: {pages} páginas, {ROWS} chaves, caminho {[n['page'] for n in path]}")
+    print(f"{PAGE.name}: {pages} páginas, {ROWS} chaves, posição {position}, caminho {numbers}")
 
 
 if __name__ == "__main__":

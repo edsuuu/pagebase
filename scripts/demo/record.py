@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Grava um programa por pseudoterminal, com a saída e o instante de cada trecho (asciinema v2).
 
-    record.py sessao SAIDA.cast -- COMANDO [ARG...]
+    record.py sessao SAIDA.cast -- COMANDO [ARG...]    # digita digitado.sql no prompt do pagebase
     record.py tab SAIDA.cast    # Tab dentro de transação no psql real; sai com 1 se falhar
 
 Só biblioteca padrão, Python 3.9. O modo tab sobe o servidor de target/release na porta 4220 e
@@ -25,9 +25,11 @@ import threading
 import time
 from pathlib import Path
 
-COLUMNS, ROWS = 100, 28
+COLUMNS, ROWS = 92, 28
 SERVER_PORT, PROXY_PORT = 4220, 4221
 REPOSITORY = Path(__file__).resolve().parents[2]
+TYPED = Path(__file__).with_name("digitado.sql")
+PROMPT_END = "> "
 
 
 class Recording:
@@ -81,10 +83,21 @@ class Recording:
         Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def type_line(recording, line):
+    recording.drain(0.6)
+    for key in line:
+        recording.send(key)
+        recording.drain(0.03)
+    recording.send("\r")
+
+
 def record_session(path, argv):
     recording = Recording(argv, dict(os.environ))
+    lines = TYPED.read_text(encoding="utf-8").splitlines()
     while recording.read(1):
-        pass
+        # Só há prompt enquanto o `pagebase sql` espera uma linha.
+        if lines and recording.output.endswith(PROMPT_END):
+            type_line(recording, lines.pop(0))
     status = os.waitpid(recording.pid, 0)[1]
     recording.save(path)
     sys.stdout.write(recording.output.replace("\r\n", "\n"))
@@ -129,9 +142,9 @@ def start_proxy(sent_by_client):
 def check_tab(path):
     psql = shutil.which("psql") or "/opt/homebrew/opt/libpq/bin/psql"
     sent = bytearray()
-    with tempfile.TemporaryDirectory(prefix="jatoba-db-", dir="/tmp") as work:
+    with tempfile.TemporaryDirectory(prefix="pagebase-", dir="/tmp") as work:
         server = subprocess.Popen(
-            [str(REPOSITORY / "target/release/jatoba"), "servir", "--dados", f"{work}/meubanco"],
+            [str(REPOSITORY / "target/release/pagebase"), "servir", "--dados", f"{work}/meubanco"],
             stdout=subprocess.PIPE,
         )
         proxy = None

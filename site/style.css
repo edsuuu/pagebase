@@ -1,46 +1,45 @@
-/* jatoba-db: tokens, componentes e página. Madeira escura e dourado de resina; no claro, branco neutro. */
+/* pagebase: tokens, componentes e página. Papel de formulário contínuo: faixas verdes de três linhas, furos na
+   margem e tinta quase preta. No escuro, o verde do papel vira a cor de destaque. */
 
 @font-face {
-  font-family: "Fraunces";
-  src: url("fonts/fraunces-latin-600-normal.woff2") format("woff2");
-  font-weight: 600;
+  font-family: "IBM Plex Mono";
+  src: url("fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+  font-weight: 500 700;
   font-display: swap;
 }
 
 /* Tokens */
 :root {
-  color-scheme: dark light;
+  color-scheme: light dark;
 
-  --fundo: #16100b;
-  --superficie: #221912;
-  --borda: #4b3a2a;
-  --texto: #f4eee5;
-  --texto-suave: #c4b5a2;
-  --resina: #f0bd4f;
+  --papel: #fcfdfa;
+  --faixa: #dcefdd;
+  --tinta: #0f1920;
+  --tinta-suave: #475a4f;
+  --verde: #125a2e;
+  --furo: #cbd8cd;
+  --furo-borda: #9aac9e;
+  --corte: #8fa594;
+  --linha-fina: #c3d3c6;
+  /* Linha lida: impressa em negativo. */
+  --lida: #0f1920;
+  --sobre-lida: #fcfdfa;
 
-  /* A madeira é a mesma nos dois temas. */
-  --casca: #2e1c10;
-  --cerne: #5c2a15;
-  --miolo: #763f21;
-  --alburno: #8c5a35;
-  --resina-viva: #f4bc3f;
-  --sobre-resina: #1c1207;
-  --na-madeira: #fff6e8;
-
-  --terminal: #1d150f;
-  --terminal-texto: #efe6da;
-  --terminal-suave: #bba994;
-
-  --titulo: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --fonte: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --corpo: system-ui, -apple-system, "Segoe UI", sans-serif;
-  --codigo: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --letra-pequena: 0.875rem;
   --letra: 1.0625rem;
   --letra-grande: 1.25rem;
-  --titulo-3: 1.375rem;
-  --titulo-2: clamp(1.75rem, 1.3rem + 1.9vw, 2.75rem);
-  --titulo-1: clamp(2.375rem, 1.5rem + 3.5vw, 4.25rem);
+  --titulo-3: 1.25rem;
+  --titulo-2: clamp(1.75rem, 1.2rem + 2.2vw, 3.25rem);
+  --titulo-1: clamp(2.375rem, 1rem + 5.1vw, 5.25rem);
 
   --e1: 0.25rem;
   --e2: 0.5rem;
@@ -50,20 +49,27 @@
   --e6: 4rem;
   --e7: 6rem;
 
-  --raio: 6px;
+  /* Uma linha da listagem. A faixa tem três e a distância entre furos, uma e meia. */
+  --l: 1.625rem;
+  --margem-furos: 1.5rem;
   --leitura: 62ch;
-  --duracao: 220ms;
+  --avanco-papel: 520ms;
   --curva: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
   :root {
-    --fundo: #fdfdfc;
-    --superficie: #f2f1ef;
-    --borda: #d5d1cb;
-    --texto: #1f1712;
-    --texto-suave: #584c43;
-    --resina: #7a5200;
+    --papel: #0c130f;
+    --faixa: #15251a;
+    --tinta: #e6f0e6;
+    --tinta-suave: #a5b9a9;
+    --verde: #a8dfb0;
+    --furo: #050806;
+    --furo-borda: #3d5243;
+    --corte: #5b7562;
+    --linha-fina: #2b3d30;
+    --lida: #a8dfb0;
+    --sobre-lida: #0c130f;
   }
 }
 
@@ -72,229 +78,223 @@
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body {
   margin: 0;
-  background: var(--fundo);
-  color: var(--texto);
+  background: var(--papel);
+  color: var(--tinta);
   font: var(--letra)/1.6 var(--corpo);
 }
 h1, h2, h3 {
-  font-family: var(--titulo);
-  font-weight: 600;
+  font-family: var(--fonte);
+  font-weight: 500;
   line-height: 1.08;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.045em;
+  word-spacing: -0.15em;
   text-wrap: balance;
   margin: 0;
 }
-h1 { font-size: var(--titulo-1); }
+h1 { font-size: var(--titulo-1); line-height: 0.98; letter-spacing: -0.06em; }
 h2 { font-size: var(--titulo-2); }
-h3 { font-size: var(--titulo-3); }
+h3 { font-size: var(--titulo-3); letter-spacing: -0.02em; }
 p { margin: 0; max-width: var(--leitura); }
-a { color: var(--resina); text-underline-offset: 0.2em; }
+a { color: var(--verde); text-underline-offset: 0.2em; }
 a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 2px solid var(--resina); outline-offset: 3px; }
-code { font-family: var(--codigo); font-size: 0.9em; overflow-wrap: anywhere; }
+:focus-visible { outline: 3px solid var(--verde); outline-offset: 3px; }
+code { font-family: var(--fonte); font-size: 0.94em; overflow-wrap: anywhere; }
 [hidden] { display: none !important; }
 
 .pular { position: absolute; left: var(--e3); top: -10rem; }
-.pular:focus { top: var(--e2); background: var(--fundo); padding: var(--e2) var(--e3); z-index: 2; }
+.pular:focus { top: var(--e2); background: var(--papel); padding: var(--e2) var(--e3); z-index: 2; }
 
 .largura { width: min(100% - 2 * var(--e3), 78rem); margin-inline: auto; }
+
+/* Papel: faixas e furos. Quem usa alinha o texto em --l. */
+.papel, .formulario {
+  background:
+    radial-gradient(circle at center, var(--furo) 0 4px, var(--furo-borda) 4px 5px, transparent 5.5px)
+      left top / var(--margem-furos) calc(1.5 * var(--l)) repeat-y,
+    radial-gradient(circle at center, var(--furo) 0 4px, var(--furo-borda) 4px 5px, transparent 5.5px)
+      right top / var(--margem-furos) calc(1.5 * var(--l)) repeat-y,
+    repeating-linear-gradient(var(--faixa) 0 calc(3 * var(--l)), transparent 0 calc(6 * var(--l)))
+    var(--papel);
+}
 
 /* Cabeçalho */
 .topo {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--e2) var(--e4);
-  padding-block: var(--e3);
-  border-bottom: 1px solid var(--borda);
+  gap: 0 var(--e4);
+  padding-block: var(--e2);
 }
-.marca { font: 600 1.375rem var(--titulo); color: var(--texto); text-decoration: none; }
+.marca { display: flex; align-items: center; gap: 0.6rem; font: 500 1.375rem var(--fonte); letter-spacing: -0.04em; color: var(--tinta); text-decoration: none; padding-block: var(--e2); }
+.marca svg { width: 1.75rem; height: 1.75rem; }
+.marca .folha { fill: var(--papel); stroke: var(--tinta); }
+.marca .banda { fill: var(--verde); }
+.marca .ponto { fill: var(--tinta); }
 .topo nav { display: flex; flex-wrap: wrap; gap: 0 var(--e4); }
 .topo nav a { display: inline-block; padding-block: var(--e2); }
 
-/* Primeira dobra: texto e consulta à esquerda, o tronco à direita. */
-.dobra {
-  display: grid;
-  grid-template-areas: "chamada" "tronco" "consulta";
-  gap: var(--e4);
-  padding-block: var(--e4) var(--e6);
+/* Primeira dobra */
+.dobra { padding-block: var(--e3) var(--e6); }
+.chamada p { max-width: 74ch; margin-top: var(--e3); font-size: var(--letra-grande); line-height: 1.45; color: var(--tinta-suave); text-wrap: pretty; }
+
+/* O controle corre embaixo das folhas em miniatura: a posição dele é a da chave no índice. */
+.procura { margin-top: var(--e3); }
+.procura label { font-weight: 600; }
+.procura .legenda { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--e4); }
+.procura output { font-family: var(--fonte); font-weight: 500; color: var(--verde); }
+.tira { display: flex; align-items: flex-end; height: 2.5rem; margin-top: var(--e2); padding-inline: 0.75rem; }
+.tira i {
+  flex: var(--chaves) 1 0;
+  height: 100%;
+  min-width: 0;
+  border-inline: 1px solid var(--papel);
+  background: linear-gradient(to top, var(--corte) var(--cheia), var(--faixa) 0);
 }
-.chamada { grid-area: chamada; }
-.chamada p { margin-top: var(--e3); font-size: var(--letra-grande); line-height: 1.5; color: var(--texto-suave); }
-.tronco { grid-area: tronco; margin: 0; }
-.tronco svg { display: block; width: 100%; height: auto; max-height: 82vh; margin-inline: auto; }
-.tronco figcaption { margin-top: var(--e3); font-size: var(--letra-pequena); color: var(--texto-suave); text-align: center; }
-.tronco figcaption p { margin-inline: auto; }
-.consulta { grid-area: consulta; align-self: start; min-width: 0; }
+.tira .lida { position: relative;  background: linear-gradient(to top, var(--lida) var(--cheia), var(--faixa) 0); outline: 2px solid var(--lida); }
+.procura input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 2.75rem; margin: 0; background: transparent; cursor: ew-resize; }
+.procura input::-webkit-slider-runnable-track { height: 3px; background: var(--tinta); }
+.procura input::-moz-range-track { height: 3px; background: var(--tinta); }
+.procura input::-webkit-slider-thumb { -webkit-appearance: none; width: 1.5rem; height: 1.5rem; margin-top: calc(1.5px - 0.75rem); border: 3px solid var(--papel); border-radius: 50%; background: var(--verde); box-shadow: 0 0 0 2px var(--tinta); }
+.procura input::-moz-range-thumb { width: 1.125rem; height: 1.125rem; border: 3px solid var(--papel); border-radius: 50%; background: var(--verde); box-shadow: 0 0 0 2px var(--tinta); }
 
-@media (min-width: 60rem) {
-  .dobra {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-areas: "chamada tronco" "consulta tronco";
-    grid-template-rows: auto 1fr;
-    column-gap: var(--e5);
-    padding-top: var(--e5);
-  }
-  .chamada h1 { font-size: clamp(2.25rem, 0.6rem + 2.8vw, 3.25rem); }
-  .consulta .peca { margin-top: 0; }
-  .consulta .caminho { margin-top: var(--e3); }
-}
-
-/* Os anéis */
-.casca { fill: var(--casca); }
-.pagina {
-  stroke: var(--casca);
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-  transition: fill var(--duracao) var(--curva);
-}
-.pagina.n0 { fill: var(--cerne); }
-.pagina.n1 { fill: var(--miolo); }
-.pagina.n2 { fill: var(--alburno); }
-.pagina:hover { filter: brightness(1.18); }
-.livre { fill: #4a2e1b; stroke: var(--casca); stroke-width: 2.5; }
-/* Raiz, depois a página interna, depois a folha: a ordem em que o banco lê. */
-.pagina.lida { fill: var(--resina-viva); stroke: var(--sobre-resina); stroke-width: 3.5; }
-.pagina.n1.lida { transition-delay: var(--duracao); }
-.pagina.n2.lida { transition-delay: calc(2 * var(--duracao)); }
-.rotulo { font: 600 40px var(--titulo); fill: var(--na-madeira); text-anchor: middle; pointer-events: none; }
-.rotulo.numero { font: 600 32px var(--codigo); }
-.pagina.n0.lida ~ .rotulo { fill: var(--sobre-resina); }
-.com-js .pagina { cursor: pointer; }
-
-/* Controles */
-.peca { margin-top: var(--e4); }
-.peca label { display: block; font-weight: 600; }
-.peca output { font-family: var(--codigo); color: var(--resina); }
-.peca input { width: 100%; height: 2.75rem; margin: 0; accent-color: var(--resina); }
-
-.sql {
-  margin: var(--e2) 0 0;
-  padding: var(--e3);
-  background: var(--terminal);
-  color: var(--terminal-texto);
-  border: 1px solid var(--borda);
-  border-radius: var(--raio);
-  font: var(--letra-pequena)/1.6 var(--codigo);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-/* O caminho lido, página por página */
-.caminho { list-style: none; margin: var(--e4) 0 0; padding: 0; }
-.caminho li {
+/* A leitura: do comando à raiz, da raiz à folha */
+.leitura { display: grid; gap: var(--l); margin-top: var(--e2); }
+.leitura > * { min-width: 0; }
+.nivel { position: relative; --cabeca: calc(2 * var(--l)); --antes: 2; }
+.cabeca {
   display: grid;
   grid-template-columns: 1fr auto;
-  column-gap: var(--e3);
-  padding: var(--e2) 0 var(--e2) var(--e3);
-  border-left: 4px solid var(--resina-viva);
+  align-content: center;
+  height: var(--cabeca);
+  padding-inline: var(--margem-furos);
+  border: 2px solid var(--tinta);
+  background: var(--papel);
+  line-height: 1.3;
 }
-.caminho li + li { border-top: 1px solid var(--borda); }
-.caminho small { grid-column: 1 / -1; color: var(--texto-suave); font-size: var(--letra-pequena); }
-.numero { font-family: var(--codigo); font-variant-numeric: tabular-nums; }
-.nota { margin-top: var(--e2); color: var(--texto-suave); font-size: var(--letra-pequena); }
+.cabeca small { grid-column: 1 / -1; color: var(--tinta-suave); font-size: 0.8125rem; }
+.janela { height: calc(7 * var(--l)); overflow: hidden; border: solid var(--tinta); border-width: 0 2px 2px; }
+.formulario {
+  /* Papel em branco antes da primeira linha e depois da última: um período inteiro das faixas. */
+  padding: calc(6 * var(--l)) var(--margem-furos);
+  transform: translateY(calc((var(--antes) - 6 - var(--avanco)) * var(--l)));
+  transition: transform var(--avanco-papel) var(--curva);
+}
+/* A ordem em que o banco lê */
+.nivel:nth-of-type(2) .formulario { transition-delay: 120ms; }
+.nivel:nth-of-type(3) .formulario { transition-delay: 240ms; }
+.formulario ol { list-style: none; margin: 0; padding: 0; }
+.formulario li {
+  display: flex;
+  justify-content: space-between;
+  height: var(--l);
+  padding-inline: 0.4rem;
+  font: 0.8125rem/var(--l) var(--fonte);
+  white-space: nowrap;
+}
+/* O picote entre uma página e a seguinte */
+.formulario .borda { margin-inline: calc(-1 * var(--margem-furos)); padding-inline: calc(var(--margem-furos) + 0.4rem); border-top: 2px dashed var(--corte); color: var(--tinta-suave); }
+.formulario .lida { background: var(--lida); color: var(--sobre-lida); font-weight: 500; }
+/* Da linha lida ao cabeçalho da página que ela aponta */
+.nivel::before { content: ""; position: absolute; background: var(--tinta); left: 3rem; width: 2px; bottom: 100%; height: var(--l); }
+.procura .nota { max-width: none; }
+.nota { color: var(--tinta-suave); font-size: var(--letra-pequena); }
 
-/* Terminal */
-.terminal {
-  margin: 0;
-  min-width: 0;
-  background: var(--terminal);
-  color: var(--terminal-texto);
-  border: 1px solid var(--borda);
-  border-radius: var(--raio);
+@media (max-width: 47.99rem) {
+  :root { --e7: 4rem; }
+  .janela { height: calc(5 * var(--l)); }
 }
-.terminal figcaption {
-  padding: var(--e2) var(--e3);
-  border-bottom: 1px solid #4b3a2a;
-  color: var(--terminal-suave);
-  font-size: var(--letra-pequena);
+@media (min-width: 48rem) {
+  .leitura { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--e4); }
+  .leitura .listagem { grid-column: 1 / -1; }
+  .leitura .nivel { --margem-furos: 1.25rem; }
+  .formulario li { padding-inline: 0.25rem; font-size: 0.75rem; }
+  .nivel::before { left: auto; right: 100%; bottom: auto; top: calc(var(--l) - 1px); width: var(--e4); height: 2px; }
+  .listagem + .nivel::before { left: 3rem; right: auto; top: auto; bottom: 100%; width: 2px; height: var(--l); }
 }
-.terminal pre {
+@media (min-width: 80rem) {
+  .leitura { grid-template-columns: 1.45fr 1fr 1fr 1fr; column-gap: 2.25rem; align-items: start; }
+  .leitura .listagem { grid-column: auto; }
+  .leitura .nivel { --margem-furos: 1.5rem; }
+  .formulario li { font-size: 0.8125rem; }
+  /* Cada folha desce até o cabeçalho ficar na altura da linha que aponta para ela. */
+  .nivel:nth-of-type(2) { margin-top: calc(3.5 * var(--l)); }
+  .nivel:nth-of-type(3) { margin-top: calc(7 * var(--l)); }
+  .nivel::before, .listagem + .nivel::before { left: auto; right: 100%; bottom: auto; top: calc(var(--l) - 1px); width: 2.25rem; height: 2px; }
+}
+
+/* Listagem: qualquer texto de terminal, no mesmo papel */
+.listagem { margin: 0; min-width: 0; border: 2px solid var(--tinta); }
+.listagem figcaption { padding: var(--e2) var(--margem-furos); border-bottom: 2px solid var(--tinta); font-size: var(--letra-pequena); }
+.listagem pre {
   margin: 0;
-  padding: var(--e3);
+  /* A margem dos furos é borda: o texto comprido rola por dentro dela. */
+  border: solid transparent;
+  border-width: 0 var(--margem-furos);
+  background-origin: border-box;
+  padding: var(--l) 0.4rem;
   overflow-x: auto;
-  font: 0.75rem/1.55 var(--codigo);
+  font: 0.8125rem/var(--l) var(--fonte);
 }
-@media (min-width: 40rem) {
-  .terminal pre { font-size: 0.8125rem; }
-}
-.terminal pre:focus-visible { outline-offset: -3px; }
-.terminal b { color: #f4bc3f; font-weight: 600; }
-.terminal i { color: var(--terminal-suave); font-style: normal; }
+.listagem pre:focus-visible, .listagem > a:focus-visible, .listagem summary:focus-visible { outline-offset: -3px; }
+.listagem b { color: var(--verde); font-weight: 500; }
+.listagem i { color: var(--tinta-suave); font-style: normal; }
+.quebra pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
-/* Vídeo e prints da gravação */
-.terminal video, .terminal img { display: block; width: 100%; height: auto; }
-.terminal > a { display: block; }
-.terminal > a:focus-visible { outline-offset: -3px; }
-.terminal .legenda { max-width: none; padding: var(--e3); color: var(--terminal-suave); font-size: var(--letra-pequena); }
-.terminal summary { padding: var(--e2) var(--e3); border-top: 1px solid #4b3a2a; color: #f4bc3f; cursor: pointer; }
-.terminal summary:focus-visible { outline-offset: -3px; }
-.terminal details pre { max-height: 24rem; overflow: auto; }
-.estreito { max-width: 44rem; }
+/* Vídeo e prints da gravação, um de cada por tema */
+.listagem video, .listagem img { display: block; width: 100%; height: auto; }
+.listagem > a { display: block; }
+.listagem .legenda { max-width: none; padding: var(--e3) var(--margem-furos); border-top: 2px solid var(--tinta); color: var(--tinta-suave); font-size: var(--letra-pequena); }
+.listagem summary { padding: var(--e2) var(--margem-furos); border-top: 1px solid var(--linha-fina); color: var(--verde); cursor: pointer; }
+.listagem details pre { max-height: 24rem; overflow: auto; }
 
-/* Queda: o terminal ao lado da ordem do commit */
-.queda { padding-block: var(--e7); border-top: 1px solid var(--borda); display: grid; gap: var(--e5); }
-.queda > * { min-width: 0; }
-.queda h2 + p { margin-top: var(--e3); }
+/* Seções: o picote separa uma da outra. */
+main > section { padding-block: var(--e7); }
+.picote { border: 0; border-top: 2px dashed var(--corte); margin: 0; }
+section > * { min-width: 0; }
+.intro { margin-top: var(--e3); }
+
+.queda { display: grid; gap: var(--e5); }
 .passos { margin: var(--e4) 0 0; padding: 0; list-style: none; counter-reset: passo; }
-.passos li { counter-increment: passo; position: relative; padding: 0 0 var(--e4) var(--e5); }
-.passos li::before {
-  content: counter(passo);
-  position: absolute;
-  left: 0;
-  top: -0.1em;
-  font: 600 var(--titulo-3) var(--titulo);
-  color: var(--resina);
-}
-.passos li:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  left: 0.35rem;
-  top: 2rem;
-  bottom: 0.4rem;
-  border-left: 2px solid var(--borda);
-}
-@media (min-width: 60rem) {
+.passos li { counter-increment: passo; display: grid; grid-template-columns: 2.5rem 1fr; padding-block: var(--e3); border-top: 1px solid var(--linha-fina); }
+.passos li::before { content: counter(passo); font: 500 1.75rem/1 var(--fonte); color: var(--verde); }
+@media (min-width: 64rem) {
   .queda { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+  .queda h2 { grid-column: 1 / -1; font-size: clamp(2.5rem, 4.4vw, 4.25rem); }
 }
 
-/* psql: faixa em outra superfície, terminal largo */
-.faixa { background: var(--superficie); border-block: 1px solid var(--borda); padding-block: var(--e7); }
-.psql { display: grid; gap: var(--e4); }
-.psql > * { min-width: 0; }
-.lado-a-lado { display: grid; gap: var(--e3); }
-@media (min-width: 60rem) {
-  .lado-a-lado { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.sql { display: grid; gap: var(--e4); }
+@media (min-width: 64rem) {
+  .sql { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .sql .intro { margin-top: 0; }
+  .sql .print { grid-column: 1 / -1; }
+  .sql .erro { align-self: stretch; display: flex; flex-direction: column; }
+  .sql .erro pre { flex: 1; }
 }
 
-/* Provas: uma linha por prova, o número grande à frente. */
-.provas { padding-block: var(--e7); }
-.provas h2 + p { margin-top: var(--e3); }
-.provas dl { margin: var(--e5) 0 0; border-top: 2px solid var(--texto); }
-.provas dl > div { display: grid; gap: var(--e1) var(--e5); padding-block: var(--e4); border-bottom: 1px solid var(--borda); }
-.provas dt { font: 600 var(--titulo-2) / 1 var(--titulo); color: var(--resina); font-variant-numeric: lining-nums; }
+/* Provas: o total impresso no papel, uma faixa por prova. */
+.provas dl { margin: var(--e5) 0 0; border: 2px solid var(--tinta); }
+.provas dl > div { display: grid; gap: var(--e1) var(--e5); padding: var(--e4) calc(var(--margem-furos) + 0.4rem); }
+.provas dl > div:nth-child(odd) { background: var(--faixa); }
+.provas dt { font: 500 var(--titulo-2) / 1 var(--fonte); letter-spacing: -0.06em; }
 .provas dd { margin: 0; }
 @media (min-width: 48rem) {
-  .provas dl > div { grid-template-columns: 18rem minmax(0, 1fr); align-items: baseline; }
+  .provas dl > div { grid-template-columns: 21rem minmax(0, 1fr); align-items: center; }
+}
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .provas dl > div { grid-template-columns: 15rem minmax(0, 1fr); }
 }
 
-/* Começar */
-.comecar { display: grid; gap: var(--e5); padding-block: var(--e7); border-top: 1px solid var(--borda); }
-.comecar > * { min-width: 0; }
+.comecar { display: grid; gap: var(--e5); }
+.comecar .listagem { margin-top: var(--e4); }
+.comecar h3:not(:first-child) { margin-top: var(--e5); }
 .comecar p { margin-top: var(--e3); }
-.comecar .terminal { margin-top: var(--e4); }
 .comecar ul { margin: var(--e3) 0 0; padding-left: 1.2em; max-width: var(--leitura); }
-@media (min-width: 60rem) {
+@media (min-width: 64rem) {
   .comecar { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 }
 
-footer {
-  border-top: 1px solid var(--borda);
-  padding-block: var(--e5);
-  color: var(--texto-suave);
-  font-size: var(--letra-pequena);
-}
+footer { border-top: 2px dashed var(--corte); padding-block: var(--e4); color: var(--tinta-suave); font-size: var(--letra-pequena); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

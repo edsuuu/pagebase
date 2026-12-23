@@ -1,24 +1,23 @@
 #!/bin/sh
-# Sessão de demonstração com o binário e o psql reais: queda com kill -9 no meio de uma carga e
-# recuperação. Cada linha "$ ..." é o comando que roda de fato. Sai com erro se algum commit
-# confirmado sumir, se o WAL não tiver quadros depois da queda ou se sobrar quadro no fim.
+# Sessão de demonstração com o binário real, sem servidor: SQL digitado no prompt, kill -9 no
+# `pagebase sql` que está gravando e recuperação. Cada linha "$ ..." é o comando que roda de fato.
+# Sai com erro se algum commit confirmado sumir, se o WAL não tiver quadros depois da queda ou se
+# sobrar quadro no fim.
 #
-# Depois de cargo build --release:  scripts/demo/session.sh   (PAUSA=0 roda sem pausas)
+# Depois de cargo build --release (o record.py digita scripts/demo/digitado.sql no prompt):
+#   python3 scripts/demo/record.py sessao SAIDA.cast -- scripts/demo/session.sh
+# PAUSA=0 tira as pausas de leitura.
 set -eu
 
 repository=$(cd "$(dirname "$0")/../.." && pwd)
-command -v psql >/dev/null 2>&1 || PATH="$PATH:/opt/homebrew/opt/libpq/bin"
 PATH="$repository/target/release:$PATH"
-# Usuário e banco fixos: o prompt e as mensagens não levam o nome de quem rodou.
-export PATH PGUSER=demo PGDATABASE=demo PSQLRC=/dev/null PSQL_HISTORY=/dev/null PAGER=cat
+export PATH
 pause=${PAUSA:-1.5}
-server=''
 load=''
 
-work=$(mktemp -d /tmp/jatoba-db-XXXXXX)
+work=$(mktemp -d /tmp/pagebase-XXXXXX)
 cleanup() {
     [ -z "$load" ] || kill -9 "$load" 2>/dev/null || true
-    [ -z "$server" ] || kill -9 "$server" 2>/dev/null || true
     rm -rf "$work"
 }
 trap cleanup EXIT
@@ -31,82 +30,46 @@ show() { printf '$ %s\n' "$1"; sleep "$pause"; }
 run() { show "$1"; eval "$1"; sleep "$pause"; }
 clear_screen() { sleep "$pause"; printf '\033[2J\033[H'; }
 
-start_server() {
-    show 'jatoba servir --dados ./meubanco &'
-    jatoba servir --dados ./meubanco &
-    server=$!
-    attempts=0
-    until psql -h 127.0.0.1 -p 4220 -qc 'SELECT 1' >/dev/null 2>&1; do
-        attempts=$((attempts + 1))
-        [ "$attempts" -lt 100 ] && kill -0 "$server" 2>/dev/null || fail "o servidor não subiu"
-        sleep 0.1
-    done
-    # Se a porta já era de outro processo, o nosso servidor saiu e a resposta veio do outro.
-    sleep 0.2
-    kill -0 "$server" 2>/dev/null || fail "a porta 4220 já está em uso"
-    sleep "$pause"
-}
-
-stop_server() {
-    kill -9 "$server"
-    wait "$server" 2>/dev/null || true
-    server=''
-}
-
-cat > demo.sql <<'SQL'
-CREATE TABLE cliente (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, cidade TEXT);
-INSERT INTO cliente VALUES (1, 'Ana', 'Recife'), (2, 'Bia', NULL), (3, 'Caio', 'Belém');
-SELECT nome, cidade FROM cliente WHERE id >= 2 ORDER BY nome;
-BEGIN;
-DELETE FROM cliente;
-ROLLBACK;
-SELECT COUNT(*) FROM cliente;
-SQL
-
-note '1. servidor e psql'
-start_server
-run 'psql -h 127.0.0.1 -p 4220 -a -f demo.sql'
+note '1. SQL no terminal, sem servidor'
+run 'pagebase sql --dados ./meubanco'
 clear_screen
 
-note '2. carga e queda no meio dela'
-run "psql -h 127.0.0.1 -p 4220 -c 'CREATE TABLE evento (id INTEGER PRIMARY KEY, nota TEXT NOT NULL)'"
+note '2. uma carga, e a queda no meio dela'
+run "pagebase sql --dados ./meubanco -c 'CREATE TABLE evento (id INTEGER, nota TEXT)'"
 run "seq 100000 | sed \"s/.*/INSERT INTO evento VALUES (&, 'pedido &');/\" > carga.sql"
-show 'psql -h 127.0.0.1 -p 4220 -f carga.sql > carga.log 2>&1 &'
-psql -h 127.0.0.1 -p 4220 -f carga.sql > carga.log 2>&1 &
+show 'pagebase sql --dados ./meubanco < carga.sql > carga.log &'
+pagebase sql --dados ./meubanco < carga.sql > carga.log &
 load=$!
 # Sem a pausa de leitura aqui: o tempo da carga é o que o "sleep" diz.
 printf '$ sleep 5\n'
 sleep 5
-printf '$ kill -9 %s   # o servidor, no meio da carga\n' "$server"
-stop_server
-wait "$load" || true
+printf '$ kill -9 %s   # o pagebase que está gravando\n' "$load"
+kill -9 "$load" || fail "a carga acabou antes da queda"
+wait "$load" 2>/dev/null || true
 load=''
 sleep "$pause"
-run 'tail -n 5 carga.log'
-note 'commits que o psql recebeu como confirmados:'
+note 'commits que ele confirmou antes de morrer:'
 run "grep -c '^INSERT 0 1' carga.log"
 confirmed=$(grep -c '^INSERT 0 1' carga.log)
 [ "$confirmed" -gt 0 ] || fail "nenhum commit foi confirmado antes da queda"
 clear_screen
 
-note '3. o WAL que ficou no disco, religada e contagem'
+note '3. o WAL que ficou no disco'
 # sed e grep sem -q leem a saída até o fim.
-run 'jatoba inspecionar --dados ./meubanco --wal | sed -n 1,9p'
-jatoba inspecionar --dados ./meubanco --wal | grep -E '^quadros: [1-9]' >/dev/null || fail "sem quadros no WAL depois da queda"
-start_server
-run "psql -h 127.0.0.1 -p 4220 -c 'SELECT COUNT(*) FROM evento'"
-stored=$(psql -h 127.0.0.1 -p 4220 -Atc 'SELECT COUNT(*) FROM evento')
-# Um a mais é o commit que chegou ao disco sem a resposta chegar ao cliente.
+run 'pagebase inspecionar --dados ./meubanco --wal | sed -n 1,9p'
+pagebase inspecionar --dados ./meubanco --wal | grep -E '^quadros: [1-9]' >/dev/null || fail "sem quadros no WAL depois da queda"
+note 'abrir de novo já recupera'
+run "pagebase sql --dados ./meubanco -c 'SELECT COUNT(*) FROM evento'"
+stored=$(pagebase sql --dados ./meubanco -c 'SELECT COUNT(*) FROM evento' | sed -n '3s/ //gp')
+# Um a mais é o commit que chegou ao disco sem a confirmação sair.
 [ "$stored" -ge "$confirmed" ] && [ "$stored" -le $((confirmed + 1)) ] ||
     fail "$confirmed confirmados e $stored no banco"
 note "confirmados: $confirmed, no banco: $stored"
 sleep "$pause"
 clear_screen
 
-note '4. servidor parado: verificação e WAL'
-show "kill -9 $server"
-stop_server
-run 'jatoba verificar --dados ./meubanco; echo "saída: $?"'
-run 'jatoba inspecionar --dados ./meubanco --wal'
-jatoba inspecionar --dados ./meubanco --wal | grep -x 'quadros: 0' >/dev/null || fail "sobrou quadro no WAL"
+note '4. conferência do banco inteiro'
+run 'pagebase verificar --dados ./meubanco; echo "saída: $?"'
+run 'pagebase inspecionar --dados ./meubanco --wal'
+pagebase inspecionar --dados ./meubanco --wal | grep -x 'quadros: 0' >/dev/null || fail "sobrou quadro no WAL"
 sleep "$pause"
