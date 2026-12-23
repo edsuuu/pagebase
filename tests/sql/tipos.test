@@ -1,0 +1,50 @@
+# Os quatro tipos, os nomes alternativos e a tipagem estrita.
+CREATE TABLE t (a INT, b BIGINT, c DOUBLE PRECISION, d FLOAT, e VARCHAR, f BOOL);
+INSERT INTO t VALUES (1, -9223372036854775808, 2, 1.5, 'jatobá', TRUE), (NULL, NULL, NULL, NULL, NULL, NULL);
+SELECT * FROM t
+----
+CREATE TABLE
+INSERT 0 2
+a|b|c|d|e|f
+1|-9223372036854775808|2|1.5|jatobá|t
+NULL|NULL|NULL|NULL|NULL|NULL
+SELECT 2
+
+INSERT INTO t (a) VALUES (1.5)
+----
+ERRO 42804
+
+INSERT INTO t (e) VALUES (1)
+----
+ERRO 42804
+
+INSERT INTO t (a) VALUES ('1')
+----
+ERRO 42804
+
+INSERT INTO t (f) VALUES (1)
+----
+ERRO 42804
+
+INSERT INTO t (a) VALUES (9223372036854775808)
+----
+ERRO 22003
+
+CREATE TABLE u (a NUMERIC)
+----
+ERRO 0A000
+
+# Texto de REAL igual ao do PostgreSQL.
+SELECT 1e15, 123456789012345.0, 0.0001, 0.00001, 1e308, -0.0, .5, 5., 1.5e-3, 0.1 + 0.2
+----
+?column?|?column?|?column?|?column?|?column?|?column?|?column?|?column?|?column?|?column?
+1e+15|123456789012345|0.0001|1e-05|1e+308|-0|0.5|5|0.0015|0.30000000000000004
+SELECT 1
+
+SELECT 12abc
+----
+ERRO 42601
+
+SELECT 1e400
+----
+ERRO 22003

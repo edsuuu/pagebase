@@ -1,0 +1,200 @@
+# Quando a consulta usa índice, e que o resultado não muda por causa dele.
+CREATE TABLE t (id INTEGER PRIMARY KEY, x REAL, nome TEXT);
+CREATE INDEX t_x ON t (x);
+CREATE INDEX t_nome ON t (nome, x);
+INSERT INTO t VALUES (4, -0.0, 'a'), (5, 1, 'ab'), (6, NULL, 'b'), (7, -1.5, NULL)
+----
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+INSERT 0 4
+
+EXPLAIN SELECT * FROM t
+----
+Varredura completa de t
+EXPLAIN
+
+EXPLAIN SELECT id FROM t WHERE id = 2 + 3
+----
+Filtro
+  Busca em t pelo índice t_pkey (igualdade em id)
+EXPLAIN
+
+EXPLAIN SELECT id FROM t WHERE 5 >= id AND nome LIKE 'a%' ORDER BY x LIMIT 1
+----
+Limite
+  Ordenação
+    Filtro
+      Busca em t pelo índice t_pkey (faixa em id)
+EXPLAIN
+
+EXPLAIN SELECT id FROM t WHERE id BETWEEN 1 AND 5;
+EXPLAIN SELECT id FROM t WHERE nome = 'a' AND id > 1;
+EXPLAIN SELECT id FROM t WHERE x = 1
+----
+Filtro
+  Busca em t pelo índice t_pkey (faixa em id)
+EXPLAIN
+Filtro
+  Busca em t pelo índice t_nome (igualdade em nome)
+EXPLAIN
+Filtro
+  Busca em t pelo índice t_x (igualdade em x)
+EXPLAIN
+
+# Igualdade vale mais que faixa e, entre igualdades, índice único vale mais.
+EXPLAIN SELECT id FROM t WHERE id > 1 AND x = 1;
+EXPLAIN SELECT id FROM t WHERE nome = 'a' AND id = 4
+----
+Filtro
+  Busca em t pelo índice t_x (igualdade em x)
+EXPLAIN
+Filtro
+  Busca em t pelo índice t_pkey (igualdade em id)
+EXPLAIN
+
+# Com o valor fixo do lado esquerdo, a comparação é lida ao contrário.
+SELECT id FROM t WHERE 5 >= id;
+SELECT id FROM t WHERE 5 < id;
+SELECT id FROM t WHERE 5 = id
+----
+id
+4
+5
+SELECT 2
+id
+6
+7
+SELECT 2
+id
+5
+SELECT 1
+
+# Sem índice: diferente, OU, conta sobre a coluna, segunda coluna do índice e IS NULL.
+EXPLAIN SELECT id FROM t WHERE id <> 5;
+EXPLAIN SELECT id FROM t WHERE id = 5 OR id = 6;
+EXPLAIN SELECT id FROM t WHERE id + 1 = 5;
+EXPLAIN SELECT id FROM t WHERE nome IS NULL
+----
+Filtro
+  Varredura completa de t
+EXPLAIN
+Filtro
+  Varredura completa de t
+EXPLAIN
+Filtro
+  Varredura completa de t
+EXPLAIN
+Filtro
+  Varredura completa de t
+EXPLAIN
+
+EXPLAIN SELECT 1; EXPLAIN SELECT * FROM jatoba_catalogo
+----
+Uma linha, sem tabela
+EXPLAIN
+Varredura completa de jatoba_catalogo
+EXPLAIN
+
+EXPLAIN DELETE FROM t
+----
+ERRO 42601
+
+# Coluna INTEGER com literal REAL: varredura, e as linhas certas.
+EXPLAIN SELECT id FROM t WHERE id < 5.5;
+SELECT id FROM t WHERE id < 5.5
+----
+Filtro
+  Varredura completa de t
+EXPLAIN
+id
+4
+5
+SELECT 2
+
+# -0.0 e 0.0 são o mesmo valor no índice.
+EXPLAIN SELECT id FROM t WHERE x = 0.0;
+SELECT id FROM t WHERE x = 0.0;
+SELECT id FROM t WHERE x >= 0;
+SELECT id FROM t WHERE x < 1;
+SELECT id FROM t WHERE x < 0
+----
+Filtro
+  Busca em t pelo índice t_x (igualdade em x)
+EXPLAIN
+id
+4
+SELECT 1
+id
+4
+5
+SELECT 2
+id
+7
+4
+SELECT 2
+id
+7
+SELECT 1
+
+CREATE TABLE u (x REAL UNIQUE); INSERT INTO u VALUES (-0.0)
+----
+CREATE TABLE
+INSERT 0 1
+
+INSERT INTO u VALUES (0.0)
+----
+ERRO 23505
+
+INSERT INTO u VALUES (0)
+----
+ERRO 23505
+
+SELECT id FROM t WHERE nome = 'a';
+SELECT id FROM t WHERE nome > 'a';
+SELECT id FROM t WHERE nome >= 'a' AND nome < 'b';
+SELECT id FROM t WHERE nome > 'b' AND nome < 'a';
+SELECT id FROM t WHERE nome = NULL;
+SELECT id FROM t WHERE nome > NULL
+----
+id
+4
+SELECT 1
+id
+5
+6
+SELECT 2
+id
+4
+5
+SELECT 2
+id
+SELECT 0
+id
+SELECT 0
+id
+SELECT 0
+
+# A chave única de duas colunas só repete quando as duas repetem, e NULL não repete.
+CREATE TABLE v (a INTEGER, b INTEGER); CREATE UNIQUE INDEX v_ab ON v (a, b);
+INSERT INTO v VALUES (1, 1), (1, 2), (1, NULL), (1, NULL);
+SELECT * FROM v WHERE a = 1
+----
+CREATE TABLE
+CREATE INDEX
+INSERT 0 4
+a|b
+1|1
+1|2
+1|NULL
+1|NULL
+SELECT 4
+
+INSERT INTO v VALUES (1, 2)
+----
+ERRO 23505
+
+# Conta que falha no filtro falha igual, com ou sem índice.
+SELECT id FROM t WHERE id = 1 / 0
+----
+ERRO 22012

@@ -1,0 +1,159 @@
+# Junção por laço aninhado: INNER e LEFT, com e sem índice na tabela de dentro.
+CREATE TABLE cliente (id INTEGER PRIMARY KEY, nome TEXT);
+CREATE TABLE pedido (id INTEGER PRIMARY KEY, cliente INTEGER, valor REAL);
+CREATE INDEX pedido_cliente ON pedido (cliente);
+INSERT INTO cliente VALUES (1, 'ana'), (2, 'bia'), (3, 'caio');
+INSERT INTO pedido VALUES (10, 1, 5), (11, 2, 7.5), (12, 1, 2.5), (13, NULL, 1)
+----
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+INSERT 0 3
+INSERT 0 4
+
+SELECT c.nome, p.id FROM cliente c JOIN pedido p ON p.cliente = c.id ORDER BY 1, 2
+----
+nome|id
+ana|10
+ana|12
+bia|11
+SELECT 3
+
+SELECT c.nome, p.id FROM cliente AS c INNER JOIN pedido p ON c.id = p.cliente AND p.valor > 3 ORDER BY p.id
+----
+nome|id
+ana|10
+bia|11
+SELECT 2
+
+SELECT c.nome, p.id FROM cliente c LEFT JOIN pedido p ON p.cliente = c.id AND p.valor > 3 ORDER BY c.id
+----
+nome|id
+ana|10
+bia|11
+caio|NULL
+SELECT 3
+
+# O ON decide antes de completar com NULL; o WHERE filtra depois.
+SELECT c.nome FROM cliente c LEFT OUTER JOIN pedido p ON p.cliente = c.id WHERE p.id IS NULL
+----
+nome
+caio
+SELECT 1
+
+SELECT p.id, c.nome FROM pedido p LEFT JOIN cliente c ON c.id = p.cliente ORDER BY p.id
+----
+id|nome
+10|ana
+11|bia
+12|ana
+13|NULL
+SELECT 4
+
+SELECT * FROM cliente JOIN pedido ON pedido.cliente = cliente.id WHERE cliente.id = 2
+----
+id|nome|id|cliente|valor
+2|bia|11|2|7.5
+SELECT 1
+
+SELECT p.*, nome FROM cliente JOIN pedido p ON p.cliente = cliente.id AND nome = 'bia'
+----
+id|cliente|valor|nome
+11|2|7.5|bia
+SELECT 1
+
+SELECT a.nome, b.nome, p.id FROM cliente a JOIN cliente b ON b.id = a.id + 1 LEFT JOIN pedido p ON p.cliente = b.id ORDER BY a.id, p.id
+----
+nome|nome|id
+ana|bia|11
+bia|caio|NULL
+SELECT 2
+
+SELECT i.nome, i.tabela FROM jatoba_catalogo t JOIN jatoba_catalogo i ON i.tabela = t.nome AND i.tipo = 'indice' WHERE t.tipo = 'tabela'
+----
+nome|tabela
+pedido_cliente|pedido
+SELECT 1
+
+EXPLAIN SELECT * FROM cliente c JOIN pedido p ON p.cliente = c.id
+----
+Junção por laço aninhado
+  Varredura completa de cliente
+  Busca em pedido pelo índice pedido_cliente (igualdade em cliente)
+EXPLAIN
+
+EXPLAIN SELECT * FROM pedido p LEFT JOIN cliente c ON c.id = p.cliente WHERE p.id > 10 ORDER BY 1
+----
+Ordenação
+  Filtro
+    Junção à esquerda por laço aninhado
+      Busca em pedido pelo índice pedido_pkey (faixa em id)
+      Busca em cliente pelo índice cliente_pkey (igualdade em id)
+EXPLAIN
+
+EXPLAIN SELECT * FROM cliente a JOIN cliente b ON a.id < b.id JOIN pedido p ON p.valor = a.id
+----
+Junção por laço aninhado
+  Junção por laço aninhado
+    Varredura completa de cliente
+    Varredura completa de cliente
+  Varredura completa de pedido
+EXPLAIN
+
+# Chave de índice é de um tipo só: REAL procurando em coluna INTEGER varre, o contrário usa o índice.
+CREATE TABLE medida (x REAL);
+CREATE INDEX medida_x ON medida (x);
+INSERT INTO medida VALUES (1), (1.5), (NULL)
+----
+CREATE TABLE
+CREATE INDEX
+INSERT 0 3
+
+SELECT m.x, c.nome FROM medida m JOIN cliente c ON c.id = m.x;
+SELECT c.id, m.x FROM cliente c JOIN medida m ON m.x = c.id;
+EXPLAIN SELECT * FROM medida m JOIN cliente c ON c.id = m.x;
+EXPLAIN SELECT * FROM cliente c JOIN medida m ON m.x = c.id
+----
+x|nome
+1|ana
+SELECT 1
+id|x
+1|1
+SELECT 1
+Junção por laço aninhado
+  Varredura completa de medida
+  Varredura completa de cliente
+EXPLAIN
+Junção por laço aninhado
+  Varredura completa de cliente
+  Busca em medida pelo índice medida_x (igualdade em x)
+EXPLAIN
+
+SELECT id FROM cliente JOIN pedido ON TRUE
+----
+ERRO 42702
+
+SELECT 1 FROM cliente JOIN cliente ON TRUE
+----
+ERRO 42712
+
+SELECT 1 FROM cliente a JOIN pedido a ON TRUE
+----
+ERRO 42712
+
+# O ON só enxerga as tabelas lidas até ali.
+SELECT 1 FROM cliente a JOIN cliente b ON b.id = c.id JOIN cliente c ON TRUE
+----
+ERRO 42P01
+
+SELECT 1 FROM cliente a JOIN cliente b ON a.id
+----
+ERRO 42804
+
+SELECT 1 FROM cliente a JOIN ausente b ON TRUE
+----
+ERRO 42P01
+
+SELECT 1 FROM cliente a RIGHT JOIN cliente b ON TRUE
+----
+ERRO 42601

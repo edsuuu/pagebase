@@ -1,0 +1,26 @@
+[package]
+name = "jatoba-db"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+description = "Banco relacional em Rust que não perde dados e que dá para entender lendo"
+license = "Apache-2.0"
+
+[lib]
+name = "jatoba"
+
+[[bin]]
+name = "jatoba"
+path = "src/main.rs"
+
+[dev-dependencies]
+postgres = "=0.19.15"
+rusqlite = { version = "=0.44.0", features = ["bundled"] }
+
+# Os testes de queda somam milhões de páginas: com 0, a varredura leva dez vezes mais.
+[profile.dev]
+opt-level = 1
+
+[profile.release]
+panic = "abort"
+overflow-checks = true

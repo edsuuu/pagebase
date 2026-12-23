@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>jatoba-db: sistema de design</title>
+  <link rel="stylesheet" href="../../site/style.css">
+  <style>
+    .amostras { display: flex; flex-wrap: wrap; gap: var(--e3); padding: 0; list-style: none; }
+    .amostras li { width: 8.5rem; font-size: var(--letra-pequena); }
+    .amostras i { display: block; height: 4rem; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--c); }
+    main > section { padding-block: var(--e5); border-bottom: 1px solid var(--borda); }
+  </style>
+</head>
+<body>
+  <main class="largura">
+    <section>
+      <h1>Sistema de design</h1>
+      <p>Os tokens e componentes moram em <code>site/style.css</code>; aqui eles aparecem isolados. Troque o tema do sistema para ver o claro e o escuro.</p>
+    </section>
+    <section>
+      <h2>Cores</h2>
+      <ul class="amostras">
+        <li><i style="--c: var(--fundo)"></i>fundo</li>
+        <li><i style="--c: var(--superficie)"></i>superfície</li>
+        <li><i style="--c: var(--borda)"></i>borda</li>
+        <li><i style="--c: var(--texto)"></i>texto</li>
+        <li><i style="--c: var(--texto-suave)"></i>texto suave</li>
+        <li><i style="--c: var(--resina)"></i>resina (link, foco)</li>
+        <li><i style="--c: var(--casca)"></i>casca</li>
+        <li><i style="--c: var(--cerne)"></i>cerne: raiz</li>
+        <li><i style="--c: var(--miolo)"></i>miolo: interna</li>
+        <li><i style="--c: var(--alburno)"></i>alburno: folha</li>
+        <li><i style="--c: var(--resina-viva)"></i>página lida</li>
+        <li><i style="--c: var(--terminal)"></i>terminal</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Tipos</h2>
+      <h1>Título em Fraunces 600</h1>
+      <h3>Subtítulo, 1,375 rem</h3>
+      <p>Texto corrido na fonte do sistema, com <code>código</code> e um <a href="#">link com foco visível</a>.</p>
+      <p class="nota">Nota: texto pequeno e suave.</p>
+    </section>
+    <section class="consulta">
+      <h2>Componentes</h2>
+      <div class="peca"><label for="exemplo">Controle <output>cedro-0421</output></label><input type="range" id="exemplo"></div>
+      <pre class="sql">SELECT id FROM madeira WHERE id = 1;</pre>
+      <ol class="caminho">
+        <li><b>Raiz</b> <span class="numero">p. 4</span><small>item do caminho lido</small></li>
+        <li><b>Folha</b> <span class="numero">p. 91</span><small>item do caminho lido</small></li>
+      </ol>
+      <figure class="terminal">
+        <figcaption>Terminal</figcaption>
+        <pre tabindex="0"><i>$</i> comando <i># comentário</i>
+<b>destaque</b></pre>
+      </figure>
+    </section>
+    <section>
+      <h2>Movimento</h2>
+      <p>Um só: a página lida muda de cor em <code>220ms</code>, e cada anel começa quando o anterior termina (raiz, interna, folha). Com <code>prefers-reduced-motion</code> não há transição. A demonstração viva é a figura de <a href="../../site/index.html">site/index.html</a>.</p>
+    </section>
+  </main>
+</body>
+</html>

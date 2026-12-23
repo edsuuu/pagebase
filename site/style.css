@@ -1,0 +1,302 @@
+/* jatoba-db: tokens, componentes e página. Madeira escura e dourado de resina; no claro, branco neutro. */
+
+@font-face {
+  font-family: "Fraunces";
+  src: url("fonts/fraunces-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+/* Tokens */
+:root {
+  color-scheme: dark light;
+
+  --fundo: #16100b;
+  --superficie: #221912;
+  --borda: #4b3a2a;
+  --texto: #f4eee5;
+  --texto-suave: #c4b5a2;
+  --resina: #f0bd4f;
+
+  /* A madeira é a mesma nos dois temas. */
+  --casca: #2e1c10;
+  --cerne: #5c2a15;
+  --miolo: #763f21;
+  --alburno: #8c5a35;
+  --resina-viva: #f4bc3f;
+  --sobre-resina: #1c1207;
+  --na-madeira: #fff6e8;
+
+  --terminal: #1d150f;
+  --terminal-texto: #efe6da;
+  --terminal-suave: #bba994;
+
+  --titulo: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --corpo: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --codigo: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --letra-pequena: 0.875rem;
+  --letra: 1.0625rem;
+  --letra-grande: 1.25rem;
+  --titulo-3: 1.375rem;
+  --titulo-2: clamp(1.75rem, 1.3rem + 1.9vw, 2.75rem);
+  --titulo-1: clamp(2.375rem, 1.5rem + 3.5vw, 4.25rem);
+
+  --e1: 0.25rem;
+  --e2: 0.5rem;
+  --e3: 1rem;
+  --e4: 1.5rem;
+  --e5: 2.5rem;
+  --e6: 4rem;
+  --e7: 6rem;
+
+  --raio: 6px;
+  --leitura: 62ch;
+  --duracao: 220ms;
+  --curva: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --fundo: #fdfdfc;
+    --superficie: #f2f1ef;
+    --borda: #d5d1cb;
+    --texto: #1f1712;
+    --texto-suave: #584c43;
+    --resina: #7a5200;
+  }
+}
+
+/* Base */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font: var(--letra)/1.6 var(--corpo);
+}
+h1, h2, h3 {
+  font-family: var(--titulo);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  margin: 0;
+}
+h1 { font-size: var(--titulo-1); }
+h2 { font-size: var(--titulo-2); }
+h3 { font-size: var(--titulo-3); }
+p { margin: 0; max-width: var(--leitura); }
+a { color: var(--resina); text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--resina); outline-offset: 3px; }
+code { font-family: var(--codigo); font-size: 0.9em; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+
+.pular { position: absolute; left: var(--e3); top: -10rem; }
+.pular:focus { top: var(--e2); background: var(--fundo); padding: var(--e2) var(--e3); z-index: 2; }
+
+.largura { width: min(100% - 2 * var(--e3), 78rem); margin-inline: auto; }
+
+/* Cabeçalho */
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--e2) var(--e4);
+  padding-block: var(--e3);
+  border-bottom: 1px solid var(--borda);
+}
+.marca { font: 600 1.375rem var(--titulo); color: var(--texto); text-decoration: none; }
+.topo nav { display: flex; flex-wrap: wrap; gap: 0 var(--e4); }
+.topo nav a { display: inline-block; padding-block: var(--e2); }
+
+/* Primeira dobra: texto e consulta à esquerda, o tronco à direita. */
+.dobra {
+  display: grid;
+  grid-template-areas: "chamada" "tronco" "consulta";
+  gap: var(--e4);
+  padding-block: var(--e4) var(--e6);
+}
+.chamada { grid-area: chamada; }
+.chamada p { margin-top: var(--e3); font-size: var(--letra-grande); line-height: 1.5; color: var(--texto-suave); }
+.tronco { grid-area: tronco; margin: 0; }
+.tronco svg { display: block; width: 100%; height: auto; max-height: 82vh; margin-inline: auto; }
+.tronco figcaption { margin-top: var(--e3); font-size: var(--letra-pequena); color: var(--texto-suave); text-align: center; }
+.tronco figcaption p { margin-inline: auto; }
+.consulta { grid-area: consulta; align-self: start; min-width: 0; }
+
+@media (min-width: 60rem) {
+  .dobra {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas: "chamada tronco" "consulta tronco";
+    grid-template-rows: auto 1fr;
+    column-gap: var(--e5);
+    padding-top: var(--e5);
+  }
+  .chamada h1 { font-size: clamp(2.25rem, 0.6rem + 2.8vw, 3.25rem); }
+  .consulta .peca { margin-top: 0; }
+  .consulta .caminho { margin-top: var(--e3); }
+}
+
+/* Os anéis */
+.casca { fill: var(--casca); }
+.pagina {
+  stroke: var(--casca);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  transition: fill var(--duracao) var(--curva);
+}
+.pagina.n0 { fill: var(--cerne); }
+.pagina.n1 { fill: var(--miolo); }
+.pagina.n2 { fill: var(--alburno); }
+.pagina:hover { filter: brightness(1.18); }
+.livre { fill: #4a2e1b; stroke: var(--casca); stroke-width: 2.5; }
+/* Raiz, depois a página interna, depois a folha: a ordem em que o banco lê. */
+.pagina.lida { fill: var(--resina-viva); stroke: var(--sobre-resina); stroke-width: 3.5; }
+.pagina.n1.lida { transition-delay: var(--duracao); }
+.pagina.n2.lida { transition-delay: calc(2 * var(--duracao)); }
+.rotulo { font: 600 40px var(--titulo); fill: var(--na-madeira); text-anchor: middle; pointer-events: none; }
+.rotulo.numero { font: 600 32px var(--codigo); }
+.pagina.n0.lida ~ .rotulo { fill: var(--sobre-resina); }
+.com-js .pagina { cursor: pointer; }
+
+/* Controles */
+.peca { margin-top: var(--e4); }
+.peca label { display: block; font-weight: 600; }
+.peca output { font-family: var(--codigo); color: var(--resina); }
+.peca input { width: 100%; height: 2.75rem; margin: 0; accent-color: var(--resina); }
+
+.sql {
+  margin: var(--e2) 0 0;
+  padding: var(--e3);
+  background: var(--terminal);
+  color: var(--terminal-texto);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  font: var(--letra-pequena)/1.6 var(--codigo);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* O caminho lido, página por página */
+.caminho { list-style: none; margin: var(--e4) 0 0; padding: 0; }
+.caminho li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: var(--e3);
+  padding: var(--e2) 0 var(--e2) var(--e3);
+  border-left: 4px solid var(--resina-viva);
+}
+.caminho li + li { border-top: 1px solid var(--borda); }
+.caminho small { grid-column: 1 / -1; color: var(--texto-suave); font-size: var(--letra-pequena); }
+.numero { font-family: var(--codigo); font-variant-numeric: tabular-nums; }
+.nota { margin-top: var(--e2); color: var(--texto-suave); font-size: var(--letra-pequena); }
+
+/* Terminal */
+.terminal {
+  margin: 0;
+  min-width: 0;
+  background: var(--terminal);
+  color: var(--terminal-texto);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+.terminal figcaption {
+  padding: var(--e2) var(--e3);
+  border-bottom: 1px solid #4b3a2a;
+  color: var(--terminal-suave);
+  font-size: var(--letra-pequena);
+}
+.terminal pre {
+  margin: 0;
+  padding: var(--e3);
+  overflow-x: auto;
+  font: 0.75rem/1.55 var(--codigo);
+}
+@media (min-width: 40rem) {
+  .terminal pre { font-size: 0.8125rem; }
+}
+.terminal pre:focus-visible { outline-offset: -3px; }
+.terminal b { color: #f4bc3f; font-weight: 600; }
+.terminal i { color: var(--terminal-suave); font-style: normal; }
+
+/* Vídeo e prints da gravação */
+.terminal video, .terminal img { display: block; width: 100%; height: auto; }
+.terminal > a { display: block; }
+.terminal > a:focus-visible { outline-offset: -3px; }
+.terminal .legenda { max-width: none; padding: var(--e3); color: var(--terminal-suave); font-size: var(--letra-pequena); }
+.terminal summary { padding: var(--e2) var(--e3); border-top: 1px solid #4b3a2a; color: #f4bc3f; cursor: pointer; }
+.terminal summary:focus-visible { outline-offset: -3px; }
+.terminal details pre { max-height: 24rem; overflow: auto; }
+.estreito { max-width: 44rem; }
+
+/* Queda: o terminal ao lado da ordem do commit */
+.queda { padding-block: var(--e7); border-top: 1px solid var(--borda); display: grid; gap: var(--e5); }
+.queda > * { min-width: 0; }
+.queda h2 + p { margin-top: var(--e3); }
+.passos { margin: var(--e4) 0 0; padding: 0; list-style: none; counter-reset: passo; }
+.passos li { counter-increment: passo; position: relative; padding: 0 0 var(--e4) var(--e5); }
+.passos li::before {
+  content: counter(passo);
+  position: absolute;
+  left: 0;
+  top: -0.1em;
+  font: 600 var(--titulo-3) var(--titulo);
+  color: var(--resina);
+}
+.passos li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 0.35rem;
+  top: 2rem;
+  bottom: 0.4rem;
+  border-left: 2px solid var(--borda);
+}
+@media (min-width: 60rem) {
+  .queda { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+}
+
+/* psql: faixa em outra superfície, terminal largo */
+.faixa { background: var(--superficie); border-block: 1px solid var(--borda); padding-block: var(--e7); }
+.psql { display: grid; gap: var(--e4); }
+.psql > * { min-width: 0; }
+.lado-a-lado { display: grid; gap: var(--e3); }
+@media (min-width: 60rem) {
+  .lado-a-lado { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+
+/* Provas: uma linha por prova, o número grande à frente. */
+.provas { padding-block: var(--e7); }
+.provas h2 + p { margin-top: var(--e3); }
+.provas dl { margin: var(--e5) 0 0; border-top: 2px solid var(--texto); }
+.provas dl > div { display: grid; gap: var(--e1) var(--e5); padding-block: var(--e4); border-bottom: 1px solid var(--borda); }
+.provas dt { font: 600 var(--titulo-2) / 1 var(--titulo); color: var(--resina); font-variant-numeric: lining-nums; }
+.provas dd { margin: 0; }
+@media (min-width: 48rem) {
+  .provas dl > div { grid-template-columns: 18rem minmax(0, 1fr); align-items: baseline; }
+}
+
+/* Começar */
+.comecar { display: grid; gap: var(--e5); padding-block: var(--e7); border-top: 1px solid var(--borda); }
+.comecar > * { min-width: 0; }
+.comecar p { margin-top: var(--e3); }
+.comecar .terminal { margin-top: var(--e4); }
+.comecar ul { margin: var(--e3) 0 0; padding-left: 1.2em; max-width: var(--leitura); }
+@media (min-width: 60rem) {
+  .comecar { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+}
+
+footer {
+  border-top: 1px solid var(--borda);
+  padding-block: var(--e5);
+  color: var(--texto-suave);
+  font-size: var(--letra-pequena);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

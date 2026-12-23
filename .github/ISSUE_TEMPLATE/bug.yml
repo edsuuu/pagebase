@@ -1,0 +1,38 @@
+name: Erro
+description: Algo que o jatoba-db faz errado
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Falha de segurança não vai aqui: veja o `SECURITY.md`.
+        Não cole dados pessoais nem o conteúdo de um banco de verdade.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Como reproduzir
+      description: Os comandos e o SQL, do banco vazio até o erro.
+      render: sql
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: O que você esperava
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: O que aconteceu
+      description: A saída do `psql` (com `-v VERBOSITY=verbose`) ou do servidor.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versão
+      description: Commit do jatoba-db, sistema operacional e saída de `rustc --version`.
+    validations:
+      required: true

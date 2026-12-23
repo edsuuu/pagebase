@@ -1,0 +1,161 @@
+# Validação
+
+Última rodada de QA em 23/12/2026, no commit `67a04c4`, já com as correções da rodada anterior. Os números são desta rodada, salvo quando o texto diz outra coisa. Resultado: os 18 critérios passaram no que esta máquina alcança. Os dois defeitos de texto achados foram corrigidos depois. `git clone` do GitHub, CI, Pages e Linux não foram testados.
+
+Ambiente: macOS 27.2 ARM64, 8 núcleos e 24 GB divididos com outros builds, Rust 1.97.1, `psql` 18.3.
+
+Método: clone local em uma pasta temporária nova, README seguido do zero, `scripts/check.sh` inteiro nesse clone, as provas de queda, corrupção, diferencial, volume e robustez repetidas com `--nocapture`, e os critérios conferidos à mão no binário de release. Os comandos com `cargo` passaram por `vez pesado 3`, com `CARGO_BUILD_JOBS=2` e `RUST_TEST_THREADS=2`.
+
+## README do zero
+
+| Passo | Resultado | O que se viu |
+|---|---|---|
+| `git clone https://github.com/edsuuu/jatoba-db` | não testado | O GitHub responde `Repository not found`: ainda não foi publicado. Usado `git clone` da pasta local |
+| `cargo build --release` | passou | 7,6 s |
+| `./target/release/jatoba servir --dados ./meubanco` | passou | `jatoba-db escutando em 127.0.0.1:4220` |
+| `psql -h 127.0.0.1 -p 4220` | passou | Não está no `PATH` desta máquina; o caminho do Homebrew que o README dá funcionou |
+| Bloco SQL do README | passou | `CREATE TABLE`, `INSERT 0 3`, linhas Bia e Caio, `DELETE 3`, `ROLLBACK`, contagem 3 |
+| Ctrl-C, ligar de novo | passou | Servidor saiu com SIGINT (Ctrl-C por pseudoterminal); contagem 3 na religada; `git status` limpo |
+
+## Critérios de aceite
+
+`scripts/check.sh` com `JATOBA_REQUIRE_PSQL=1` rodou todos os testes citados e saiu com 0.
+
+| # | Critério | Resultado | Comando e evidência |
+|---|---|---|---|
+| 1 | Primeiro uso pelo README | passou, menos o `git clone` do GitHub | Tabela acima; `end_to_end`: 10 testes |
+| 2 | Subconjunto de SQL | passou | `sql_cases`: 5 testes. À mão, os blocos de `docs/sql.md` em sequência com `ON_ERROR_STOP`, saída 0; 24 construções fora da lista (`ALTER`, `UNION`, subconsulta, `CASE`, `CAST`, `RETURNING`, `WITH`...) deram erro com SQLSTATE e o servidor seguiu de pé. `1/0` deu `22012`; estouro, `22003`; `id = '5'`, `42883`; coluna fora do `GROUP BY`, `42803` |
+| 3 | `psql` 18 | passou | `psql`: 2 testes. À mão: `NULL` por último, contagens, `-c` com duas instruções em que a segunda falha e desfaz a primeira, `23505` com `VERBOSITY=verbose`, saída 1 no `-c` e 3 no `-f` com `ON_ERROR_STOP`. Modo interativo abaixo |
+| 4 | Driver `postgres` | passou | `server`: 12 testes, entre eles `postgres_crate_gets_0a000_from_the_extended_protocol_and_goes_on` |
+| 5 | Transações | passou | `server`. À mão, a segunda conexão esperou o `COMMIT` da primeira e leu a linha nova; `DROP` e `CREATE` voltaram no `ROLLBACK`; um `psql` morto com `DELETE` aberto não apagou nada |
+| 6 | Queda simulada em todo ponto de escrita | passou | `crash_pages` e `crash_sql`: páginas 229 de 229 pontos, 648 na recuperação, 9647 reaberturas; SQL 146 de 146, 936 na recuperação, 11902 reaberturas; nenhuma recusada |
+| 7 | O teste de queda pega defeito | passou | `lying_disk_is_detected`: 222 de 229 quedas acusadas (`LoseAll`), 221 de 229 (`Random`) |
+| 8 | `kill -9` no processo | passou | `crash_process`: 20 quedas, 2397 transações no banco, 12 sem confirmação, nenhuma perdida nem pela metade. A sessão gravável, refeita agora: 1498 commits confirmados, 1498 no banco |
+| 9 | Corrupção detectada | passou | `corruption` (4 testes) e `cli` (11): 1160 bits virados no banco e 2964 no WAL, todos acusados ou recusados. À mão, um bit virado na página 2: `verificar` deu `XX001` e saída 1 |
+| 10 | Proteções de abertura e de sync | passou | `crash_pages`: `failed_commit_is_unknown_and_stops_the_pager`, `second_process_in_the_same_directory_is_refused`, `wal_with_frames_and_no_database_is_refused`. À mão, a segunda instância recusou com `55006` |
+| 11 | Diferencial contra o SQLite | passou | `differential`: 300 sementes, 16027 instruções, zero divergência do SQLite 3.55.0 |
+| 12 | B+tree contra modelo e volume | passou | `btree_model`: 100000 operações iguais ao `BTreeMap`; `volume`: 200000 linhas com índice secundário, 31,2 s |
+| 13 | Índice usado | passou | `sql_cases`. À mão: `x = 1`, `x > 3` e `BETWEEN` usam `a_x`; coluna sem índice e `<>` dão varredura completa |
+| 14 | Código legível por regra | passou | `scripts/check-readability.sh`: `leitura: regras cumpridas`. `src/` com 7633 linhas, maior arquivo 541 |
+| 15 | Roteiro e raio-x | passou | Todo arquivo de `src/` aparece em `docs/leitura.md`, sem link quebrado. 45 quadros no WAL com o servidor de pé, os mesmos 45 depois do `kill -9` e 0 depois de religar; 185424 bytes = 24 + 45 × 4120. Cabeçalho e CRC das 13 páginas conferidos por um leitor à parte, escrito a partir de `docs/formato.md`. `verificar` com o servidor de pé recusou e mandou pará-lo |
+| 16 | Sem pânico | passou | `robustness`: 1 milhão em `+`, 1 milhão em `OR`, 100 mil `JOIN` e 10 mil parênteses deram `54001`; 100000 mensagens aleatórias. À mão, `--escuta 0.0.0.0` recusado |
+| 17 | Repositório pronto para publicar | passou nos arquivos; CI não testado | Os 4 YAML carregam, arquivos presentes, `LICENSE` Apache, 10 primeiras tarefas, "Limites conhecidos" nos dois READMEs. CI e Pages nunca rodaram |
+| 18 | Página | passou | Ver "Página" |
+
+## Defeitos abertos
+
+Nenhum conhecido. Os dois últimos eram de texto e foram corrigidos depois desta rodada: `docs/sql.md` e `docs/objetivo.md` agora citam `42883` para função que não existe aqui, e o comentário de `scripts/demo/session.sh` não fala mais do erro de pipe.
+
+## Tab no `psql`, dentro de transação
+
+`python3 scripts/demo/record.py tab saida.cast` usa o `psql` real em pseudoterminal e sai com erro se o prompt abortar ou se o Tab não chegar ao servidor. O Tab foi apertado duas vezes depois de `select * from cli`. Como ele não completa, a linha foi terminada à mão. A linha repetida é o redesenho do libedit no pseudoterminal.
+
+```text
+psql (18.3, server 18.0 (jatoba-db 0.1.0))
+Type "help" for help.
+
+demo=> CREATE TABLE cliente (id INTEGER PRIMARY KEY, nome TEXT);
+CREATE TABLE
+demo=> begin;
+BEGIN
+demo=*> INSERT INTO cliente VALUES (1, 'Ana');
+INSERT 0 1
+demo=*> select * from cliselect * from cli
+
+demo=*> select * from cliente;
+ id | nome 
+----+------
+  1 | Ana
+(1 row)
+
+demo=*> INSERT INTO cliente VALUES (2, 'Bia');
+INSERT 0 1
+demo=*> commit;
+COMMIT
+demo=> SELECT * FROM cliente ORDER BY id;
+ id | nome 
+----+------
+  1 | Ana
+  2 | Bia
+(2 rows)
+
+demo=> begin;
+BEGIN
+demo=*> select * from nada;
+ERROR:  a tabela "nada" não existe
+demo=!> rollback;
+ROLLBACK
+demo=> \q
+
+OK: o Tab mandou 2 consulta(s) a pg_catalog, o prompt ficou em * e as duas linhas foram gravadas.
+```
+
+## Sessão gravada
+
+`scripts/demo/session.sh`, gravada por `record.py` e desenhada por `render.py` em `site/midia/demo.mp4` (50,5 s, 1280x720) e nos três prints. A transcrição inteira está na página.
+
+| Passo | Gravação publicada | Mesma sessão, nesta rodada |
+|---|---|---|
+| Servidor e `psql -a -f` | Três linhas depois do `ROLLBACK` | Igual |
+| Carga e `kill -9` depois de 5 s | 1345 commits confirmados ao `psql` | 1498 |
+| `inspecionar --wal` | 761 quadros | 73 |
+| Religada e contagem | 1346 linhas: os confirmados e o que chegou ao disco sem resposta | 1498 |
+| Servidor parado, `verificar` | `banco íntegro`, saída 0 | Igual |
+| `inspecionar --wal` | 0 quadros | 0 |
+
+O script falha se um commit confirmado sumir, se não houver quadro depois da queda ou se sobrar quadro no fim. A quantidade de quadros depende de quando foi a última cópia do WAL para o banco.
+
+A mídia não foi regravada: o que ela mostra continua igual ao que o binário atual faz.
+
+## Tempos medidos
+
+| O que | Tempo | Meta |
+|---|---|---|
+| `scripts/check.sh` em clone limpo (fmt, clippy, leitura e testes; saída 0) | 6 min 6 s, com a máquina dividida | até 15 min |
+| As duas varreduras de queda somadas | 75,2 s dentro do `check.sh`; 51,6 s na repetição | até 5 min |
+| Carga gravada, um commit por `INSERT` | 1345 em 5 s na gravação e 1498 nesta rodada, 270 a 300 por segundo | o README diz cerca de 300 |
+
+## Página
+
+Servida de `site/` em `127.0.0.1:4228` e aberta em Chrome sem janela.
+
+| Conferência | Resultado |
+|---|---|
+| 375, 768 e 1440 px, claro e escuro | Sem rolagem horizontal, console sem erro, nenhuma animação rodando |
+| 375 px com movimento reduzido, e depois também sem JavaScript | Nenhuma transição nem animação; sem JavaScript o texto continua lá e só o controle da figura some |
+| Figura dos anéis | `python3 scripts/site-aneis.py target/release/jatoba` refez a figura a partir de um índice de verdade e o `index.html` saiu idêntico; a seta do teclado levou de `cedro-0421` a `sucupira-0426` |
+| Prints | Dois na seção do `psql` e o terceiro como capa do vídeo; carregam nas três larguras |
+| Vídeo | Toca, e a busca foi até os 30 s; 1280x720, sem erro de mídia |
+| Teclado | O Tab passa, com foco visível, pelos links, pelo controle da figura, pela transcrição, pelos prints e pelos blocos de terminal. Dentro do vídeo o foco é o dos controles do navegador, não conferido |
+| Menor contraste de texto, fora do SVG | 6,13 no claro e 7,90 no escuro, calculado em todos os textos |
+
+Imagens em `docs/evidencias/design/`. As seis `*-inteira.jpg` são desta rodada; `375-sem-javascript.jpg` e `1440-teclado-peca-1.jpg` ainda mostram o texto antigo da primeira dobra. Em 375 px o texto dentro dos prints fica pequeno demais para ler; cada um abre em tamanho cheio e a transcrição do vídeo tem o mesmo texto.
+
+## Correções da rodada anterior
+
+Em 23/12/2026, até o commit `062b34b`. Cada linha foi reproduzida antes de corrigir.
+
+| Defeito | Correção | Prova |
+|---|---|---|
+| `scripts/check.sh` falhava no clippy do Rust 1.100, que é o que o CI instala | `src/storage/wal.rs` separa os quadros com `as_chunks` | `RUSTUP_TOOLCHAIN=1.100.0 JATOBA_REQUIRE_PSQL=1 scripts/check.sh` em clone limpo: saída 0 em 4 min 51 s. O clippy do 1.97.1 também passa |
+| `inspecionar --wal \| head -n 1` às vezes dava `Broken pipe` e saída 1 | Saída fechada pelo leitor não é erro em nenhum comando. `jatoba sql` roda o roteiro até o fim e ainda acusa erro de SQL | `closed_output_is_not_an_error_and_loses_no_statement`, que falhava sempre antes. À mão, com 461 quadros no WAL: 100 repetições, 100 saídas 0, stderr vazio |
+| `--help` saía com 1 | `--help`, `-h` e `help`, sozinhos ou depois do comando, mostram o uso e saem com 0. Sem argumento nenhum continua 1 | `help_is_not_an_error` |
+| `verificar` pedia duas vezes para parar o servidor | Uma vez só | `sql_and_check_refuse_while_the_server_is_up` |
+| `./meubanco` aparecia no `git status` | Entrou no `.gitignore` | `git status --short` vazio com `meubanco/` no clone |
+| A página dizia "Ao lado" com a figura embaixo | "A figura é um índice de verdade" | Aberta em 375, 768, 960 e 1440 px, claro e escuro |
+| O SQL da primeira dobra quebrava no meio do valor | Uma condição por linha, no HTML e no script | Nas mesmas larguras, as 900 chaves dão sempre 3 linhas; sem rolagem horizontal e console sem erro |
+
+As imagens `1440-escuro-dobra.jpg`, `768-escuro-dobra.jpg` e `375-claro-dobra.jpg` foram refeitas.
+
+## Não testado
+
+- `git clone` do GitHub, CI e Pages: não houve push.
+- Linux, Rust 1.89 e Rust 1.100.1. O 1.100.0 passou; o 1.100.1 é o que o CI instalaria hoje.
+- Safari, Firefox, leitor de tela e aparelho de verdade.
+- Queda de energia real; só a simulada.
+- Regravação do vídeo e das duas imagens antigas citadas em "Página".
+- `JOIN ... ON TRUE` grande o bastante para faltar memória.
+
+## Depende do dono
+
+- Publicar o repositório a partir de um commit novo, só com a árvore atual, ligar o GitHub Pages e o relato privado de vulnerabilidade.

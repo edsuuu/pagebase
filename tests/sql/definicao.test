@@ -1,0 +1,182 @@
+CREATE TABLE t (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, email TEXT UNIQUE)
+----
+CREATE TABLE
+
+CREATE TABLE t (id INTEGER)
+----
+ERRO 42P07
+
+CREATE TABLE IF NOT EXISTS t (id INTEGER)
+----
+CREATE TABLE
+
+CREATE TABLE u (a INTEGER, a TEXT)
+----
+ERRO 42701
+
+CREATE TABLE u (a INTEGER PRIMARY KEY, b INTEGER PRIMARY KEY)
+----
+ERRO 42P16
+
+CREATE TABLE u (a INTEGER DEFAULT 1)
+----
+ERRO 42601
+
+CREATE INDEX t_nome ON t (nome, id);
+CREATE INDEX IF NOT EXISTS t_nome ON t (nome);
+CREATE UNIQUE INDEX t_unico ON t (nome, email)
+----
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+
+CREATE INDEX t_nome ON t (nome)
+----
+ERRO 42P07
+
+CREATE INDEX i ON t (nada)
+----
+ERRO 42703
+
+CREATE INDEX i ON nada (nada)
+----
+ERRO 42P01
+
+SELECT * FROM jatoba_catalogo
+----
+tipo|nome|tabela|sql
+tabela|t|t|CREATE TABLE t (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, email TEXT UNIQUE)
+restricao|t_email_key|t|CREATE UNIQUE INDEX t_email_key ON t (email)
+indice|t_nome|t|CREATE INDEX t_nome ON t (nome, id)
+restricao|t_pkey|t|CREATE UNIQUE INDEX t_pkey ON t (id)
+indice|t_unico|t|CREATE UNIQUE INDEX t_unico ON t (nome, email)
+SELECT 5
+
+# Nome do índice da restrição já ocupado por outra tabela.
+CREATE TABLE a_b_key (x INTEGER);
+CREATE TABLE a (b INTEGER UNIQUE);
+SELECT nome FROM jatoba_catalogo WHERE tabela = 'a' ORDER BY nome;
+DROP TABLE a;
+DROP TABLE a_b_key
+----
+CREATE TABLE
+CREATE TABLE
+nome
+a
+a_b_key1
+SELECT 2
+DROP TABLE
+DROP TABLE
+
+DROP INDEX t_pkey
+----
+ERRO 2BP01
+
+DROP INDEX t
+----
+ERRO 42809
+
+DROP TABLE t_nome
+----
+ERRO 42809
+
+DROP INDEX nada
+----
+ERRO 42704
+
+DROP TABLE nada
+----
+ERRO 42P01
+
+DROP INDEX IF EXISTS nada; DROP TABLE IF EXISTS nada; DROP INDEX t_nome
+----
+DROP INDEX
+DROP TABLE
+DROP INDEX
+
+# A tabela do catálogo é só de leitura.
+INSERT INTO jatoba_catalogo VALUES ('a', 'b', 'c', 'd')
+----
+ERRO 42501
+
+DELETE FROM jatoba_catalogo
+----
+ERRO 42501
+
+UPDATE jatoba_catalogo SET nome = 'x'
+----
+ERRO 42501
+
+DROP TABLE jatoba_catalogo
+----
+ERRO 42501
+
+CREATE TABLE jatoba_catalogo (id INTEGER)
+----
+ERRO 42P07
+
+CREATE INDEX i ON jatoba_catalogo (nome)
+----
+ERRO 42501
+
+DROP TABLE t; SELECT * FROM jatoba_catalogo
+----
+DROP TABLE
+tipo|nome|tabela|sql
+SELECT 0
+
+SELECT * FROM t
+----
+ERRO 42P01
+
+# Índice criado depois das linhas.
+CREATE TABLE t (a INTEGER); INSERT INTO t VALUES (3), (1), (NULL), (1)
+----
+CREATE TABLE
+INSERT 0 4
+
+CREATE UNIQUE INDEX t_a ON t (a)
+----
+ERRO 23505
+
+CREATE INDEX t_a ON t (a); SELECT * FROM t WHERE a <= 1
+----
+CREATE INDEX
+a
+1
+1
+SELECT 2
+
+# Só as letras de A a Z viram minúsculas. O nome da restrição sai do nome da tabela e tem de poder ser
+# lido de volta: `İ` em minúsculas seriam dois caracteres, e o segundo não cabe em nome. A segunda tabela
+# fica no banco para a conferência do fim do roteiro.
+CREATE TABLE İ (id INTEGER PRIMARY KEY);
+INSERT INTO İ VALUES (1);
+SELECT * FROM İ;
+DROP TABLE İ
+----
+CREATE TABLE
+INSERT 0 1
+id
+1
+SELECT 1
+DROP TABLE
+
+CREATE TABLE CIDADE_İ (İLCE TEXT UNIQUE, N INT);
+INSERT INTO cidade_İ (İlce, n) VALUES ('Fatih', 1);
+SELECT İlce, N FROM Cidade_İ WHERE İlce = 'Fatih';
+SELECT nome FROM jatoba_catalogo WHERE tabela = 'cidade_İ' ORDER BY nome
+----
+CREATE TABLE
+INSERT 0 1
+İlce|n
+Fatih|1
+SELECT 1
+nome
+cidade_İ
+cidade_İ_İlce_key
+SELECT 2
+
+SELECT * FROM cidade_i
+----
+ERRO 42P01

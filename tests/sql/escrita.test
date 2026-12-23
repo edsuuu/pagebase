@@ -1,0 +1,159 @@
+CREATE TABLE t (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, nota REAL UNIQUE)
+----
+CREATE TABLE
+
+INSERT INTO t VALUES (1, 'ana', 5), (2, 'bia', NULL), (3, 'caio', NULL);
+INSERT INTO t (nome, id) VALUES ('duda', 2 + 2)
+----
+INSERT 0 3
+INSERT 0 1
+
+INSERT INTO t VALUES (1, 'outra', 9)
+----
+ERRO 23505
+
+INSERT INTO t VALUES (9, 'outra', 5.0)
+----
+ERRO 23505
+
+INSERT INTO t (nome) VALUES ('sem chave')
+----
+ERRO 23502
+
+INSERT INTO t VALUES (9)
+----
+ERRO 23502
+
+INSERT INTO t VALUES (9, NULL, 1)
+----
+ERRO 23502
+
+INSERT INTO t VALUES (9, 'a', 1, 2)
+----
+ERRO 42601
+
+INSERT INTO t (id, nome) VALUES (9)
+----
+ERRO 42601
+
+INSERT INTO t VALUES (9, 'a'), (10, 'a', 1)
+----
+ERRO 42601
+
+INSERT INTO t (id, id) VALUES (9, 9)
+----
+ERRO 42701
+
+INSERT INTO t (nada) VALUES (9)
+----
+ERRO 42703
+
+INSERT INTO t VALUES (id, 'a')
+----
+ERRO 42703
+
+# A linha boa da mesma instrução sai junto com a ruim.
+INSERT INTO t VALUES (9, 'a'), (9, 'b')
+----
+ERRO 23505
+
+SELECT * FROM t
+----
+id|nome|nota
+1|ana|5
+2|bia|NULL
+3|caio|NULL
+4|duda|NULL
+SELECT 4
+
+UPDATE t SET nota = id, nome = nome || '!' WHERE id > 2;
+UPDATE t SET nota = 0 WHERE id = 99
+----
+UPDATE 2
+UPDATE 0
+
+# As contas usam a linha de antes.
+CREATE TABLE par (a INTEGER, b INTEGER); INSERT INTO par VALUES (1, 2);
+UPDATE par SET a = b, b = a; SELECT * FROM par
+----
+CREATE TABLE
+INSERT 0 1
+UPDATE 1
+a|b
+2|1
+SELECT 1
+
+UPDATE t SET id = 1 WHERE id = 2
+----
+ERRO 23505
+
+UPDATE t SET nome = NULL
+----
+ERRO 23502
+
+UPDATE t SET nome = 1
+----
+ERRO 42804
+
+UPDATE t SET nome = 'a', nome = 'b'
+----
+ERRO 42601
+
+UPDATE t SET nada = 1
+----
+ERRO 42703
+
+# Trocar a chave pela qual a busca passa não visita a mesma linha duas vezes.
+UPDATE t SET id = id + 100 WHERE id > 0;
+SELECT id FROM t ORDER BY id
+----
+UPDATE 4
+id
+101
+102
+103
+104
+SELECT 4
+
+# O UPDATE anda na ordem da tabela mesmo quando acha as linhas por índice: aqui cada chave nova já está
+# livre na vez dela.
+CREATE TABLE ordem (id INTEGER PRIMARY KEY); INSERT INTO ordem VALUES (3), (2), (1);
+UPDATE ordem SET id = id + 1 WHERE id > 0;
+SELECT * FROM ordem
+----
+CREATE TABLE
+INSERT 0 3
+UPDATE 3
+id
+4
+3
+2
+SELECT 3
+
+DELETE FROM t WHERE nota IS NULL OR id = 103;
+SELECT * FROM t;
+DELETE FROM t;
+SELECT * FROM t;
+INSERT INTO t VALUES (101, 'de volta', 5);
+SELECT * FROM t WHERE id = 101
+----
+DELETE 2
+id|nome|nota
+101|ana|5
+104|duda!|4
+SELECT 2
+DELETE 2
+id|nome|nota
+SELECT 0
+INSERT 0 1
+id|nome|nota
+101|de volta|5
+SELECT 1
+
+TRUNCATE t
+----
+ERRO 0A000
+
+INSERT INTO t SELECT * FROM t
+----
+ERRO 42601

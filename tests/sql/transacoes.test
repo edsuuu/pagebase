@@ -1,0 +1,153 @@
+CREATE TABLE t (id INTEGER PRIMARY KEY)
+----
+CREATE TABLE
+
+BEGIN
+----
+BEGIN
+[Open]
+
+INSERT INTO t VALUES (1)
+----
+INSERT 0 1
+[Open]
+
+# O Tab do psql manda isto sozinho e esconde o erro: a transação continua.
+SELECT c.relname, NULL::pg_catalog.text FROM pg_catalog.pg_class c WHERE n.nspname NOT LIKE E'pg\\_%'
+----
+ERRO 0A000
+[Open]
+
+# O mesmo com o \dt, que traz aspas duplas antes do primeiro pg_catalog.
+SELECT n.nspname as "Schema" FROM pg_catalog.pg_class c WHERE c.relname OPERATOR(pg_catalog.~) '^(t)$'
+----
+ERRO 0A000
+[Open]
+
+INSERT INTO t VALUES (2)
+----
+INSERT 0 1
+[Open]
+
+COMMIT
+----
+COMMIT
+
+SELECT * FROM t
+----
+id
+1
+2
+SELECT 2
+
+# Dentro de texto ou de comentário não é o catálogo.
+SELECT 'pg_catalog' /* pg_catalog */
+----
+?column?
+pg_catalog
+SELECT 1
+
+# Sem BEGIN, o erro desfaz a mensagem inteira, também este.
+INSERT INTO t VALUES (3); SELECT * FROM pg_catalog.pg_class; INSERT INTO t VALUES (4)
+----
+ERRO 0A000
+
+INSERT INTO t VALUES (3); INSERT INTO t VALUES (1)
+----
+ERRO 23505
+
+START TRANSACTION; INSERT INTO t VALUES (3); CREATE TABLE u (a INTEGER UNIQUE); DROP TABLE t; ROLLBACK
+----
+BEGIN
+INSERT 0 1
+CREATE TABLE
+DROP TABLE
+ROLLBACK
+
+SELECT * FROM t; SELECT nome FROM jatoba_catalogo
+----
+id
+1
+2
+SELECT 2
+nome
+t
+t_pkey
+SELECT 2
+
+# Erro aborta a transação até o fim dela, e COMMIT vira ROLLBACK.
+BEGIN; INSERT INTO t VALUES (3); INSERT INTO t VALUES (3)
+----
+BEGIN
+INSERT 0 1
+ERRO 23505
+[Failed]
+
+SELECT 1
+----
+ERRO 25P02
+[Failed]
+
+SELECT * FROM pg_catalog.pg_class
+----
+ERRO 25P02
+[Failed]
+
+BEGIN
+----
+ERRO 25P02
+[Failed]
+
+SELEC
+----
+ERRO 0A000
+[Failed]
+
+END
+----
+ROLLBACK
+
+BEGIN; SELECT 1 +
+----
+ERRO 42601
+
+BEGIN
+----
+BEGIN
+[Open]
+
+SELECT 1 +
+----
+ERRO 42601
+[Failed]
+
+ROLLBACK
+----
+ROLLBACK
+
+# O que já foi confirmado na mesma mensagem fica, e quem mandou fica sabendo.
+BEGIN; INSERT INTO t VALUES (3); COMMIT; INSERT INTO t VALUES (4); INSERT INTO t VALUES (3)
+----
+BEGIN
+INSERT 0 1
+COMMIT
+ERRO 23505
+
+# BEGIN no meio da mensagem leva junto o que veio antes.
+INSERT INTO t VALUES (5); BEGIN; INSERT INTO t VALUES (6)
+----
+INSERT 0 1
+BEGIN
+INSERT 0 1
+[Open]
+
+ROLLBACK; COMMIT; ROLLBACK; SELECT * FROM t
+----
+ROLLBACK
+COMMIT
+ROLLBACK
+id
+1
+2
+3
+SELECT 3

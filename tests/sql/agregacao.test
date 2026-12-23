@@ -1,0 +1,317 @@
+# GROUP BY, HAVING, as cinco agregadas e DISTINCT.
+CREATE TABLE venda (id INTEGER PRIMARY KEY, loja TEXT, itens INTEGER, total REAL, paga BOOLEAN);
+INSERT INTO venda VALUES (1, 'a', 2, 10.5, TRUE), (2, 'b', NULL, 4, FALSE), (3, 'a', 3, NULL, TRUE),
+    (4, NULL, 1, 2.5, NULL), (5, 'b', 5, 1, TRUE), (6, NULL, 1, 2.5, TRUE)
+----
+CREATE TABLE
+INSERT 0 6
+
+SELECT count(*), count(itens), sum(itens), avg(itens), min(itens), max(itens) FROM venda
+----
+count|count|sum|avg|min|max
+6|5|12|2.4|1|5
+SELECT 1
+
+SELECT sum(total) AS s, avg(total) AS m, min(loja), max(loja) FROM venda
+----
+s|m|min|max
+20.5|4.1|a|b
+SELECT 1
+
+# Sem GROUP BY há sempre uma linha; com ele, tabela vazia não dá grupo nenhum.
+SELECT count(*), count(itens), sum(itens), avg(total), min(loja) FROM venda WHERE id > 100;
+SELECT count(*) FROM venda WHERE FALSE GROUP BY loja;
+SELECT count(*);
+SELECT count(*) WHERE FALSE
+----
+count|count|sum|avg|min
+0|0|NULL|NULL|NULL
+SELECT 1
+count
+SELECT 0
+count
+1
+SELECT 1
+count
+0
+SELECT 1
+
+SELECT loja, count(*), sum(itens) FROM venda GROUP BY loja ORDER BY loja
+----
+loja|count|sum
+a|2|5
+b|2|5
+NULL|2|2
+SELECT 3
+
+# Posição e apelido servem no GROUP BY.
+SELECT loja AS l, count(*) AS n FROM venda GROUP BY l HAVING count(*) > 1 AND sum(itens) < 5 ORDER BY 1
+----
+l|n
+NULL|2
+SELECT 1
+
+SELECT itens + 1, count(*) FROM venda GROUP BY 1 ORDER BY 1 DESC
+----
+?column?|count
+NULL|1
+6|1
+4|1
+3|1
+2|2
+SELECT 5
+
+SELECT (itens + 1) * 10 AS dez FROM venda GROUP BY itens + 1 ORDER BY dez
+----
+dez
+20
+30
+40
+60
+NULL
+SELECT 5
+
+SELECT loja, paga, count(*) FROM venda GROUP BY loja, paga, loja ORDER BY loja, paga
+----
+loja|paga|count
+a|t|2
+b|f|1
+b|t|1
+NULL|t|1
+NULL|NULL|1
+SELECT 5
+
+# HAVING sozinho faz um grupo só, mesmo sem agregada no SELECT.
+SELECT 'sim' FROM venda HAVING count(*) > 5;
+SELECT 'sim' FROM venda HAVING count(*) > 6;
+SELECT 1 AS um FROM venda HAVING TRUE
+----
+?column?
+sim
+SELECT 1
+?column?
+SELECT 0
+um
+1
+SELECT 1
+
+SELECT loja FROM venda GROUP BY loja ORDER BY sum(total) DESC, loja
+----
+loja
+a
+b
+NULL
+SELECT 3
+
+SELECT sum(itens) + count(*) * 100 AS n, coalesce(max(total), 0) FROM venda WHERE loja = 'a'
+----
+n|coalesce
+205|10.5
+SELECT 1
+
+SELECT a.loja, count(*) FROM venda a JOIN venda b ON b.loja = a.loja GROUP BY a.loja ORDER BY 1
+----
+loja|count
+a|4
+b|4
+SELECT 2
+
+SELECT a.id, count(b.id) AS n FROM venda a LEFT JOIN venda b ON b.id = a.id + 5 GROUP BY a.id ORDER BY a.id LIMIT 2
+----
+id|n
+1|1
+2|0
+SELECT 2
+
+EXPLAIN SELECT DISTINCT loja, count(*) FROM venda WHERE id > 1 GROUP BY loja HAVING count(*) > 0 ORDER BY 1 LIMIT 1
+----
+Limite
+  Ordenação
+    Linhas distintas
+      Filtro do HAVING
+        Agregação
+          Filtro
+            Busca em venda pelo índice venda_pkey (faixa em id)
+EXPLAIN
+
+SELECT DISTINCT loja FROM venda ORDER BY loja;
+SELECT DISTINCT loja FROM venda ORDER BY loja LIMIT 1 OFFSET 1;
+SELECT DISTINCT loja FROM venda LIMIT 2
+----
+loja
+a
+b
+NULL
+SELECT 3
+loja
+b
+SELECT 1
+loja
+a
+b
+SELECT 2
+
+SELECT DISTINCT itens AS n FROM venda ORDER BY n DESC
+----
+n
+NULL
+5
+3
+2
+1
+SELECT 5
+
+SELECT DISTINCT count(*) FROM venda GROUP BY loja
+----
+count
+2
+SELECT 1
+
+# -0.0 e 0.0 são o mesmo valor no grupo e no DISTINCT.
+CREATE TABLE zero (x REAL);
+INSERT INTO zero VALUES (0.0), (-0.0);
+SELECT count(*) FROM zero GROUP BY x;
+SELECT DISTINCT x FROM zero
+----
+CREATE TABLE
+INSERT 0 2
+count
+2
+SELECT 1
+x
+0
+SELECT 1
+
+SELECT DISTINCT loja FROM venda ORDER BY id
+----
+ERRO 42P10
+
+SELECT loja, count(*) FROM venda
+----
+ERRO 42803
+
+SELECT id FROM venda GROUP BY loja
+----
+ERRO 42803
+
+# Ao contrário do PostgreSQL, a chave primária não libera as outras colunas.
+SELECT * FROM venda GROUP BY id
+----
+ERRO 42803
+
+SELECT count(*) FROM venda HAVING id > 1
+----
+ERRO 42803
+
+SELECT loja FROM venda GROUP BY loja ORDER BY id
+----
+ERRO 42803
+
+SELECT loja FROM venda WHERE count(*) > 1
+----
+ERRO 42803
+
+SELECT sum(count(*)) FROM venda
+----
+ERRO 42803
+
+SELECT count(*) FROM venda GROUP BY count(*)
+----
+ERRO 42803
+
+SELECT count(*) AS n FROM venda GROUP BY n
+----
+ERRO 42803
+
+SELECT 1 FROM venda a JOIN venda b ON count(*) > 0
+----
+ERRO 42803
+
+UPDATE venda SET itens = max(itens)
+----
+ERRO 42803
+
+INSERT INTO venda (id) VALUES (count(*))
+----
+ERRO 42803
+
+SELECT id FROM venda LIMIT count(*)
+----
+ERRO 42803
+
+SELECT sum(loja) FROM venda
+----
+ERRO 42883
+
+SELECT avg(paga) FROM venda
+----
+ERRO 42883
+
+SELECT min(paga) FROM venda
+----
+ERRO 42883
+
+SELECT sum(*) FROM venda
+----
+ERRO 42601
+
+SELECT count(DISTINCT loja) FROM venda
+----
+ERRO 0A000
+
+SELECT loja FROM venda GROUP BY 2
+----
+ERRO 42P10
+
+SELECT loja FROM venda GROUP BY 'x'
+----
+ERRO 42601
+
+SELECT 1 FROM venda HAVING 1
+----
+ERRO 42804
+
+# A soma de INTEGER só estoura se o total não couber; a ordem das linhas não muda o resultado.
+CREATE TABLE grande (n INTEGER);
+INSERT INTO grande VALUES (9223372036854775807), (1)
+----
+CREATE TABLE
+INSERT 0 2
+
+SELECT sum(n) FROM grande
+----
+ERRO 22003
+
+SELECT avg(n) FROM grande
+----
+avg
+4.611686018427388e+18
+SELECT 1
+
+INSERT INTO grande VALUES (-5);
+SELECT sum(n) FROM grande
+----
+INSERT 0 1
+sum
+9223372036854775803
+SELECT 1
+
+SELECT sum(x * 1e308 + 1e308) FROM zero
+----
+ERRO 22003
+
+# No GROUP BY a coluna vale mais que o apelido da saída: aqui `id` é a coluna, e itens fica solto.
+SELECT itens AS id, count(*) FROM venda GROUP BY id
+----
+ERRO 42803
+
+# A soma de REAL guarda o que cada parcela perde: somando em cadeia, os dois 1.0 sumiriam.
+CREATE TABLE soma (x REAL);
+INSERT INTO soma VALUES (1e16), (1.0), (1.0);
+SELECT sum(x), avg(x) FROM soma
+----
+CREATE TABLE
+INSERT 0 3
+sum|avg
+1.0000000000000002e+16|3.333333333333334e+15
+SELECT 1

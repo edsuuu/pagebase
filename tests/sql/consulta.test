@@ -1,0 +1,164 @@
+CREATE TABLE t (id INTEGER PRIMARY KEY, nome TEXT, nota REAL);
+INSERT INTO t VALUES (3, 'caio', 7.5), (1, 'ana', NULL), (2, 'Bia', 9), (4, NULL, 7.5)
+----
+CREATE TABLE
+INSERT 0 4
+
+SELECT nome, nota * 2 AS dobro, id par FROM t AS x WHERE x.id >= 2 ORDER BY id
+----
+nome|dobro|par
+Bia|18|2
+caio|15|3
+NULL|15|4
+SELECT 3
+
+SELECT x.*, 1 FROM t x WHERE id = 1
+----
+id|nome|nota|?column?
+1|ana|NULL|1
+SELECT 1
+
+# NULL por último em ordem crescente e primeiro em decrescente; maiúsculas antes das minúsculas.
+SELECT nome FROM t ORDER BY nome
+----
+nome
+Bia
+ana
+caio
+NULL
+SELECT 4
+
+SELECT id FROM t ORDER BY nota DESC, id DESC
+----
+id
+1
+2
+4
+3
+SELECT 4
+
+# O apelido da saída vale mais que a coluna, e número é posição.
+SELECT -id AS id FROM t ORDER BY id
+----
+id
+-4
+-3
+-2
+-1
+SELECT 4
+
+SELECT nome, id FROM t ORDER BY 2 DESC LIMIT 1
+----
+nome|id
+NULL|4
+SELECT 1
+
+SELECT id FROM t ORDER BY 2
+----
+ERRO 42P10
+
+SELECT id AS a, nome AS a FROM t ORDER BY a
+----
+ERRO 42702
+
+SELECT id FROM t ORDER BY id LIMIT 2 OFFSET 1;
+SELECT id FROM t ORDER BY id OFFSET 3;
+SELECT id FROM t LIMIT 0;
+SELECT id FROM t ORDER BY id LIMIT NULL OFFSET 9
+----
+id
+2
+3
+SELECT 2
+id
+4
+SELECT 1
+id
+SELECT 0
+id
+SELECT 0
+
+SELECT id FROM t LIMIT -1
+----
+ERRO 2201W
+
+SELECT id FROM t OFFSET -1
+----
+ERRO 2201X
+
+SELECT id FROM t LIMIT 'a'
+----
+ERRO 42804
+
+SELECT 1 + 1 AS soma, 'a'; SELECT 1 WHERE FALSE
+----
+soma|?column?
+2|a
+SELECT 1
+?column?
+SELECT 0
+
+SELECT *
+----
+ERRO 42601
+
+SELECT nada FROM t
+----
+ERRO 42703
+
+SELECT t.id FROM t x
+----
+ERRO 42P01
+
+SELECT y.* FROM t
+----
+ERRO 42P01
+
+SELECT id FROM t WHERE id
+----
+ERRO 42804
+
+SELECT id FROM t WHERE id = '5'
+----
+ERRO 42883
+
+SELECT "id" FROM t
+----
+ERRO 0A000
+
+# Comentários e instruções vazias.
+; SELECT /* um /* dentro */ do outro */ 1 -- até o fim da linha
+AS a;;
+----
+a
+1
+SELECT 1
+
+-- nada
+----
+
+
+SELECT 1 /* sem fim
+----
+ERRO 42601
+
+SELECT 'sem fim
+----
+ERRO 42601
+
+SELECT 1 2
+----
+ERRO 42601
+
+SELECT 1 @ 2
+----
+ERRO 42601
+
+# No PostgreSQL são operadores de uma palavra só. Lidos como apelido, dariam o valor no lugar do teste.
+SELECT 1 ISNULL
+----
+ERRO 42601
+
+SELECT nome NOTNULL FROM t
+----
+ERRO 42601

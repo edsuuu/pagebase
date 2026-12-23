@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Prova geral (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Instalar o psql no Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Instalar o psql no macOS
+        if: runner.os == 'macOS'
+        run: brew install libpq
+      - name: Instalar o Rust estável
+        run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
+      - name: scripts/check.sh
+        run: scripts/check.sh
+        env:
+          JATOBA_REQUIRE_PSQL: "1"
+
+  minimum-rust:
+    name: Versão mínima do Rust
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install 1.89 --profile minimal
+      - run: cargo +1.89 check --locked

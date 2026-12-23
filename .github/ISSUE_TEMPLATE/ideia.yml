@@ -1,0 +1,22 @@
+name: Ideia
+description: Um recurso ou uma mudança
+labels: [ideia]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: O que você quer fazer e hoje não consegue
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Como você imagina que funcione
+      description: Se for SQL, escreva a instrução e o que o PostgreSQL responde a ela.
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Escopo
+      options:
+        - label: Li os limites conhecidos e as primeiras tarefas no repositório.
+          required: true
