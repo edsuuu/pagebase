@@ -48,7 +48,7 @@ Accepted SQL is listed in [`docs/sql.md`](docs/sql.md); anything else returns an
 ## Known limitations
 
 - One transaction at a time; an idle open transaction blocks everyone.
-- The `pagebase sql` prompt has no history, arrow-key editing or Tab.
+- The `pagebase sql` prompt has no history, arrow-key editing or Tab. The macOS terminal does not take a line longer than 1023 bytes: break the line or use `pagebase sql --dados DIR < file.sql`.
 - The server speaks the simple query protocol only, so drivers that need prepared statements do not work. `\d` and `\dt` do not work; query `pagebase_catalogo`.
 - Joins are nested loops; a large join is built in memory.
 - No password and no TLS: the server listens on loopback only, and any local process can read and write.

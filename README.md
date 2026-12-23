@@ -104,7 +104,7 @@ Para repetir: `cargo test --test crash_pages --test crash_sql --test crash_proce
 ## Limites conhecidos
 
 - Um processo por vez em cada diretório. No servidor, uma transação por vez: as outras conexões esperam. Transação aberta e parada bloqueia todo mundo.
-- O prompt do `pagebase sql` não tem histórico, edição com as setas nem Tab.
+- O prompt do `pagebase sql` não tem histórico, edição com as setas nem Tab. No macOS, o terminal não aceita linha com mais de 1023 bytes: quebre a linha ou use `pagebase sql --dados DIR < arquivo.sql`.
 - O servidor só tem o protocolo de consulta simples. Drivers que exigem o protocolo estendido (comandos preparados e parâmetros: JDBC, psycopg 3, `tokio-postgres` com `query`) não funcionam. Testados: `psql` 18 e a crate `postgres` do Rust com `simple_query`.
 - `\d`, `\dt` e os demais comandos do `psql` que consultam `pg_catalog` não funcionam; use `SELECT * FROM pagebase_catalogo`. O Tab não completa nomes, mas não atrapalha a transação aberta.
 - Erro `08007` no `COMMIT` (falha de `sync` ou de escrita, disco cheio) quer dizer resultado desconhecido: o banco para, e depois de abrir de novo o commit pode estar lá ou não, sempre inteiro. Confira antes de repetir a escrita.
