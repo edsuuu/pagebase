@@ -25,7 +25,7 @@ body:
     id: actual
     attributes:
       label: O que aconteceu
-      description: A saída do `psql` (com `-v VERBOSITY=verbose`) ou do servidor.
+      description: A saída do `pagebase`, com o código do erro entre parênteses.
       render: text
     validations:
       required: true

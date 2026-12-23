@@ -3,63 +3,94 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>jatoba-db: sistema de design</title>
+  <title>pagebase: sistema de design</title>
   <link rel="stylesheet" href="../../site/style.css">
   <style>
     .amostras { display: flex; flex-wrap: wrap; gap: var(--e3); padding: 0; list-style: none; }
     .amostras li { width: 8.5rem; font-size: var(--letra-pequena); }
-    .amostras i { display: block; height: 4rem; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--c); }
-    main > section { padding-block: var(--e5); border-bottom: 1px solid var(--borda); }
+    .amostras i { display: block; height: 4rem; border: 2px solid var(--tinta); background: var(--c); }
+    main > section { padding-block: var(--e5); border-bottom: 2px dashed var(--corte); }
+    main h2 { margin-bottom: var(--e4); }
+    .exemplo { max-width: 24rem; margin-block: var(--e4); }
+    .exemplo.nivel::before { content: none; }
+    button { padding: var(--e2) var(--e3); border: 2px solid var(--tinta); background: var(--papel); color: var(--tinta); font: 500 1rem var(--fonte); cursor: pointer; }
+    button:hover { background: var(--faixa); }
+    button:active { background: var(--lida); color: var(--sobre-lida); }
   </style>
 </head>
 <body>
   <main class="largura">
     <section>
       <h1>Sistema de design</h1>
-      <p>Os tokens e componentes moram em <code>site/style.css</code>; aqui eles aparecem isolados. Troque o tema do sistema para ver o claro e o escuro.</p>
+      <p class="intro">Papel de formulário contínuo. Os tokens e componentes moram em <code>site/style.css</code>; aqui eles aparecem isolados. Troque o tema do sistema para ver o claro e o escuro.</p>
     </section>
     <section>
       <h2>Cores</h2>
       <ul class="amostras">
-        <li><i style="--c: var(--fundo)"></i>fundo</li>
-        <li><i style="--c: var(--superficie)"></i>superfície</li>
-        <li><i style="--c: var(--borda)"></i>borda</li>
-        <li><i style="--c: var(--texto)"></i>texto</li>
-        <li><i style="--c: var(--texto-suave)"></i>texto suave</li>
-        <li><i style="--c: var(--resina)"></i>resina (link, foco)</li>
-        <li><i style="--c: var(--casca)"></i>casca</li>
-        <li><i style="--c: var(--cerne)"></i>cerne: raiz</li>
-        <li><i style="--c: var(--miolo)"></i>miolo: interna</li>
-        <li><i style="--c: var(--alburno)"></i>alburno: folha</li>
-        <li><i style="--c: var(--resina-viva)"></i>página lida</li>
-        <li><i style="--c: var(--terminal)"></i>terminal</li>
+        <li><i style="--c: var(--papel)"></i>papel</li>
+        <li><i style="--c: var(--faixa)"></i>faixa</li>
+        <li><i style="--c: var(--tinta)"></i>tinta</li>
+        <li><i style="--c: var(--tinta-suave)"></i>tinta suave</li>
+        <li><i style="--c: var(--verde)"></i>verde: link, comando, foco</li>
+        <li><i style="--c: var(--lida)"></i>linha lida</li>
+        <li><i style="--c: var(--sobre-lida)"></i>texto da linha lida</li>
+        <li><i style="--c: var(--corte)"></i>picote</li>
+        <li><i style="--c: var(--furo)"></i>furo</li>
+        <li><i style="--c: var(--linha-fina)"></i>linha fina</li>
       </ul>
     </section>
     <section>
       <h2>Tipos</h2>
-      <h1>Título em Fraunces 600</h1>
-      <h3>Subtítulo, 1,375 rem</h3>
-      <p>Texto corrido na fonte do sistema, com <code>código</code> e um <a href="#">link com foco visível</a>.</p>
+      <h1>IBM Plex Mono 500</h1>
+      <h3>Subtítulo, 1,25 rem</h3>
+      <p>Texto corrido na fonte do sistema, com <code>código</code> e um <a href="#papel">link com foco visível</a>.</p>
       <p class="nota">Nota: texto pequeno e suave.</p>
     </section>
-    <section class="consulta">
-      <h2>Componentes</h2>
-      <div class="peca"><label for="exemplo">Controle <output>cedro-0421</output></label><input type="range" id="exemplo"></div>
-      <pre class="sql">SELECT id FROM madeira WHERE id = 1;</pre>
-      <ol class="caminho">
-        <li><b>Raiz</b> <span class="numero">p. 4</span><small>item do caminho lido</small></li>
-        <li><b>Folha</b> <span class="numero">p. 91</span><small>item do caminho lido</small></li>
-      </ol>
-      <figure class="terminal">
-        <figcaption>Terminal</figcaption>
-        <pre tabindex="0"><i>$</i> comando <i># comentário</i>
-<b>destaque</b></pre>
+    <section id="papel">
+      <h2>Papel</h2>
+      <p>Uma linha mede <code>--l</code>. A faixa tem três linhas e há um furo a cada linha e meia. O texto comprido rola por dentro da margem dos furos.</p>
+      <figure class="listagem exemplo">
+        <figcaption>Listagem</figcaption>
+        <pre class="papel" tabindex="0"><b>pagebase&gt; SELECT nome FROM cliente;</b>
+ nome
+------
+ Ana
+(1 linha)
+<i># comentário</i>
+uma linha comprida demais para caber nesta largura de papel</pre>
       </figure>
     </section>
     <section>
-      <h2>Movimento</h2>
-      <p>Um só: a página lida muda de cor em <code>220ms</code>, e cada anel começa quando o anterior termina (raiz, interna, folha). Com <code>prefers-reduced-motion</code> não há transição. A demonstração viva é a figura de <a href="../../site/index.html">site/index.html</a>.</p>
+      <h2>Folhas e movimento</h2>
+      <p>Um só movimento: o papel avança até a linha lida ficar na terceira posição da janela, em <code>--avanco-papel</code>. Cada nível começa 120 ms depois do anterior. Com <code>prefers-reduced-motion</code> ele já aparece no lugar.</p>
+      <div class="exemplo nivel">
+        <p class="cabeca"><b>Folha</b> <span class="numero">p. 76</span><small>12 chaves, 47% ocupada</small></p>
+        <div class="janela"><div class="formulario" id="demonstracao" style="--avanco: 1"><ol class="pagina"><li class="borda">página 76</li></ol></div></div>
+      </div>
+      <button type="button" id="avancar">Avançar o papel</button>
+    </section>
+    <section>
+      <h2>Controle</h2>
+      <div class="procura">
+        <label for="exemplo">Procurar <output>parafuso-0423</output></label>
+        <div class="tira" aria-hidden="true"><i style="--chaves: 8; --cheia: 40%"></i><i class="lida" style="--chaves: 15; --cheia: 59%"></i><i style="--chaves: 20; --cheia: 90%"></i></div>
+        <input type="range" id="exemplo">
+      </div>
     </section>
   </main>
+  <script>
+    const papel = document.getElementById('demonstracao');
+    const lista = papel.firstElementChild;
+    for (let chave = 1; chave <= 12; chave++) {
+      lista.append(Object.assign(document.createElement('li'), { textContent: `parafuso-${String(chave).padStart(4, '0')}` }));
+    }
+    let lida = 1;
+    const marcar = () => {
+      [...lista.children].forEach((linha, ordem) => linha.classList.toggle('lida', ordem === lida));
+      papel.style.setProperty('--avanco', lida);
+    };
+    marcar();
+    document.getElementById('avancar').addEventListener('click', () => { lida = (lida + 4) % 12 + 1; marcar(); });
+  </script>
 </body>
 </html>

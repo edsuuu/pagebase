@@ -10,16 +10,16 @@ Método: clone local em uma pasta temporária nova, README seguido do zero, `scr
 
 | Passo | Resultado | O que se viu |
 |---|---|---|
-| `git clone https://github.com/edsuuu/jatoba-db` | não testado | O GitHub responde `Repository not found`: ainda não foi publicado. Usado `git clone` da pasta local |
+| `git clone https://github.com/edsuuu/pagebase` | não testado | O GitHub responde `Repository not found`: ainda não foi publicado. Usado `git clone` da pasta local |
 | `cargo build --release` | passou | 7,6 s |
-| `./target/release/jatoba servir --dados ./meubanco` | passou | `jatoba-db escutando em 127.0.0.1:4220` |
+| `./target/release/pagebase servir --dados ./meubanco` | passou | `pagebase escutando em 127.0.0.1:4220` |
 | `psql -h 127.0.0.1 -p 4220` | passou | Não está no `PATH` desta máquina; o caminho do Homebrew que o README dá funcionou |
 | Bloco SQL do README | passou | `CREATE TABLE`, `INSERT 0 3`, linhas Bia e Caio, `DELETE 3`, `ROLLBACK`, contagem 3 |
 | Ctrl-C, ligar de novo | passou | Servidor saiu com SIGINT (Ctrl-C por pseudoterminal); contagem 3 na religada; `git status` limpo |
 
 ## Critérios de aceite
 
-`scripts/check.sh` com `JATOBA_REQUIRE_PSQL=1` rodou todos os testes citados e saiu com 0.
+`scripts/check.sh` com `PAGEBASE_REQUIRE_PSQL=1` rodou todos os testes citados e saiu com 0.
 
 | # | Critério | Resultado | Comando e evidência |
 |---|---|---|---|
@@ -51,7 +51,7 @@ Nenhum conhecido. Os dois últimos eram de texto e foram corrigidos depois desta
 `python3 scripts/demo/record.py tab saida.cast` usa o `psql` real em pseudoterminal e sai com erro se o prompt abortar ou se o Tab não chegar ao servidor. O Tab foi apertado duas vezes depois de `select * from cli`. Como ele não completa, a linha foi terminada à mão. A linha repetida é o redesenho do libedit no pseudoterminal.
 
 ```text
-psql (18.3, server 18.0 (jatoba-db 0.1.0))
+psql (18.3, server 18.0 (pagebase 0.1.0))
 Type "help" for help.
 
 demo=> CREATE TABLE cliente (id INTEGER PRIMARY KEY, nome TEXT);
@@ -123,7 +123,7 @@ Servida de `site/` em `127.0.0.1:4228` e aberta em Chrome sem janela.
 |---|---|
 | 375, 768 e 1440 px, claro e escuro | Sem rolagem horizontal, console sem erro, nenhuma animação rodando |
 | 375 px com movimento reduzido, e depois também sem JavaScript | Nenhuma transição nem animação; sem JavaScript o texto continua lá e só o controle da figura some |
-| Figura dos anéis | `python3 scripts/site-aneis.py target/release/jatoba` refez a figura a partir de um índice de verdade e o `index.html` saiu idêntico; a seta do teclado levou de `cedro-0421` a `sucupira-0426` |
+| Figura dos anéis | `python3 scripts/site-aneis.py target/release/pagebase` refez a figura a partir de um índice de verdade e o `index.html` saiu idêntico; a seta do teclado levou de `cedro-0421` a `sucupira-0426` |
 | Prints | Dois na seção do `psql` e o terceiro como capa do vídeo; carregam nas três larguras |
 | Vídeo | Toca, e a busca foi até os 30 s; 1280x720, sem erro de mídia |
 | Teclado | O Tab passa, com foco visível, pelos links, pelo controle da figura, pela transcrição, pelos prints e pelos blocos de terminal. Dentro do vídeo o foco é o dos controles do navegador, não conferido |
@@ -137,8 +137,8 @@ Em 23/12/2026, até o commit `062b34b`. Cada linha foi reproduzida antes de corr
 
 | Defeito | Correção | Prova |
 |---|---|---|
-| `scripts/check.sh` falhava no clippy do Rust 1.100, que é o que o CI instala | `src/storage/wal.rs` separa os quadros com `as_chunks` | `RUSTUP_TOOLCHAIN=1.100.0 JATOBA_REQUIRE_PSQL=1 scripts/check.sh` em clone limpo: saída 0 em 4 min 51 s. O clippy do 1.97.1 também passa |
-| `inspecionar --wal \| head -n 1` às vezes dava `Broken pipe` e saída 1 | Saída fechada pelo leitor não é erro em nenhum comando. `jatoba sql` roda o roteiro até o fim e ainda acusa erro de SQL | `closed_output_is_not_an_error_and_loses_no_statement`, que falhava sempre antes. À mão, com 461 quadros no WAL: 100 repetições, 100 saídas 0, stderr vazio |
+| `scripts/check.sh` falhava no clippy do Rust 1.100, que é o que o CI instala | `src/storage/wal.rs` separa os quadros com `as_chunks` | `RUSTUP_TOOLCHAIN=1.100.0 PAGEBASE_REQUIRE_PSQL=1 scripts/check.sh` em clone limpo: saída 0 em 4 min 51 s. O clippy do 1.97.1 também passa |
+| `inspecionar --wal \| head -n 1` às vezes dava `Broken pipe` e saída 1 | Saída fechada pelo leitor não é erro em nenhum comando. `pagebase sql` roda o roteiro até o fim e ainda acusa erro de SQL | `closed_output_is_not_an_error_and_loses_no_statement`, que falhava sempre antes. À mão, com 461 quadros no WAL: 100 repetições, 100 saídas 0, stderr vazio |
 | `--help` saía com 1 | `--help`, `-h` e `help`, sozinhos ou depois do comando, mostram o uso e saem com 0. Sem argumento nenhum continua 1 | `help_is_not_an_error` |
 | `verificar` pedia duas vezes para parar o servidor | Uma vez só | `sql_and_check_refuse_while_the_server_is_up` |
 | `./meubanco` aparecia no `git status` | Entrou no `.gitignore` | `git status --short` vazio com `meubanco/` no clone |

@@ -155,6 +155,10 @@ Páginas lidas: 4, 97, 76. São 3, de 62 do índice.
           <li><span>O banco chama <code>sync</code> e só então confirma.</span></li>
           <li><span>Depois de uma queda, a abertura aplica as transações completas e descarta a que ficou pela metade.</span></li>
         </ol>
+        <figure class="listagem">
+          <figcaption>A queda: 1553 commits confirmados até o <code>kill -9</code></figcaption>
+          <a href="midia/print-queda.png"><picture><source srcset="midia/print-queda-escuro.png" media="(prefers-color-scheme: dark)"><img src="midia/print-queda.png" width="1280" height="840" loading="lazy" alt="Terminal: o pagebase sql grava uma carga de INSERT, leva kill -9 depois de 5 segundos e deixa 1553 commits confirmados no registro."></picture></a>
+        </figure>
       </div>
       <figure class="listagem">
         <figcaption>Gravado em 23/12/2026 no macOS ARM64: SQL no prompt, carga, <code>kill -9</code> no meio, recuperação e conferência</figcaption>

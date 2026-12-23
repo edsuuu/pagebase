@@ -255,6 +255,7 @@ section > * { min-width: 0; }
 .intro { margin-top: var(--e3); }
 
 .queda { display: grid; gap: var(--e5); }
+.queda .passos + .listagem { margin-top: var(--e4); }
 .passos { margin: var(--e4) 0 0; padding: 0; list-style: none; counter-reset: passo; }
 .passos li { counter-increment: passo; display: grid; grid-template-columns: 2.5rem 1fr; padding-block: var(--e3); border-top: 1px solid var(--linha-fina); }
 .passos li::before { content: counter(passo); font: 500 1.75rem/1 var(--fonte); color: var(--verde); }

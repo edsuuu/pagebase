@@ -2,7 +2,11 @@
 
 A lista é fechada. O que não está aqui devolve erro com SQLSTATE `0A000` (não aceito), `42601` (sintaxe) ou `42883` (função que não existe aqui, como `now()`), nunca um resultado diferente do pedido. Onde PostgreSQL e SQLite divergem, vale o PostgreSQL.
 
-Os blocos abaixo rodam em sequência, em um banco vazio, pelo `psql` ou por `jatoba sql --dados ./meubanco`.
+Os blocos abaixo rodam em sequência, em um banco vazio, no prompt de:
+
+```sh
+pagebase sql --dados ./meubanco
+```
 
 ## Tipos
 
@@ -96,16 +100,16 @@ ROLLBACK;
 
 `BEGIN` ou `START TRANSACTION`, `COMMIT` ou `END`, `ROLLBACK`. `CREATE` e `DROP` também são desfeitos. Uma mensagem com várias instruções e sem `BEGIN` vale inteira ou não vale.
 
-Há uma transação por vez: as outras conexões esperam. Um erro desfaz a transação na hora, e a sessão responde `25P02` até o `ROLLBACK`. A exceção é a consulta a `pg_catalog`, que o `psql` manda sozinho no Tab: ela devolve `0A000` e não mexe na transação.
+Há uma transação por vez: no servidor, as outras conexões esperam. Um erro desfaz a transação na hora, e a sessão responde `25P02` até o `ROLLBACK`. A exceção é a consulta a `pg_catalog`, que clientes do PostgreSQL mandam sozinhos: ela devolve `0A000` e não mexe na transação.
 
 ## Ver o que existe
 
 ```sql
-SELECT tipo, nome, tabela FROM jatoba_catalogo;
+SELECT tipo, nome, tabela FROM pagebase_catalogo;
 EXPLAIN SELECT nome FROM cliente WHERE id = 2;
 ```
 
-`jatoba_catalogo (tipo, nome, tabela, sql)` é somente leitura e faz o papel de `\d` e `\dt`, que não funcionam. `EXPLAIN` mostra se a consulta usa índice: isso acontece em igualdade e faixa na primeira coluna do índice, com um valor do mesmo tipo.
+`pagebase_catalogo (tipo, nome, tabela, sql)` é somente leitura e lista tabelas e índices. `EXPLAIN` mostra se a consulta usa índice: isso acontece em igualdade e faixa na primeira coluna do índice, com um valor do mesmo tipo.
 
 Comentários `--` e `/* */` são aceitos.
 
@@ -120,4 +124,4 @@ Comentários `--` e `/* */` são aceitos.
 | `23502`, `23505` | `NOT NULL` ou unicidade violada |
 | `25P02` | Transação abortada |
 | `54000`, `54001` | Linha grande demais; expressão com mais de 200 níveis |
-| `08007` | Resultado do commit desconhecido: religue e confira |
+| `08007` | Resultado do commit desconhecido: abra de novo e confira |

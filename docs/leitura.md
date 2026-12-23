@@ -4,7 +4,7 @@ Do disco até o SQL, na ordem em que as partes se apoiam umas nas outras. Todo a
 
 A pergunta que guia o caminho: **por que um `kill -9` no meio de uma carga não apaga nenhum commit confirmado?** A resposta está nos passos 2 e 3.
 
-O formato dos bytes está em [`formato.md`](formato.md). Para ver esses bytes em um banco seu, use `jatoba inspecionar`.
+O formato dos bytes está em [`formato.md`](formato.md). Para ver esses bytes em um banco seu, use `pagebase inspecionar`.
 
 ## 0. A porta de entrada
 

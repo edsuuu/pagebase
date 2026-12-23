@@ -1,29 +1,30 @@
 # Como contribuir
 
-O jatoba-db tem duas promessas: não perder commit confirmado e caber em um fim de semana de leitura. Uma contribuição precisa respeitar as duas.
+O pagebase tem duas promessas: não perder commit confirmado e caber em um fim de semana de leitura. Uma contribuição precisa respeitar as duas.
 
 Comece por [`docs/leitura.md`](docs/leitura.md). Para escolher o que fazer, veja [`docs/primeiras-tarefas.md`](docs/primeiras-tarefas.md). Mudança grande começa por uma issue, antes do código.
 
 ## Preparar
 
 - Rust 1.89 ou mais novo, com `rustfmt` e `clippy`.
-- Cliente `psql`. No Ubuntu, `postgresql-client`; no macOS com Homebrew, `libpq` (os testes acham o `psql` dele sem mexer no `PATH`; outro caminho vai em `JATOBA_PSQL`).
+- Cliente `psql`, só para os testes de compatibilidade. No Ubuntu, `postgresql-client`; no macOS com Homebrew, `libpq` (os testes acham o `psql` dele sem mexer no `PATH`; outro caminho vai em `PAGEBASE_PSQL`).
+- `python3`, usado pelo teste do prompt e pelos roteiros da página.
 - macOS ou Linux.
 
 ## Conferir
 
 ```sh
-JATOBA_REQUIRE_PSQL=1 scripts/check.sh
+PAGEBASE_REQUIRE_PSQL=1 scripts/check.sh
 ```
 
-É o mesmo que o CI roda: formato, lint sem aviso, regras de leitura e todos os testes. Sem `JATOBA_REQUIRE_PSQL=1`, os testes com `psql` avisam e passam quando não o encontram. Os testes que sobem servidor usam portas de 4221 a 4229.
+É o mesmo que o CI roda: formato, lint sem aviso, regras de leitura e todos os testes. Sem `PAGEBASE_REQUIRE_PSQL=1`, os testes com `psql` avisam e passam quando não o encontram. Os testes que sobem servidor usam portas de 4221 a 4229.
 
 | Para rodar só | Comando |
 |---|---|
 | Os roteiros de SQL | `cargo test --test sql_cases` |
 | A queda em cada ponto de escrita | `cargo test --test crash_pages --test crash_sql -- --nocapture` |
 | A comparação com o SQLite | `cargo test --test differential -- --nocapture` |
-| Uma semente que divergiu | `JATOBA_SEED=123 cargo test --test differential -- --nocapture` |
+| Uma semente que divergiu | `PAGEBASE_SEED=123 cargo test --test differential -- --nocapture` |
 
 ## Regras do código
 
@@ -42,9 +43,16 @@ Um assunto por pull request, com mensagens de commit de uma linha (`feat: ...`, 
 
 ## A página
 
-`site/` é HTML e CSS sem build. A figura da primeira dobra vem de um índice de verdade; para refazê-la depois de compilar:
+`site/` é HTML e CSS sem build. As folhas da primeira dobra vêm de um índice de verdade; para refazê-las depois de compilar:
 
 ```sh
-python3 scripts/site-aneis.py target/release/jatoba
+python3 scripts/site-folhas.py target/release/pagebase
 python3 -m http.server 4229 --bind 127.0.0.1 --directory site
+```
+
+O vídeo e os prints saem de uma sessão de verdade, com `kill -9` no meio. Precisa do `ffmpeg` com libass:
+
+```sh
+python3 scripts/demo/record.py sessao /tmp/demo.cast -- scripts/demo/session.sh
+python3 scripts/demo/render.py /tmp/demo.cast site/midia
 ```

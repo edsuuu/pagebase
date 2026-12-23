@@ -1,6 +1,6 @@
-# jatoba-db: arquitetura
+# pagebase: arquitetura
 
-Uma crate Rust (`jatoba-db`: biblioteca `jatoba` e binário `jatoba`), edição 2024, `rust-version = "1.89"`, sem dependência em tempo de execução. Código em inglês, comentários e mensagens ao usuário em português.
+Uma crate Rust (`pagebase`, com biblioteca e binário do mesmo nome), edição 2024, `rust-version = "1.89"`, sem dependência em tempo de execução. Código em inglês, comentários e mensagens ao usuário em português.
 
 ## Módulos
 
@@ -53,11 +53,11 @@ Um diretório por banco, criado com modo `0700`; arquivos com `0600`.
 
 | Arquivo | Conteúdo |
 |---|---|
-| `jatoba.db` | Páginas de 4096 bytes. Página 0 é o cabeçalho: mágica, versão do formato, tamanho da página, total de páginas, cabeça da lista livre, raiz do catálogo. Toda página termina com o CRC-32 do próprio conteúdo; em memória e no WAL esses bytes valem zero |
-| `jatoba.wal` | Cabeçalho (mágica, versão, sal sorteado a cada reinício, CRC) e quadros. Quadro = número da página, total de páginas do banco se for o último quadro do commit (zero nos outros), número da transação, sal, CRC do próprio quadro, imagem inteira da página |
-| `jatoba.lock` | Trava exclusiva (`File::try_lock`) enquanto o processo está de pé |
+| `pagebase.db` | Páginas de 4096 bytes. Página 0 é o cabeçalho: mágica, versão do formato, tamanho da página, total de páginas, cabeça da lista livre, raiz do catálogo. Toda página termina com o CRC-32 do próprio conteúdo; em memória e no WAL esses bytes valem zero |
+| `pagebase.wal` | Cabeçalho (mágica, versão, sal sorteado a cada reinício, CRC) e quadros. Quadro = número da página, total de páginas do banco se for o último quadro do commit (zero nos outros), número da transação, sal, CRC do próprio quadro, imagem inteira da página |
+| `pagebase.lock` | Trava exclusiva (`File::try_lock`) enquanto o processo está de pé |
 
-Dentro de `jatoba.db`:
+Dentro de `pagebase.db`:
 
 - **Catálogo**: B+tree na raiz indicada pelo cabeçalho. Linha = (tipo, nome, tabela, página raiz, SQL de criação).
 - **Tabela**: B+tree de `rowid` (inteiro de 64 bits gerado, oculto) → linha codificada.
@@ -70,7 +70,7 @@ Dentro de `jatoba.db`:
 
 ## Fluxo de dados
 
-**Consulta.** `psql` → `server` lê a mensagem `Query` → `Session::execute` → `lexer` → `parser` → `planner` (nomes, tipos, índice) → `executor` puxa linhas dos operadores → `btree` → `pager` entrega a página (páginas sujas da transação, depois páginas confirmadas ainda no WAL, depois `jatoba.db` com conferência do CRC) → linhas voltam como `RowDescription`, `DataRow`, `CommandComplete`, `ReadyForQuery`.
+**Consulta.** `cli` lê a instrução do prompt, ou `server` lê a mensagem `Query` de um cliente → `Session::execute` → `lexer` → `parser` → `planner` (nomes, tipos, índice) → `executor` puxa linhas dos operadores → `btree` → `pager` entrega a página (páginas sujas da transação, depois páginas confirmadas ainda no WAL, depois `pagebase.db` com conferência do CRC) → linhas voltam como `RowDescription`, `DataRow`, `CommandComplete`, `ReadyForQuery`.
 
 **Escrita e commit.** A instrução altera páginas só em memória (mapa de páginas sujas da transação). No commit:
 
@@ -85,8 +85,8 @@ Dentro de `jatoba.db`:
 
 **Checkpoint.** Com `checkpoint_frames` quadros ou mais no WAL depois de um commit, e sempre na abertura. `checkpoint_frames` é parâmetro de construção do paginador, sem opção na linha de comando: 1000 no produto, 8 nas varreduras de queda, para a carga de teste passar por checkpoint com poucas operações.
 
-1. Copia as páginas confirmadas para `jatoba.db`.
-2. `sync` de `jatoba.db`.
+1. Copia as páginas confirmadas para `pagebase.db`.
+2. `sync` de `pagebase.db`.
 3. Trunca o WAL para zero e sincroniza.
 4. Grava cabeçalho novo com sal novo e sincroniza.
 
@@ -96,7 +96,7 @@ Dentro de `jatoba.db`:
 - **Corrupção:** existe um quadro íntegro de qualquer outra transação. Isso prova que houve escrita depois do commit estragado, logo ele foi confirmado. A abertura é recusada com `XX001`, sem aplicar, truncar nem tocar em nenhum arquivo.
 - **Cauda rasgada:** todos os outros casos. Descarta o que vem depois do último commit íntegro, aplica o restante e faz o checkpoint. Se algum byte foi descartado, a recuperação devolve a contagem de quadros e a linha de comando avisa no stderr.
 
-Antes de aplicar, a recuperação sincroniza o WAL. O processo anterior pode ter morrido entre escrever e sincronizar; sem isso, uma queda de energia durante a cópia deixaria meia transação em `jatoba.db` e nenhuma no WAL.
+Antes de aplicar, a recuperação sincroniza o WAL. O processo anterior pode ter morrido entre escrever e sincronizar; sem isso, uma queda de energia durante a cópia deixaria meia transação em `pagebase.db` e nenhuma no WAL.
 
 Limite: dano que caiba inteiro nos quadros do último commit é igual, byte a byte, a uma escrita rasgada. Esse commit sai com o aviso. Está nos limites do README.
 
@@ -107,9 +107,9 @@ Reaplicar é inofensivo: os quadros são imagens inteiras.
 | Situação | O que acontece |
 |---|---|
 | Diretório não existe | Cria só o último nível (`create_dir`, modo `0700`) e sincroniza o diretório pai, para a entrada sobreviver à queda. Pai inexistente é erro |
-| Sem `jatoba.db` e sem quadros no WAL | Banco novo: `jatoba.db` nasce em arquivo temporário, é sincronizado e renomeado; só depois o WAL é criado, e o diretório é sincronizado antes do primeiro quadro |
-| Sem `jatoba.db` e com quadros no WAL | Recusa abrir (`XX001`): alguém apagou, moveu ou restaurou só parte do diretório. Criar um banco vazio apagaria commits. A ordem de criação acima garante que queda nenhuma produz este estado |
-| Com `jatoba.db` e sem WAL | Cria o WAL vazio |
+| Sem `pagebase.db` e sem quadros no WAL | Banco novo: `pagebase.db` nasce em arquivo temporário, é sincronizado e renomeado; só depois o WAL é criado, e o diretório é sincronizado antes do primeiro quadro |
+| Sem `pagebase.db` e com quadros no WAL | Recusa abrir (`XX001`): alguém apagou, moveu ou restaurou só parte do diretório. Criar um banco vazio apagaria commits. A ordem de criação acima garante que queda nenhuma produz este estado |
+| Com `pagebase.db` e sem WAL | Cria o WAL vazio |
 
 **Não existe desligamento limpo.** O processo não trata sinal: parar é matar, e ligar sempre passa pela recuperação. O caminho de queda é o caminho normal, por isso é o mais testado.
 
@@ -121,26 +121,26 @@ Mensagem `Query` com várias instruções e sem comando de transação roda como
 
 ## Protocolo
 
-- Início: `SSLRequest` e `GSSENCRequest` recebem `N`; `CancelRequest` é ignorado; `StartupMessage` 3.0 recebe `AuthenticationOk`, `ParameterStatus` (`server_version = 18.0 (jatoba-db <versão>)`, `client_encoding = UTF8`, `server_encoding`, `DateStyle`, `standard_conforming_strings`, `integer_datetimes`), `BackendKeyData`, `ReadyForQuery`. Usuário e banco são aceitos e ignorados.
+- Início: `SSLRequest` e `GSSENCRequest` recebem `N`; `CancelRequest` é ignorado; `StartupMessage` 3.0 recebe `AuthenticationOk`, `ParameterStatus` (`server_version = 18.0 (pagebase <versão>)`, `client_encoding = UTF8`, `server_encoding`, `DateStyle`, `standard_conforming_strings`, `integer_datetimes`), `BackendKeyData`, `ReadyForQuery`. Usuário e banco são aceitos e ignorados.
 - Consulta simples completa: várias instruções por mensagem, consulta vazia, estado `I`, `T` ou `E` no `ReadyForQuery`, `ErrorResponse` com severidade, SQLSTATE e mensagem.
 - Tipos anunciados: `int8` (20), `float8` (701), `text` (25), `bool` (16), sempre em texto.
 - `Parse`, `Bind`, `Describe`, `Execute` e `Close` recebem `0A000`, e o servidor descarta até o `Sync`.
-- Consulta a `pg_catalog` recebe `0A000` com a dica para `jatoba_catalogo` e **não muda o estado da transação**: em `T` o `ReadyForQuery` continua `T`; em `E` vale o `25P02` de sempre. O motivo é o `psql`: Tab manda sozinho `SELECT c.relname, NULL::pg_catalog.text FROM pg_catalog.pg_class ...` e esconde o erro, e sem a exceção o trabalho da transação se perde. A decisão vem antes de analisar: a instrução cita `pg_catalog` se esse identificador aparece nos tokens dela. Fora de literal e de comentário, portanto, e sem depender de o resto ser SQL que o analisador aceita (`::`, `"Schema"`, `E'...'`, `OPERATOR(...)`): o lexer entrega o que não conhece como um pedaço, e quem recusa é o analisador. O resto da mensagem é descartado como em qualquer erro.
+- Consulta a `pg_catalog` recebe `0A000` com a dica para `pagebase_catalogo` e **não muda o estado da transação**: em `T` o `ReadyForQuery` continua `T`; em `E` vale o `25P02` de sempre. O motivo é o `psql`: Tab manda sozinho `SELECT c.relname, NULL::pg_catalog.text FROM pg_catalog.pg_class ...` e esconde o erro, e sem a exceção o trabalho da transação se perde. A decisão vem antes de analisar: a instrução cita `pg_catalog` se esse identificador aparece nos tokens dela. Fora de literal e de comentário, portanto, e sem depender de o resto ser SQL que o analisador aceita (`::`, `"Schema"`, `E'...'`, `OPERATOR(...)`): o lexer entrega o que não conhece como um pedaço, e quem recusa é o analisador. O resto da mensagem é descartado como em qualquer erro.
 
 ## Linha de comando
 
 ```
-jatoba servir      --dados DIR [--porta 4220] [--escuta 127.0.0.1]
-jatoba sql         --dados DIR [-c "SQL"]      # sem servidor; lê da entrada padrão
-jatoba verificar   --dados DIR                 # integridade; sai com 0 ou 1
-jatoba inspecionar --dados DIR [--pagina N] [--wal]
+pagebase servir      --dados DIR [--porta 4220] [--escuta 127.0.0.1]
+pagebase sql         --dados DIR [-c "SQL"]      # sem servidor; prompt, argumento ou entrada padrão
+pagebase verificar   --dados DIR                 # integridade; sai com 0 ou 1
+pagebase inspecionar --dados DIR [--pagina N] [--wal]
 ```
 
 | Comando | Trava | Recuperação | Com o servidor de pé |
 |---|---|---|---|
 | `servir`, `sql` | Pega | Roda | O segundo processo falha na trava |
-| `verificar` | Pega | Roda, como a próxima religada rodaria | Recusa: "pare o servidor antes de verificar". Sai com 1 em qualquer erro de integridade, inclusive abertura recusada por corrupção |
-| `inspecionar` | Não pega | Não roda | Funciona. Abre `jatoba.db` e `jatoba.wal` só para leitura e mostra os bytes como estão, inclusive quadros ainda não copiados e quadros inválidos. Com o servidor escrevendo, pode pegar um commit pela metade, e a saída avisa |
+| `verificar` | Pega | Roda, como a próxima religada rodaria | Recusa: "feche-o antes de verificar". Sai com 1 em qualquer erro de integridade, inclusive abertura recusada por corrupção |
+| `inspecionar` | Não pega | Não roda | Funciona. Abre `pagebase.db` e `pagebase.wal` só para leitura e mostra os bytes como estão, inclusive quadros ainda não copiados e quadros inválidos. Com o servidor escrevendo, pode pegar um commit pela metade, e a saída avisa |
 
 ## Decisões
 
@@ -157,7 +157,7 @@ jatoba inspecionar --dados DIR [--pagina N] [--wal]
 | Protocolo escrito à mão sobre `std::net` | Crate `pgwire` 0.44 | Traria `tokio` e dezenas de crates para um protocolo que o protótipo resolveu em 100 linhas |
 | Só consulta simples na v1 | Protocolo estendido já | Exige inferir tipo de parâmetro e formato binário. O `psql` não usa. É a primeira coisa da próxima versão |
 | CRC-32 escrito à mão | `crc32fast` 1.5.6 | Vinte linhas com vetor de teste conhecido, e mantém o binário sem dependência |
-| Semântica do PostgreSQL com tipagem estrita | Semântica do SQLite | O cliente é o `psql`. O SQLite continua oráculo dentro do subconjunto em que os dois concordam |
+| Semântica do PostgreSQL com tipagem estrita | Semântica do SQLite | O servidor atende clientes do PostgreSQL. O SQLite continua oráculo dentro do subconjunto em que os dois concordam |
 | Oráculo é `rusqlite` 0.44.0 com SQLite 3.55.0 embutido, só em teste | `sqlite3` do sistema por subprocesso | Erro por instrução e valores tipados, e a versão do oráculo é a mesma em qualquer máquina |
 | Gerador de casos com semente, escrito à mão | `proptest` 1.12 | Reproduzir é passar a semente. Dez linhas de gerador |
 | Erro de `sync` ou de escrita no commit envenena o motor para leitura e escrita | Tentar de novo; seguir atendendo leitura | Depois de um `fsync` falho o sistema pode ter descartado as páginas; tentar de novo confirmaria dado que não está no disco. Leitura mostraria um estado que a religada pode não confirmar |
@@ -188,14 +188,14 @@ jatoba inspecionar --dados DIR [--pagina N] [--wal]
 | Escrita rasgada no fim do WAL | O CRC do quadro falha, a aplicação pára no último commit íntegro e a linha de comando avisa quantos quadros saíram |
 | Quadro inválido e, depois, quadro íntegro de outra transação | Corrupção: recusa abrir (`XX001`) e não toca nos arquivos |
 | Bit virado só nos quadros do último commit | Igual a escrita rasgada: o commit sai, com aviso. Limite conhecido |
-| Queda no meio do checkpoint | `jatoba.db` pode ter página rasgada; o WAL ainda tem todas as imagens e a recuperação reaplica |
+| Queda no meio do checkpoint | `pagebase.db` pode ter página rasgada; o WAL ainda tem todas as imagens e a recuperação reaplica |
 | Queda entre o `sync` do banco e o reinício do WAL | Reaplica tudo de novo, sem efeito |
 | Queda no reinício do WAL | WAL vazio ou com cabeçalho incompleto e sem quadros conta como vazio; o banco já está sincronizado |
 | Cabeçalho do WAL inválido com quadros depois | Corrupção: recusa abrir (`XX001`) em vez de descartar commits |
 | Queda durante a recuperação | A recuperação recomeça do zero na próxima abertura |
 | Queda na criação do banco | Criado em arquivo temporário, sincronizado e renomeado, com o diretório sincronizado antes do primeiro quadro: existe inteiro ou não existe. O diretório de dados recém-criado tem o pai sincronizado |
-| `jatoba.wal` com quadros e sem `jatoba.db` | Recusa abrir (`XX001`), com mensagem que diz o que falta |
-| Bit virado em `jatoba.db` | Erro na leitura da página. Sem reparo na v1 |
+| `pagebase.wal` com quadros e sem `pagebase.db` | Recusa abrir (`XX001`), com mensagem que diz o que falta |
+| Bit virado em `pagebase.db` | Erro na leitura da página. Sem reparo na v1 |
 | Erro de `sync`, de escrita ou disco cheio no commit | O commit devolve `08007`, resultado desconhecido. O motor recusa tudo e o processo termina com código diferente de 0. Ao religar vale o commit anterior ou este, inteiro |
 | Dois processos no mesmo diretório | O segundo falha na trava e sai |
 | Conexão cai com transação aberta | `ROLLBACK` e a trava é liberada |
@@ -223,7 +223,7 @@ jatoba inspecionar --dados DIR [--pagina N] [--wal]
 O custo é mantido baixo sem tirar ponto de escrita:
 
 - O paginador dos testes usa `checkpoint_frames = 8`, então a carga passa por vários checkpoints com poucas centenas de operações, e cada WAL recuperado é curto.
-- Queda dentro da recuperação não é o produto completo. Para cada par (tipo da operação em que caiu, modo), uma imagem é escolhida e todas as operações da recuperação dela são derrubadas, uma por vez. Tipos: escrita e `sync` do WAL, escrita e `sync` de `jatoba.db` no checkpoint, truncar e regravar o cabeçalho do WAL, criar, renomear e sincronizar diretório.
+- Queda dentro da recuperação não é o produto completo. Para cada par (tipo da operação em que caiu, modo), uma imagem é escolhida e todas as operações da recuperação dela são derrubadas, uma por vez. Tipos: escrita e `sync` do WAL, escrita e `sync` de `pagebase.db` no checkpoint, truncar e regravar o cabeçalho do WAL, criar, renomear e sincronizar diretório.
 - Meta: as duas varreduras somadas em até 5 minutos e a prova geral em até 15, nesta máquina, no perfil de desenvolvimento (`opt-level = 1`), com `RUST_TEST_THREADS=2`. Cada varredura imprime o tempo. Se passar da meta, diminui-se a carga, nunca os pontos.
 
 Falha de `sync` no commit tem caso próprio: com `LoseAll` a reabertura mostra o commit anterior, com `KeepAll` mostra o commit que falhou, e nos dois o erro foi `08007`. O disco simulado começa dentro do diretório de dados; a sincronização do diretório pai na criação é conferida por leitura do `RealDisk`, não por teste.
@@ -238,9 +238,10 @@ Falha de `sync` no commit tem caso próprio: com `LoseAll` a reabertura mostra o
 
 HTML e CSS sem build, sem script nem fonte carregados de terceiros. Um script pequeno e em linha move a figura; sem ele o conteúdo continua inteiro.
 
-**Direção** (padrão de design do programa, que substituiu a primeira proposta): madeira escura e dourado de resina; no tema claro, sobre branco neutro. A primeira dobra é o próprio produto: um índice de verdade do jatoba-db desenhado como o corte de um tronco, um setor por página, a raiz no centro e as folhas na borda. Procurar uma chave acende as três páginas lidas, na ordem.
+**Direção** (padrão de design do programa): papel de formulário contínuo, com faixas verdes de três linhas, furos na margem e tinta quase preta. No escuro, o verde do papel vira a cor de destaque. A primeira dobra é o próprio produto: um índice de verdade do pagebase, com cada nível da árvore impresso em um formulário e cada página em uma folha. Procurar uma chave faz o papel avançar até a linha lida, da raiz para a folha.
 
-- **Figura**: `scripts/site-aneis.py` cria o banco, lê as páginas com `jatoba inspecionar` e escreve o SVG em `site/index.html`. Refazer depois de mudar o formato ou o `inspecionar`.
+- **Folhas**: `scripts/site-folhas.py` cria o banco, lê as páginas com `pagebase inspecionar` e escreve as listagens em `site/index.html`. Refazer depois de mudar o formato ou o `inspecionar`.
 - **Tokens e componentes**: no topo de `site/style.css`, mostrados isolados em `docs/design/sistema.html`.
-- **Tipos**: título em Fraunces 600 (SIL OFL, `site/fonts/` com a licença); corpo e código com as fontes do sistema.
-- **Tema**: claro por `prefers-color-scheme`. Movimento só na mudança de cor das páginas lidas, desligado com `prefers-reduced-motion`.
+- **Tipos**: títulos e listagens em IBM Plex Mono 400 e 500 (SIL OFL, `site/fonts/` com a licença); texto corrido na fonte do sistema.
+- **Tema**: claro e escuro por `prefers-color-scheme`, com vídeo e prints em cada um.
+- **Movimento**: só o avanço do papel, na ordem em que o banco lê os níveis, desligado com `prefers-reduced-motion`.

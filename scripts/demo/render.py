@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Desenha a gravação do terminal como listagem em formulário contínuo e tira os prints do vídeo.
 
-    render.py SAIDA.cast PASTA    # grava demo.mp4 e print-{prompt,recuperacao}.png, e os mesmos com -escuro
+    render.py SAIDA.cast PASTA    # grava demo.mp4 e print-{prompt,queda,recuperacao}.png, e os mesmos com -escuro
 
 Precisa do ffmpeg com o filtro `ass` (libass) e, no macOS, usa a fonte Menlo do sistema.
 """
@@ -12,8 +12,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-# As telas que viram print, no último estado antes da limpeza seguinte. As outras ficam só no vídeo.
-PRINTS = {0: "prompt", 2: "recuperacao"}
+# As telas que viram print, no último estado antes da limpeza seguinte. A quarta fica só no vídeo.
+PRINTS = {0: "prompt", 1: "queda", 2: "recuperacao"}
 PROMPTS = ("$ ", "pagebase> ", "     ...> ")
 # As cores são as de site/style.css, nos dois temas.
 THEMES = {

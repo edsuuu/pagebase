@@ -1,41 +1,75 @@
-# jatoba-db
+# pagebase
 
-Banco relacional em Rust, com B+tree, WAL e transações, acessado pelo `psql`. Duas promessas: não perder commit confirmado e dar para entender lendo. O código cabe em um fim de semana e segue um [roteiro](docs/leitura.md) do disco até o SQL.
+```sh
+pagebase sql --dados ./meubanco
+```
+
+Banco relacional em Rust, com B+tree, WAL e transações, em um comando só. Não precisa de servidor nem de cliente instalado. Duas promessas: não perder commit confirmado e dar para entender lendo. O código cabe em um fim de semana e segue um [roteiro](docs/leitura.md) do disco até o SQL.
 
 Serve para estudar como um banco funciona por dentro e para projeto pequeno em uma máquina só. **Não é para produção** com muitos clientes, nem substitui o PostgreSQL ou o SQLite.
 
-[English version](README.en.md)
+[Página do projeto](https://edsuuu.github.io/pagebase/) · [English version](README.en.md)
 
 ## Começar
 
-Precisa de macOS ou Linux, Rust 1.89 ou mais novo e do cliente `psql`.
+Precisa de macOS ou Linux e de Rust 1.89 ou mais novo.
 
 ```sh
-git clone https://github.com/edsuuu/jatoba-db
-cd jatoba-db
-cargo build --release
-./target/release/jatoba servir --dados ./meubanco
+git clone https://github.com/edsuuu/pagebase
+cd pagebase
+cargo install --path . --locked
+pagebase sql --dados ./meubanco
 ```
 
-Em outro terminal:
+Se o terminal não achar o `pagebase`, falta `~/.cargo/bin` no `PATH`; o mesmo programa está em `./target/release/pagebase`.
+
+O diretório é criado na primeira vez. Escreva o SQL no prompt e termine cada instrução com `;`:
+
+```text
+pagebase 0.1.0 em ./meubanco. Cada instrução termina com ;. Para fechar: sair ou Ctrl+D.
+pagebase> CREATE TABLE cliente (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, cidade TEXT);
+CREATE TABLE
+pagebase> INSERT INTO cliente VALUES (1, 'Ana', 'Recife'), (2, 'Bia', NULL),
+     ...>   (3, 'Caio', 'Belém');
+INSERT 0 3
+pagebase> SELECT nome, cidade FROM cliente WHERE id >= 2 ORDER BY nome;
+ nome | cidade
+------+--------
+ Bia  | NULL
+ Caio | Belém
+(2 linhas)
+pagebase> BEGIN;
+BEGIN
+pagebase> DELETE FROM cliente;
+DELETE 3
+pagebase> ROLLBACK;
+ROLLBACK
+pagebase> SELECT COUNT(*) FROM cliente;
+ count
+-------
+     3
+(1 linha)
+pagebase> sair
+```
+
+Abra de novo e os dados continuam lá, mesmo depois de um `kill -9`: toda abertura passa pela recuperação.
+
+O mesmo comando roda uma instrução ou um arquivo, sem prompt:
 
 ```sh
-psql -h 127.0.0.1 -p 4220
+pagebase sql --dados ./meubanco -c "SELECT COUNT(*) FROM cliente"
+pagebase sql --dados ./meubanco < roteiro.sql
 ```
 
-No macOS com Homebrew, se o `psql` não estiver no `PATH`: `/opt/homebrew/opt/libpq/bin/psql`.
+De um arquivo, o primeiro erro para o roteiro e a saída é 1.
 
-```sql
-CREATE TABLE cliente (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, cidade TEXT);
-INSERT INTO cliente VALUES (1, 'Ana', 'Recife'), (2, 'Bia', NULL), (3, 'Caio', 'Belém');
-SELECT nome, cidade FROM cliente WHERE id >= 2 ORDER BY nome;
-BEGIN;
-DELETE FROM cliente;
-ROLLBACK;
-SELECT COUNT(*) FROM cliente;
+## Usar de outro programa
+
+```sh
+pagebase servir --dados ./meubanco
 ```
 
-A contagem volta `3`. Feche o servidor com Ctrl-C, ligue de novo e os dados continuam lá. Não há desligamento limpo: parar é matar, e toda abertura passa pela recuperação.
+O servidor fala o protocolo de consulta simples do PostgreSQL em `127.0.0.1:4220`, sem senha. Conecte com um cliente que use só esse modo, como a crate `postgres` do Rust com `simple_query` ou o `psql`. Um diretório só abre em um processo por vez: feche o `pagebase sql` antes.
 
 ## O que aceita
 
@@ -45,12 +79,12 @@ A contagem volta `3`. Feche o servidor com Ctrl-C, ligue de novo e os dados cont
 
 | Comando | O que faz |
 |---|---|
-| `jatoba servir --dados DIR [--porta 4220] [--escuta 127.0.0.1]` | Servidor do protocolo de consulta simples do PostgreSQL |
-| `jatoba sql --dados DIR [-c "SQL"]` | SQL sem servidor, do argumento ou da entrada padrão |
-| `jatoba verificar --dados DIR` | Confere o banco inteiro; sai com 0 ou 1. Pede o servidor parado |
-| `jatoba inspecionar --dados DIR [--pagina N] [--wal]` | Mostra páginas e quadros do WAL como estão no disco, mesmo com o servidor de pé |
+| `pagebase sql --dados DIR [-c "SQL"]` | SQL sem servidor: prompt no terminal, argumento ou entrada padrão |
+| `pagebase servir --dados DIR [--porta 4220] [--escuta 127.0.0.1]` | Servidor do protocolo de consulta simples do PostgreSQL |
+| `pagebase verificar --dados DIR` | Confere o banco inteiro; sai com 0 ou 1. Pede o banco fechado |
+| `pagebase inspecionar --dados DIR [--pagina N] [--wal]` | Mostra páginas e quadros do WAL como estão no disco, mesmo com o banco em uso |
 
-O banco é um diretório com `jatoba.db`, `jatoba.wal` e `jatoba.lock`. Para copiar, pare o servidor e copie o diretório inteiro. O formato está em [`docs/formato.md`](docs/formato.md).
+O banco é um diretório com `pagebase.db`, `pagebase.wal` e `pagebase.lock`. Para copiar, feche o `pagebase` e copie o diretório inteiro. O formato está em [`docs/formato.md`](docs/formato.md).
 
 ## Como a durabilidade é provada
 
@@ -69,10 +103,11 @@ Para repetir: `cargo test --test crash_pages --test crash_sql --test crash_proce
 
 ## Limites conhecidos
 
-- Uma transação por vez: as outras conexões esperam. Transação aberta e parada bloqueia todo mundo.
-- Só o protocolo de consulta simples. Drivers que exigem o protocolo estendido (comandos preparados e parâmetros: JDBC, psycopg 3, `tokio-postgres` com `query`) não funcionam. Testados: `psql` 18 e a crate `postgres` do Rust com `simple_query`.
-- `\d`, `\dt` e os demais comandos do `psql` que consultam `pg_catalog` não funcionam; use `SELECT * FROM jatoba_catalogo`. O Tab não completa nomes, mas não atrapalha a transação aberta.
-- Erro `08007` no `COMMIT` (falha de `sync` ou de escrita, disco cheio) quer dizer resultado desconhecido: o servidor para, e depois de religar o commit pode estar lá ou não, sempre inteiro. Confira antes de repetir a escrita.
+- Um processo por vez em cada diretório. No servidor, uma transação por vez: as outras conexões esperam. Transação aberta e parada bloqueia todo mundo.
+- O prompt do `pagebase sql` não tem histórico, edição com as setas nem Tab.
+- O servidor só tem o protocolo de consulta simples. Drivers que exigem o protocolo estendido (comandos preparados e parâmetros: JDBC, psycopg 3, `tokio-postgres` com `query`) não funcionam. Testados: `psql` 18 e a crate `postgres` do Rust com `simple_query`.
+- `\d`, `\dt` e os demais comandos do `psql` que consultam `pg_catalog` não funcionam; use `SELECT * FROM pagebase_catalogo`. O Tab não completa nomes, mas não atrapalha a transação aberta.
+- Erro `08007` no `COMMIT` (falha de `sync` ou de escrita, disco cheio) quer dizer resultado desconhecido: o banco para, e depois de abrir de novo o commit pode estar lá ou não, sempre inteiro. Confira antes de repetir a escrita.
 - Corrupção no WAL antes de um commit confirmado faz o banco recusar abrir; não há reparo, só restaurar uma cópia. Corrupção só nos quadros do último commit é igual a uma escrita interrompida: esse commit é descartado, com aviso.
 - Linha ou chave de índice com mais de 1000 bytes codificados é recusada (`54000`), contando 8 bytes do número interno da linha. O texto do `CREATE TABLE` ou `CREATE INDEX`, somado aos nomes, também (umas 35 colunas com nomes comuns).
 - Expressão com mais de 200 níveis, contando operadores em cadeia, é recusada (`54001`); para lista longa use `IN (...)`.
@@ -96,4 +131,4 @@ Para repetir: `cargo test --test crash_pages --test crash_sql --test crash_proce
 
 ## Licença
 
-[Apache-2.0](LICENSE). A fonte Fraunces, usada na página em `site/`, segue a [SIL OFL](site/fonts/Fraunces-OFL.txt).
+[Apache-2.0](LICENSE). A fonte IBM Plex Mono, usada na página em `site/`, segue a [SIL OFL](site/fonts/IBMPlexMono-OFL.txt).
