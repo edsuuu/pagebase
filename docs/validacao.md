@@ -1,6 +1,6 @@
 # Validação
 
-Última rodada de QA em 23/12/2026, no commit `67a04c4`, já com as correções da rodada anterior. Os números são desta rodada, salvo quando o texto diz outra coisa. Resultado: os 18 critérios passaram no que esta máquina alcança. Os dois defeitos de texto achados foram corrigidos depois. `git clone` do GitHub, CI, Pages e Linux não foram testados.
+Última rodada de QA em 23/12/2026, no commit `67a04c4`, já com as correções da rodada anterior. Os números são desta rodada, salvo quando o texto diz outra coisa. Resultado: os 18 critérios passaram no que esta máquina alcança. Os dois defeitos de texto achados foram corrigidos depois. Depois da publicação, o CI passou em Linux e macOS, e a página abriu no GitHub Pages.
 
 Ambiente: macOS 27.2 ARM64, 8 núcleos e 24 GB divididos com outros builds, Rust 1.97.1, `psql` 18.3.
 
@@ -150,7 +150,7 @@ As imagens `1440-escuro-dobra.jpg`, `768-escuro-dobra.jpg` e `375-claro-dobra.jp
 ## Não testado
 
 - `git clone` do GitHub, CI e Pages: não houve push.
-- Linux, Rust 1.89 e Rust 1.100.1. O 1.100.0 passou; o 1.100.1 é o que o CI instalaria hoje.
+- Testes no Rust 1.89: o CI só confere que compila.
 - Safari, Firefox, leitor de tela e aparelho de verdade.
 - Queda de energia real; só a simulada.
 - Regravação do vídeo e das duas imagens antigas citadas em "Página".

@@ -86,8 +86,8 @@ Para repetir: `cargo test --test crash_pages --test crash_sql --test crash_proce
 - Sem senha e sem TLS: o servidor só escuta em loopback e **qualquer processo local lê e escreve**.
 - Cada commit custa uma sincronização do disco: cerca de 3 ms no Mac medido, ou uns 300 commits por segundo. Carga grande vai dentro de uma transação.
 - Queda de energia real não foi testada.
-- Testado em macOS ARM64. No Linux, só o que o CI do repositório mostrar; escuta em `::1` não tem teste. Windows não é suportado.
-- A versão mínima, Rust 1.89, ainda não foi testada: tudo aqui rodou com o 1.97.1 e com o 1.100.0. Há um job de CI para ela, que só roda depois da publicação.
+- Testado em macOS ARM64 e, pelo CI, em Linux (Ubuntu). Escuta em `::1` não tem teste. Windows não é suportado.
+- Na versão mínima, Rust 1.89, o CI só confere que o código compila; os testes rodam no Rust estável.
 - O formato do arquivo pode mudar antes da 1.0; versão diferente é recusada na abertura.
 
 ## Contribuir

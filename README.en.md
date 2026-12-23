@@ -28,8 +28,8 @@ Accepted SQL is listed in [`docs/sql.md`](docs/sql.md); anything else returns an
 - No password and no TLS: it listens on loopback only, and any local process can read and write.
 - Rows and index keys are limited to 1000 encoded bytes. Results are built in memory. No statement cancel or timeout.
 - A `08007` error on `COMMIT` means the outcome is unknown: restart and check.
-- Power loss has not been tested on real hardware; it is simulated. Developed and tested on macOS ARM64; Linux only as far as CI shows; no Windows.
-- Built and tested with Rust 1.97.1 and 1.100.0 only; the declared minimum, 1.89, has not been checked yet.
+- Power loss has not been tested on real hardware; it is simulated. Tested on macOS ARM64 and, through CI, on Linux (Ubuntu); no Windows.
+- On the declared minimum, Rust 1.89, CI only checks that the code compiles; the tests run on stable Rust.
 - The file format may change before 1.0.
 
 ## License
