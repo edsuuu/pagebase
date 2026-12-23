@@ -22,11 +22,11 @@ use crate::error::{
     COMMIT_UNKNOWN, DATA_CORRUPTED, ENGINE_STOPPED, Error, INTERNAL_ERROR, LIMIT_EXCEEDED, Result,
 };
 
-pub const DATABASE_FILE: &str = "jatoba.db";
-const NEW_DATABASE_FILE: &str = "jatoba.db.novo";
-pub const WAL_FILE: &str = "jatoba.wal";
+pub const DATABASE_FILE: &str = "pagebase.db";
+const NEW_DATABASE_FILE: &str = "pagebase.db.novo";
+pub const WAL_FILE: &str = "pagebase.wal";
 
-pub const MAGIC: &[u8; 8] = b"JATOBADB";
+pub const MAGIC: &[u8; 8] = b"PAGEBASE";
 const VERSION: u32 = 1;
 const VERSION_OFFSET: usize = 8;
 const PAGE_SIZE_OFFSET: usize = 12;
@@ -69,7 +69,7 @@ impl Pager {
             if disk.exists(WAL_FILE)? && Wal::has_frames(disk.open(WAL_FILE, false)?.as_ref())? {
                 return Err(Error::new(
                     DATA_CORRUPTED,
-                    "falta jatoba.db e jatoba.wal tem commits gravados: devolva o jatoba.db deste banco ao diretório",
+                    "falta pagebase.db e pagebase.wal tem commits gravados: devolva o pagebase.db deste banco ao diretório",
                 ));
             }
             create_database(disk.as_ref())?;
@@ -246,9 +246,9 @@ impl Pager {
     }
 }
 
-/// O arquivo nasce com outro nome e só vira `jatoba.db` depois de sincronizado: uma queda no meio
+/// O arquivo nasce com outro nome e só vira `pagebase.db` depois de sincronizado: uma queda no meio
 /// da criação nunca deixa um banco pela metade. `open` sincroniza o diretório antes do primeiro
-/// quadro, e é isso que permite tratar WAL com quadros e sem `jatoba.db` como dano.
+/// quadro, e é isso que permite tratar WAL com quadros e sem `pagebase.db` como dano.
 fn create_database(disk: &dyn Disk) -> Result<()> {
     let mut header = Page::zeroed();
     header.bytes_mut()[..MAGIC.len()].copy_from_slice(MAGIC);
@@ -273,7 +273,7 @@ fn check_header(database: &dyn DiskFile, recovered: Option<&Page>) -> Result<()>
     if magic != *MAGIC {
         return Err(Error::new(
             DATA_CORRUPTED,
-            "jatoba.db não é um banco do jatoba-db ou perdeu o cabeçalho",
+            "pagebase.db não é um banco do pagebase ou perdeu o cabeçalho",
         ));
     }
     let header = match recovered {
@@ -285,7 +285,7 @@ fn check_header(database: &dyn DiskFile, recovered: Option<&Page>) -> Result<()>
     {
         return Err(Error::new(
             DATA_CORRUPTED,
-            "jatoba.db foi gravado em um formato que esta versão não lê",
+            "pagebase.db foi gravado em um formato que esta versão não lê",
         ));
     }
     Ok(())
@@ -296,7 +296,7 @@ fn read_from_file(database: &dyn DiskFile, number: u32) -> Result<Page> {
     if database.read_at(page.bytes_mut(), page_offset(number))? < PAGE_SIZE {
         return Err(Error::new(
             DATA_CORRUPTED,
-            format!("a página {number} está fora de jatoba.db"),
+            format!("a página {number} está fora de pagebase.db"),
         ));
     }
     page.unseal(number)

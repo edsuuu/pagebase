@@ -184,7 +184,7 @@ fn start(input: &mut impl Read, output: &mut impl Write) -> Result<bool> {
 /// Usuário e banco são aceitos sem conferência: o servidor só escuta em loopback.
 fn greet(output: &mut impl Write) -> Result<()> {
     messages::write_authentication_ok(output)?;
-    let server_version = concat!("18.0 (jatoba-db ", env!("CARGO_PKG_VERSION"), ")");
+    let server_version = concat!("18.0 (pagebase ", env!("CARGO_PKG_VERSION"), ")");
     for (name, value) in [
         ("server_version", server_version),
         ("server_encoding", "UTF8"),

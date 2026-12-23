@@ -4,9 +4,9 @@ use std::fs;
 use std::path::Path;
 use std::time::Instant;
 
-use jatoba::database::{Database, Outcome};
-use jatoba::disk::Random;
-use jatoba::value::Value;
+use pagebase::database::{Database, Outcome};
+use pagebase::disk::Random;
+use pagebase::value::Value;
 
 const ROWS: usize = 200_000;
 const ROWS_PER_TRANSACTION: usize = 1000;
@@ -71,7 +71,7 @@ fn two_hundred_thousand_rows_with_a_secondary_index() {
     check(&database, &groups);
     drop(database);
     check(&Database::open(&directory).unwrap(), &groups);
-    let size = fs::metadata(directory.join("jatoba.db")).unwrap().len();
+    let size = fs::metadata(directory.join("pagebase.db")).unwrap().len();
     fs::remove_dir_all(&directory).unwrap();
     println!(
         "{ROWS} linhas com PRIMARY KEY e índice secundário: carga em {loaded:.1} s, {:.1} s com as conferências, arquivo de {} MiB",

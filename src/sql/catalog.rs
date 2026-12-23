@@ -20,7 +20,7 @@ use crate::storage::pager::Pager;
 use crate::value::{Value, decode_row, encode_key, encode_row};
 
 /// Tabela só de leitura que mostra o catálogo.
-pub const CATALOG_TABLE: &str = "jatoba_catalogo";
+pub const CATALOG_TABLE: &str = "pagebase_catalogo";
 pub const CATALOG_COLUMNS: [&str; 4] = ["tipo", "nome", "tabela", "sql"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

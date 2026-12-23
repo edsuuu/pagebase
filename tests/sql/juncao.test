@@ -69,7 +69,7 @@ ana|bia|11
 bia|caio|NULL
 SELECT 2
 
-SELECT i.nome, i.tabela FROM jatoba_catalogo t JOIN jatoba_catalogo i ON i.tabela = t.nome AND i.tipo = 'indice' WHERE t.tipo = 'tabela'
+SELECT i.nome, i.tabela FROM pagebase_catalogo t JOIN pagebase_catalogo i ON i.tabela = t.nome AND i.tipo = 'indice' WHERE t.tipo = 'tabela'
 ----
 nome|tabela
 pedido_cliente|pedido

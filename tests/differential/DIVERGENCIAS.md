@@ -1,4 +1,4 @@
-# Onde o jatoba-db e o SQLite não combinam
+# Onde o pagebase e o SQLite não combinam
 
 Lista fechada. O teste `differential` roda o mesmo roteiro nos dois bancos, e qualquer diferença fora daqui é defeito.
 
@@ -6,7 +6,7 @@ Lista fechada. O teste `differential` roda o mesmo roteiro nos dois bancos, e qu
 
 O gerador emite estes casos e o texto do SQLite é ajustado para pedir a mesma coisa.
 
-| Assunto | jatoba-db, como o PostgreSQL | No roteiro do SQLite |
+| Assunto | pagebase, como o PostgreSQL | No roteiro do SQLite |
 |---|---|---|
 | Tipagem | Estrita | Tabela `STRICT` |
 | `BOOLEAN` | Tipo próprio | `INT` com 0 e 1 |
@@ -26,7 +26,7 @@ O gerador emite estes casos e o texto do SQLite é ajustado para pedir a mesma c
 
 Aqui não há resposta comum para comparar. O que tem regra escrita é provado nos roteiros de `tests/sql/`.
 
-| Assunto | jatoba-db | SQLite |
+| Assunto | pagebase | SQLite |
 |---|---|---|
 | Conta `REAL` que estoura | Erro `22003` | Infinito |
 | `-0.0` | Mesmo valor que `0.0`; o gerador não escreve `-0.0`, e quando uma conta dá `-0.0` a comparação trata os dois como iguais | O mesmo valor, mas a coluna guarda `0.0` |
@@ -53,7 +53,7 @@ Aqui não há resposta comum para comparar. O que tem regra escrita é provado n
 | Várias instruções em uma mensagem | Uma transação só | Uma transação por instrução |
 | Conta que pode falhar em `WHERE`, `ORDER BY`, com `LIMIT` ou antes de um `HAVING` | Depende de quais linhas são avaliadas | Idem, em outra ordem |
 | Linha ou chave acima de 1000 bytes | Erro `54000` | Aceita |
-| `EXPLAIN` e `jatoba_catalogo` | Próprios | Outros formatos |
+| `EXPLAIN` e `pagebase_catalogo` | Próprios | Outros formatos |
 
 ## Conferido de outra forma
 

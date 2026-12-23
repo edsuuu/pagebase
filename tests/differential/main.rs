@@ -1,9 +1,9 @@
-//! O mesmo roteiro no jatoba-db e no SQLite: qualquer resposta diferente é defeito.
+//! O mesmo roteiro no pagebase e no SQLite: qualquer resposta diferente é defeito.
 //!
 //! O SQLite não tem os estados de transação do PostgreSQL. Quem os imita é `Oracle`: um erro dentro de
 //! `BEGIN` desfaz a transação, e daí até o fim dela tudo é recusado.
 //!
-//! `JATOBA_SEED=n` roda só a semente `n` e mostra o roteiro dela. `JATOBA_SEEDS=n` troca a quantidade.
+//! `PAGEBASE_SEED=n` roda só a semente `n` e mostra o roteiro dela. `PAGEBASE_SEEDS=n` troca a quantidade.
 
 mod generator;
 
@@ -11,9 +11,9 @@ use std::env;
 use std::time::Instant;
 
 use generator::{Check, Generator, RowOrder, Statement};
-use jatoba::database::{Database, Outcome, Response, Session, TransactionStatus};
-use jatoba::disk::SimulatedDisk;
-use jatoba::value::{Type, Value, encode_key};
+use pagebase::database::{Database, Outcome, Response, Session, TransactionStatus};
+use pagebase::disk::SimulatedDisk;
+use pagebase::value::{Type, Value, encode_key};
 use rusqlite::types::ValueRef;
 use rusqlite::{Connection, ffi};
 
@@ -106,7 +106,7 @@ fn value(found: ValueRef, wanted: Type) -> Value {
         ValueRef::Integer(number) => Value::Integer(number),
         ValueRef::Real(number) => Value::Real(number),
         ValueRef::Text(text) => Value::Text(String::from_utf8(text.to_vec()).unwrap()),
-        ValueRef::Blob(_) => panic!("nenhum tipo do jatoba-db vira BLOB"),
+        ValueRef::Blob(_) => panic!("nenhum tipo do pagebase vira BLOB"),
     }
 }
 
@@ -147,7 +147,7 @@ fn expected_codes(sql: &str, error: &rusqlite::Error) -> Vec<&'static str> {
     codes.to_vec()
 }
 
-/// A resposta do jatoba-db no mesmo formato, ou o que ela tem de errado por si só.
+/// A resposta do pagebase no mesmo formato, ou o que ela tem de errado por si só.
 fn answer(statement: &Statement, response: Response) -> Result<Answer, String> {
     if let Some(error) = response.error {
         if !response.outcomes.is_empty() {
@@ -237,7 +237,7 @@ impl Totals {
                 );
                 self.ordered += usize::from(is_ordered && rows.len() > 1);
                 if !rows.is_empty() {
-                    let sql = &statement.sql.jatoba;
+                    let sql = &statement.sql.pagebase;
                     let uses = |word: &str| usize::from(sql.contains(word));
                     self.joins += uses(" JOIN ");
                     self.left_joins += uses(" LEFT ");
@@ -269,10 +269,10 @@ impl Comparison<'_> {
     fn run(&mut self, session: &mut Session, statement: Statement) -> bool {
         self.script.push(statement.clone());
         let expected = self.oracle.execute(&statement);
-        let found = answer(&statement, session.execute(&statement.sql.jatoba))
+        let found = answer(&statement, session.execute(&statement.sql.pagebase))
             .unwrap_or_else(|problem| self.fail(&problem));
         if !agree(&statement, &found, &expected) {
-            self.fail(&format!("jatoba-db: {found:?}\nSQLite:    {expected:?}"));
+            self.fail(&format!("pagebase: {found:?}\nSQLite:   {expected:?}"));
         }
         let is_failed = session.status() == TransactionStatus::Failed;
         let is_open = session.status() == TransactionStatus::Open;
@@ -289,7 +289,7 @@ impl Comparison<'_> {
     fn fail(&self, problem: &str) -> ! {
         self.print_script();
         panic!(
-            "divergência na semente {}, instrução {}\n{problem}\nPara repetir: JATOBA_SEED={} cargo test --test differential -- --nocapture",
+            "divergência na semente {}, instrução {}\n{problem}\nPara repetir: PAGEBASE_SEED={} cargo test --test differential -- --nocapture",
             self.seed,
             self.script.len(),
             self.seed
@@ -298,9 +298,9 @@ impl Comparison<'_> {
 
     fn print_script(&self) {
         for (index, statement) in self.script.iter().enumerate() {
-            println!("{:>2} jatoba-db: {}", index + 1, statement.sql.jatoba);
-            if statement.sql.sqlite != statement.sql.jatoba {
-                println!("   SQLite:    {}", statement.sql.sqlite);
+            println!("{:>2} pagebase: {}", index + 1, statement.sql.pagebase);
+            if statement.sql.sqlite != statement.sql.pagebase {
+                println!("   SQLite:   {}", statement.sql.sqlite);
             }
         }
     }
@@ -361,11 +361,11 @@ fn number_from(variable: &str) -> Option<u64> {
 fn same_answers_as_sqlite() {
     let started = Instant::now();
     let mut totals = Totals::default();
-    if let Some(seed) = number_from("JATOBA_SEED") {
+    if let Some(seed) = number_from("PAGEBASE_SEED") {
         compare(seed, true, &mut totals);
         return;
     }
-    let seeds = number_from("JATOBA_SEEDS").unwrap_or(SEEDS);
+    let seeds = number_from("PAGEBASE_SEEDS").unwrap_or(SEEDS);
     for seed in 0..seeds {
         compare(seed, false, &mut totals);
     }

@@ -20,7 +20,7 @@ pub struct Server {
 
 impl Server {
     pub fn start(directory: &Path) -> Server {
-        Server::launch(directory, || Command::new(env!("CARGO_BIN_EXE_jatoba")))
+        Server::launch(directory, || Command::new(env!("CARGO_BIN_EXE_pagebase")))
     }
 
     /// Sobe o servidor sem poder passar de `blocks` blocos de 512 bytes ou 1 KiB por arquivo. Escrever
@@ -31,7 +31,7 @@ impl Server {
             command
                 .args(["-c", "trap '' XFSZ; ulimit -f \"$0\"; exec \"$@\""])
                 .arg(blocks.to_string())
-                .arg(env!("CARGO_BIN_EXE_jatoba"));
+                .arg(env!("CARGO_BIN_EXE_pagebase"));
             command
         })
     }
@@ -99,7 +99,7 @@ impl Drop for Server {
 /// Sobe um servidor que tem de se recusar a abrir o diretório e devolve o que ele disse.
 pub fn refused_start(directory: &Path) -> String {
     for port in PORTS {
-        let child = Command::new(env!("CARGO_BIN_EXE_jatoba"))
+        let child = Command::new(env!("CARGO_BIN_EXE_pagebase"))
             .args(["servir", "--porta", &port.to_string(), "--dados"])
             .arg(directory)
             .stdout(Stdio::null())

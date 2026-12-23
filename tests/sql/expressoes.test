@@ -116,7 +116,7 @@ SELECT 2 BETWEEN 1 AND 3, 0 BETWEEN 1 AND 3, 2 NOT BETWEEN 1 AND 3, 5 BETWEEN NU
 t|f|f|f|NULL|t
 SELECT 1
 
-SELECT 'jatobá' LIKE 'jato%', 'jatobá' LIKE '_atob_', 'Jatobá' LIKE 'j%', 'a%b' LIKE 'a\%b', 'axb' LIKE 'a\%b', '' LIKE '%', 'abcabd' LIKE '%ab_', 'a' NOT LIKE 'b', NULL LIKE 'a', 'ab' LIKE 'a'
+SELECT 'macapá' LIKE 'maca%', 'macapá' LIKE '_acap_', 'Macapá' LIKE 'm%', 'a%b' LIKE 'a\%b', 'axb' LIKE 'a\%b', '' LIKE '%', 'abcabd' LIKE '%ab_', 'a' NOT LIKE 'b', NULL LIKE 'a', 'ab' LIKE 'a'
 ----
 ?column?|?column?|?column?|?column?|?column?|?column?|?column?|?column?|?column?|?column?
 t|t|f|t|f|t|t|t|NULL|f
@@ -140,7 +140,7 @@ SELECT 'a' || 1
 ----
 ERRO 42883
 
-SELECT coalesce(NULL, 2, 3), coalesce(NULL, NULL), coalesce(1, 2.5), length('jatobá'), length(NULL), abs(-3), ABS(-2.5)
+SELECT coalesce(NULL, 2, 3), coalesce(NULL, NULL), coalesce(1, 2.5), length('macapá'), length(NULL), abs(-3), ABS(-2.5)
 ----
 coalesce|coalesce|coalesce|length|length|abs|abs
 2|NULL|1|6|NULL|3|2.5

@@ -42,7 +42,7 @@ CREATE INDEX i ON nada (nada)
 ----
 ERRO 42P01
 
-SELECT * FROM jatoba_catalogo
+SELECT * FROM pagebase_catalogo
 ----
 tipo|nome|tabela|sql
 tabela|t|t|CREATE TABLE t (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, email TEXT UNIQUE)
@@ -55,7 +55,7 @@ SELECT 5
 # Nome do índice da restrição já ocupado por outra tabela.
 CREATE TABLE a_b_key (x INTEGER);
 CREATE TABLE a (b INTEGER UNIQUE);
-SELECT nome FROM jatoba_catalogo WHERE tabela = 'a' ORDER BY nome;
+SELECT nome FROM pagebase_catalogo WHERE tabela = 'a' ORDER BY nome;
 DROP TABLE a;
 DROP TABLE a_b_key
 ----
@@ -95,31 +95,31 @@ DROP TABLE
 DROP INDEX
 
 # A tabela do catálogo é só de leitura.
-INSERT INTO jatoba_catalogo VALUES ('a', 'b', 'c', 'd')
+INSERT INTO pagebase_catalogo VALUES ('a', 'b', 'c', 'd')
 ----
 ERRO 42501
 
-DELETE FROM jatoba_catalogo
+DELETE FROM pagebase_catalogo
 ----
 ERRO 42501
 
-UPDATE jatoba_catalogo SET nome = 'x'
+UPDATE pagebase_catalogo SET nome = 'x'
 ----
 ERRO 42501
 
-DROP TABLE jatoba_catalogo
+DROP TABLE pagebase_catalogo
 ----
 ERRO 42501
 
-CREATE TABLE jatoba_catalogo (id INTEGER)
+CREATE TABLE pagebase_catalogo (id INTEGER)
 ----
 ERRO 42P07
 
-CREATE INDEX i ON jatoba_catalogo (nome)
+CREATE INDEX i ON pagebase_catalogo (nome)
 ----
 ERRO 42501
 
-DROP TABLE t; SELECT * FROM jatoba_catalogo
+DROP TABLE t; SELECT * FROM pagebase_catalogo
 ----
 DROP TABLE
 tipo|nome|tabela|sql
@@ -165,7 +165,7 @@ DROP TABLE
 CREATE TABLE CIDADE_İ (İLCE TEXT UNIQUE, N INT);
 INSERT INTO cidade_İ (İlce, n) VALUES ('Fatih', 1);
 SELECT İlce, N FROM Cidade_İ WHERE İlce = 'Fatih';
-SELECT nome FROM jatoba_catalogo WHERE tabela = 'cidade_İ' ORDER BY nome
+SELECT nome FROM pagebase_catalogo WHERE tabela = 'cidade_İ' ORDER BY nome
 ----
 CREATE TABLE
 INSERT 0 1

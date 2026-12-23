@@ -7,10 +7,10 @@
 #[path = "common/sweep.rs"]
 mod sweep;
 
-use jatoba::database::{Database, Outcome, Session};
-use jatoba::disk::{CrashMode, SimulatedDisk};
-use jatoba::error::{COMMIT_UNKNOWN, Result, UNIQUE_VIOLATION};
-use jatoba::value::Value;
+use pagebase::database::{Database, Outcome, Session};
+use pagebase::disk::{CrashMode, SimulatedDisk};
+use pagebase::error::{COMMIT_UNKNOWN, Result, UNIQUE_VIOLATION};
+use pagebase::value::Value;
 use sweep::{Checked, sweep};
 
 const CHECKPOINT_FRAMES: usize = 8;
@@ -86,7 +86,7 @@ fn read_table(session: &mut Session, table: &str) -> Checked<Vec<Vec<Value>>> {
 fn read_contents(database: &Database) -> Checked<Contents> {
     database.verify().map_err(|error| error.to_string())?;
     let mut session = database.session();
-    let catalog = read_table(&mut session, "jatoba_catalogo")?;
+    let catalog = read_table(&mut session, "pagebase_catalogo")?;
     let mut contents = vec![catalog.clone()];
     for entry in &catalog {
         if entry[0] == Value::Text("tabela".to_owned()) {

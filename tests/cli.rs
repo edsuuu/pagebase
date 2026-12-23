@@ -9,19 +9,19 @@ use std::process::{Command, Output, Stdio};
 
 use common::{Server, fresh_directory, query, server_stderr};
 
-fn jatoba(arguments: &[&str], directory: &Path, input: &str) -> Output {
-    jatoba_writing_to(Stdio::piped(), arguments, directory, input)
+fn pagebase(arguments: &[&str], directory: &Path, input: &str) -> Output {
+    pagebase_writing_to(Stdio::piped(), arguments, directory, input)
 }
 
 /// Como `comando | head` depois que o `head` já saiu: ninguém lê a saída padrão.
-fn jatoba_with_closed_output(arguments: &[&str], directory: &Path, input: &str) -> Output {
+fn pagebase_with_closed_output(arguments: &[&str], directory: &Path, input: &str) -> Output {
     let (reader, writer) = std::io::pipe().unwrap();
     drop(reader);
-    jatoba_writing_to(writer.into(), arguments, directory, input)
+    pagebase_writing_to(writer.into(), arguments, directory, input)
 }
 
-fn jatoba_writing_to(stdout: Stdio, arguments: &[&str], directory: &Path, input: &str) -> Output {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_jatoba"))
+fn pagebase_writing_to(stdout: Stdio, arguments: &[&str], directory: &Path, input: &str) -> Output {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_pagebase"))
         .args(arguments)
         .arg("--dados")
         .arg(directory)
@@ -41,14 +41,14 @@ fn text(bytes: &[u8]) -> String {
 
 /// A saída padrão de um comando que tem de dar certo.
 fn succeeds(arguments: &[&str], directory: &Path, input: &str) -> String {
-    let output = jatoba(arguments, directory, input);
+    let output = pagebase(arguments, directory, input);
     assert!(output.status.success(), "{}", text(&output.stderr));
     text(&output.stdout)
 }
 
 /// A mensagem de um comando que tem de sair com 1.
 fn fails(arguments: &[&str], directory: &Path, input: &str) -> String {
-    let output = jatoba(arguments, directory, input);
+    let output = pagebase(arguments, directory, input);
     assert_eq!(output.status.code(), Some(1), "{}", text(&output.stdout));
     text(&output.stderr)
 }
@@ -70,14 +70,14 @@ fn sql_runs_one_command_and_shows_an_aligned_table() {
         &[
             "sql",
             "-c",
-            "CREATE TABLE t (id INTEGER, nome TEXT); INSERT INTO t VALUES (1, 'Jatobá'), (200, NULL); SELECT * FROM t",
+            "CREATE TABLE t (id INTEGER, nome TEXT); INSERT INTO t VALUES (1, 'Macapá'), (200, NULL); SELECT * FROM t",
         ],
         &directory,
         "",
     );
     assert_eq!(
         output,
-        "CREATE TABLE\nINSERT 0 2\n id  |  nome\n-----+--------\n   1 | Jatobá\n 200 | NULL\n(2 linhas)\n"
+        "CREATE TABLE\nINSERT 0 2\n id  |  nome\n-----+--------\n   1 | Macapá\n 200 | NULL\n(2 linhas)\n"
     );
 
     let message = fails(&["sql", "-c", "SELECT * FROM nada"], &directory, "");
@@ -117,6 +117,93 @@ fn sql_reads_statements_from_standard_input() {
     assert!(output.contains("(1 linha)"), "{output}");
 }
 
+/// Roda o comando em um pseudoterminal e digita uma linha da entrada padrão a cada prompt.
+const TYPIST: &str = r#"
+import os, pty, select, sys
+lines = sys.stdin.read().split("\n")
+pid, terminal = pty.fork()
+if pid == 0:
+    os.execv(sys.argv[1], sys.argv[1:])
+output = b""
+while True:
+    if not select.select([terminal], [], [], 20)[0]:
+        os.kill(pid, 9)
+        sys.exit("parou de responder: " + output.decode())
+    try:
+        data = os.read(terminal, 4096)
+    except OSError:
+        break
+    if not data:
+        break
+    output += data
+    if output.endswith(b"> ") and lines:
+        line = lines.pop(0).encode()
+        os.write(terminal, line if line == b"\x04" else line + b"\n")
+sys.stdout.buffer.write(output.replace(b"\r\n", b"\n"))
+sys.exit(os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]))
+"#;
+
+fn typed_in_a_terminal(directory: &Path, input: &str) -> Output {
+    let mut child = Command::new("python3")
+        .args(["-c", TYPIST, env!("CARGO_BIN_EXE_pagebase")])
+        .args(["sql", "--dados"])
+        .arg(directory)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("o teste do prompt precisa do python3");
+    let mut stdin = child.stdin.take().unwrap();
+    stdin.write_all(input.as_bytes()).unwrap();
+    drop(stdin);
+    child.wait_with_output().unwrap()
+}
+
+#[test]
+fn sql_in_a_terminal_shows_prompts_and_leaves_with_sair() {
+    let directory = fresh_directory("cli_prompt");
+    let output = typed_in_a_terminal(
+        &directory,
+        "CREATE TABLE t (id INTEGER);\n\nINSERT INTO t\nVALUES (1); SELECT x;\nSELECT id FROM t;\n sair",
+    );
+    let shown = text(&output.stdout);
+    assert!(output.status.success(), "{shown}{}", text(&output.stderr));
+    let (opening, session) = shown.split_once('\n').unwrap();
+    assert!(opening.starts_with("pagebase "), "{opening}");
+    assert!(opening.contains("cli_prompt") && opening.contains("sair"));
+    assert_eq!(
+        session,
+        "pagebase> CREATE TABLE t (id INTEGER);\nCREATE TABLE\n\
+         pagebase> \n\
+         pagebase> INSERT INTO t\n     ...> VALUES (1); SELECT x;\nINSERT 0 1\n\
+         pagebase: a coluna \"x\" não existe (42703)\n\
+         pagebase> SELECT id FROM t;\n id\n----\n  1\n(1 linha)\n\
+         pagebase>  sair\n"
+    );
+}
+
+#[test]
+fn control_d_leaves_the_terminal_without_running_what_was_not_finished() {
+    let directory = fresh_directory("cli_control_d");
+    let output = typed_in_a_terminal(
+        &directory,
+        "CREATE TABLE t (id INTEGER);\nDROP TABLE t\n\u{4}",
+    );
+    let shown = text(&output.stdout);
+    assert!(output.status.success(), "{shown}");
+    assert!(shown.contains("não terminou com ;"), "{shown}");
+    assert!(shown.ends_with('\n'), "{shown}");
+    assert!(!shown.contains("DROP TABLE\n"), "{shown}");
+
+    // Vindo de um arquivo ou de outro programa: nem abertura, nem prompt, e `sair` é só mais um SQL.
+    assert_eq!(
+        succeeds(&["sql"], &directory, "DROP TABLE t"),
+        "DROP TABLE\n"
+    );
+    let message = fails(&["sql"], &directory, "sair\n");
+    assert!(message.contains("0A000"), "{message}");
+}
+
 #[test]
 fn sql_and_check_refuse_while_the_server_is_up() {
     let directory = fresh_directory("cli_locked");
@@ -127,11 +214,8 @@ fn sql_and_check_refuse_while_the_server_is_up() {
         .unwrap();
 
     let message = fails(&["verificar"], &directory, "");
-    assert!(
-        message.contains("pare o servidor antes de verificar"),
-        "{message}"
-    );
-    assert_eq!(message.matches("pare").count(), 1, "{message}");
+    assert!(message.contains("feche-o antes de verificar"), "{message}");
+    assert_eq!(message.matches("outro processo").count(), 1, "{message}");
     let message = fails(&["sql", "-c", "SELECT 1"], &directory, "");
     assert!(message.contains("outro processo"), "{message}");
 
@@ -155,7 +239,7 @@ fn inspect_shows_wal_frames_until_the_server_comes_back() {
     assert_eq!(wal_frames(&directory), with_server);
     let output = succeeds(&["inspecionar", "--wal"], &directory, "");
     assert!(
-        output.contains("JATOBAWL") && output.contains("íntegro"),
+        output.contains("PAGEBWAL") && output.contains("íntegro"),
         "{output}"
     );
 
@@ -167,7 +251,7 @@ fn inspect_shows_wal_frames_until_the_server_comes_back() {
     assert_eq!(wal_frames(&directory), 0);
     let output = succeeds(&["inspecionar"], &directory, "");
     for field in [
-        "JATOBADB",
+        "PAGEBASE",
         "versão do formato: 1",
         "total de páginas: 3",
         "raiz do catálogo: 1",
@@ -192,7 +276,7 @@ fn check_exits_with_1_on_damage_in_the_middle_of_the_wal() {
     client.batch_execute("CREATE TABLE t (id INTEGER)").unwrap();
     client.batch_execute("INSERT INTO t VALUES (1)").unwrap();
     server.kill();
-    let wal = directory.join("jatoba.wal");
+    let wal = directory.join("pagebase.wal");
     let mut bytes = std::fs::read(&wal).unwrap();
     bytes[100] ^= 1;
     std::fs::write(&wal, &bytes).unwrap();
@@ -219,7 +303,7 @@ fn check_exits_with_1_on_a_damaged_data_file() {
     );
     // A primeira conferência também leva as páginas do WAL para o arquivo de dados.
     succeeds(&["verificar"], &directory, "");
-    let data = directory.join("jatoba.db");
+    let data = directory.join("pagebase.db");
     let mut bytes = std::fs::read(&data).unwrap();
     bytes[4096 + 4000] ^= 1;
     std::fs::write(&data, &bytes).unwrap();
@@ -236,7 +320,7 @@ fn torn_tail_is_warned_on_stderr() {
     let tear = || {
         OpenOptions::new()
             .append(true)
-            .open(directory.join("jatoba.wal"))
+            .open(directory.join("pagebase.wal"))
             .unwrap()
             .write_all(&[0xAB; 5000])
             .unwrap();
@@ -257,7 +341,7 @@ fn torn_tail_is_warned_on_stderr() {
     );
     server.kill();
     tear();
-    let output = jatoba(&["verificar"], &directory, "");
+    let output = pagebase(&["verificar"], &directory, "");
     assert!(output.status.success());
     assert!(text(&output.stderr).contains("descartou 2 quadro(s)"));
 }
@@ -283,7 +367,7 @@ fn unknown_options_are_refused_with_the_usage() {
         &["inspecionar", "--pagina", "-1"],
     ] {
         let message = fails(arguments, &directory, "");
-        assert!(message.contains("jatoba"), "{arguments:?}: {message}");
+        assert!(message.contains("pagebase"), "{arguments:?}: {message}");
         assert!(!directory.exists(), "{arguments:?}");
     }
 }
@@ -293,7 +377,7 @@ fn help_is_not_an_error() {
     let directory = fresh_directory("cli_help");
     for arguments in [&["--help"][..], &["-h"], &["help"], &["servir", "--help"]] {
         let output = succeeds(arguments, &directory, "");
-        assert!(output.contains("jatoba verificar"), "{arguments:?}");
+        assert!(output.contains("pagebase verificar"), "{arguments:?}");
         assert!(!directory.exists(), "{arguments:?}");
     }
     // Aqui `--help` é o texto de `-c`: um comentário de SQL.
@@ -312,7 +396,7 @@ fn closed_output_is_not_an_error_and_loses_no_statement() {
         (&["verificar"], ""),
         (&["--help"], ""),
     ] {
-        let output = jatoba_with_closed_output(arguments, &directory, input);
+        let output = pagebase_with_closed_output(arguments, &directory, input);
         let message = text(&output.stderr);
         assert!(output.status.success(), "{arguments:?}: {message}");
         assert_eq!(message, "", "{arguments:?}");
@@ -321,7 +405,7 @@ fn closed_output_is_not_an_error_and_loses_no_statement() {
     assert!(output.contains("(2 linhas)"), "{output}");
 
     // O erro do banco continua aparecendo.
-    let output = jatoba_with_closed_output(&["sql", "-c", "SELECT 1; SELECT x"], &directory, "");
+    let output = pagebase_with_closed_output(&["sql", "-c", "SELECT 1; SELECT x"], &directory, "");
     assert_eq!(output.status.code(), Some(1));
     assert!(text(&output.stderr).contains("42703"));
 }

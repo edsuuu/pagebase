@@ -89,11 +89,11 @@ Filtro
   Varredura completa de t
 EXPLAIN
 
-EXPLAIN SELECT 1; EXPLAIN SELECT * FROM jatoba_catalogo
+EXPLAIN SELECT 1; EXPLAIN SELECT * FROM pagebase_catalogo
 ----
 Uma linha, sem tabela
 EXPLAIN
-Varredura completa de jatoba_catalogo
+Varredura completa de pagebase_catalogo
 EXPLAIN
 
 EXPLAIN DELETE FROM t

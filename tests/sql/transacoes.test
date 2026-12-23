@@ -64,7 +64,7 @@ CREATE TABLE
 DROP TABLE
 ROLLBACK
 
-SELECT * FROM t; SELECT nome FROM jatoba_catalogo
+SELECT * FROM t; SELECT nome FROM pagebase_catalogo
 ----
 id
 1

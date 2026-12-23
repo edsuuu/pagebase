@@ -41,7 +41,7 @@ pub fn serve(listener: &TcpListener, database: Arc<Database>) -> ! {
                 }
                 if let Some(failure) = database.failure() {
                     warn(&format!(
-                        "jatoba: o disco falhou e o servidor parou, religue para recuperar o banco: {failure}"
+                        "pagebase: o disco falhou e o servidor parou, religue para recuperar o banco: {failure}"
                     ));
                     process::exit(1);
                 }

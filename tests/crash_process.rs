@@ -12,8 +12,8 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use common::{Server, fresh_directory, query};
-use jatoba::database::Database;
-use jatoba::disk::Random;
+use pagebase::database::Database;
+use pagebase::disk::Random;
 use postgres::Client;
 
 const CRASHES: usize = 20;
@@ -60,7 +60,7 @@ fn write_until_the_crash(mut connection: Client, client: usize, last: i64) -> i6
 fn verify_copy(directory: &Path, crash: usize) {
     let copy = fresh_directory("crash_process_copy");
     fs::create_dir(&copy).unwrap();
-    for file in ["jatoba.db", "jatoba.wal"] {
+    for file in ["pagebase.db", "pagebase.wal"] {
         fs::copy(directory.join(file), copy.join(file)).unwrap();
     }
     Database::open(&copy)

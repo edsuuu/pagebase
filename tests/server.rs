@@ -70,7 +70,7 @@ fn startup_refuses_encryption_and_announces_the_server() {
         .map(|(_, body)| String::from_utf8_lossy(body).replace('\0', " "))
         .collect();
     let version = format!(
-        "server_version 18.0 (jatoba-db {}) ",
+        "server_version 18.0 (pagebase {}) ",
         env!("CARGO_PKG_VERSION")
     );
     assert_eq!(
@@ -144,7 +144,7 @@ fn rollback_undoes_rows_and_schema() {
         .unwrap();
     assert!(ids(&mut client).is_empty());
     assert_eq!(
-        query(&mut client, "SELECT nome FROM jatoba_catalogo"),
+        query(&mut client, "SELECT nome FROM pagebase_catalogo"),
         [[Some("clientes".to_owned())]]
     );
 }

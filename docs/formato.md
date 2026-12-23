@@ -1,6 +1,6 @@
 # Formato em disco
 
-Descreve os bytes que o jatoba-db grava. O código correspondente está em `src/storage/page.rs`, `src/storage/pager.rs`, `src/storage/btree/node.rs`, `src/storage/wal.rs`, `src/value/encoding.rs` e `src/sql/catalog.rs`.
+Descreve os bytes que o pagebase grava. O código correspondente está em `src/storage/page.rs`, `src/storage/pager.rs`, `src/storage/btree/node.rs`, `src/storage/wal.rs`, `src/value/encoding.rs` e `src/sql/catalog.rs`.
 
 Todo inteiro é sem sinal e little-endian, salvo quando o texto diz outra coisa. CRC-32 é o do gzip (polinômio `0xEDB88320`). O formato pode mudar antes da 1.0; versão diferente é recusada na abertura.
 
@@ -10,10 +10,10 @@ Um diretório por banco, criado com modo `0700`. Arquivos com `0600`.
 
 | Arquivo | Conteúdo |
 |---|---|
-| `jatoba.db` | O banco, em páginas de 4096 bytes. A página `n` começa no byte `n * 4096` |
-| `jatoba.wal` | Commits que ainda não foram copiados para `jatoba.db` |
-| `jatoba.lock` | Vazio. O processo que usa o banco mantém uma trava exclusiva nele. O arquivo nunca é apagado |
-| `jatoba.db.novo` | Só existe durante a criação. Vira `jatoba.db` por renomeação, depois de sincronizado |
+| `pagebase.db` | O banco, em páginas de 4096 bytes. A página `n` começa no byte `n * 4096` |
+| `pagebase.wal` | Commits que ainda não foram copiados para `pagebase.db` |
+| `pagebase.lock` | Vazio. O processo que usa o banco mantém uma trava exclusiva nele. O arquivo nunca é apagado |
+| `pagebase.db.novo` | Só existe durante a criação. Vira `pagebase.db` por renomeação, depois de sincronizado |
 
 ## Página
 
@@ -22,7 +22,7 @@ Um diretório por banco, criado com modo `0700`. Arquivos com `0600`.
 | 0..4092 | Conteúdo, conforme o tipo da página |
 | 4092..4096 | CRC-32 dos bytes 0..4092 |
 
-O CRC existe só em `jatoba.db`. Em memória e no WAL esses 4 bytes valem zero, porque bytes seguidos do próprio CRC-32 levam qualquer CRC-32 a um resto que não depende do conteúdo. Com a página já selada, a soma do quadro do WAL não veria a troca de uma página íntegra por outra.
+O CRC existe só em `pagebase.db`. Em memória e no WAL esses 4 bytes valem zero, porque bytes seguidos do próprio CRC-32 levam qualquer CRC-32 a um resto que não depende do conteúdo. Com a página já selada, a soma do quadro do WAL não veria a troca de uma página íntegra por outra.
 
 A soma é conferida em toda leitura do arquivo. Se não bate, a leitura devolve `XX001` com o número da página.
 
@@ -30,7 +30,7 @@ A soma é conferida em toda leitura do arquivo. Se não bate, a leitura devolve 
 
 | Bytes | Campo |
 |---|---|
-| 0..8 | Mágica `JATOBADB` |
+| 0..8 | Mágica `PAGEBASE` |
 | 8..12 | Versão do formato: 1 |
 | 12..16 | Tamanho da página: 4096 |
 | 16..20 | Total de páginas, contando esta e as livres |
@@ -130,7 +130,7 @@ O número da linha começa em 1 e cada linha nova recebe o maior da tabela mais 
 
 | Bytes | Campo |
 |---|---|
-| 0..8 | Mágica `JATOBAWL` |
+| 0..8 | Mágica `PAGEBWAL` |
 | 8..12 | Versão do formato: 1 |
 | 12..20 | Sal, sorteado a cada reinício do WAL |
 | 20..24 | CRC-32 dos bytes 0..20 |
@@ -154,7 +154,7 @@ Um quadro é íntegro quando o sal é o do cabeçalho e o CRC confere. Cada um s
 
 1. Uma transação é uma escrita só, no fim do WAL. O último quadro leva a marca de commit.
 2. O WAL é sincronizado antes de o cliente receber a confirmação e antes de a transação seguinte ser escrita.
-3. No checkpoint, as páginas vão para `jatoba.db`, ele é sincronizado e só então o WAL é truncado, sincronizado, recebe um cabeçalho com sal novo e é sincronizado de novo.
+3. No checkpoint, as páginas vão para `pagebase.db`, ele é sincronizado e só então o WAL é truncado, sincronizado, recebe um cabeçalho com sal novo e é sincronizado de novo.
 
 ### Leitura na abertura
 
@@ -168,7 +168,7 @@ Pelas regras 1 e 2, uma queda só estraga a última transação escrita, a de n�
 | Bytes sem nenhum quadro íntegro de outra transação | Commit que não terminou de ser gravado | Abre no último commit íntegro e avisa quantos quadros saíram |
 | Um quadro íntegro de outra transação | O dano está em commit confirmado | Recusa abrir (`XX001`) e não altera nenhum arquivo |
 
-Também recusam abrir: cabeçalho do WAL inválido com qualquer byte depois dele, e WAL com mais de 24 bytes sem `jatoba.db`. WAL ausente, vazio ou com até 24 bytes conta como vazio.
+Também recusam abrir: cabeçalho do WAL inválido com qualquer byte depois dele, e WAL com mais de 24 bytes sem `pagebase.db`. WAL ausente, vazio ou com até 24 bytes conta como vazio.
 
 Antes de copiar as páginas, a recuperação sincroniza o WAL. O processo anterior pode ter morrido entre escrever e sincronizar, e então os quadros lidos estariam só na memória do sistema.
 
@@ -176,4 +176,4 @@ Antes de copiar as páginas, a recuperação sincroniza o WAL. O processo anteri
 
 - Dano só nos quadros do último commit é igual a uma escrita interrompida. O commit sai, com aviso.
 - WAL apagado por fora, ou cortado no fim de um commit, parece um WAL mais curto.
-- `jatoba.db` trocado por uma cópia antiga com o WAL novo ao lado. Para copiar um banco, pare o servidor e copie o diretório inteiro.
+- `pagebase.db` trocado por uma cópia antiga com o WAL novo ao lado. Para copiar um banco, pare o servidor e copie o diretório inteiro.

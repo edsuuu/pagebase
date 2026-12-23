@@ -1,6 +1,6 @@
 //! `Disk` sobre `std::fs`: um diretório por banco, só do dono (`0700`), com arquivos `0600`.
 //!
-//! Enquanto o `RealDisk` existir, o processo segura uma trava exclusiva em `jatoba.lock`: dois
+//! Enquanto o `RealDisk` existir, o processo segura uma trava exclusiva em `pagebase.lock`: dois
 //! processos no mesmo diretório estragariam o banco. O sistema solta a trava quando o processo
 //! morre, de qualquer jeito, e o arquivo fica: apagá-lo abriria espaço para dois donos.
 
@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 
 use super::{Disk, DiskFile};
 
-const LOCK_FILE: &str = "jatoba.lock";
+const LOCK_FILE: &str = "pagebase.lock";
 
 pub struct RealDisk {
     directory: PathBuf,
@@ -33,7 +33,7 @@ impl RealDisk {
         lock.try_lock().map_err(|error| match error {
             TryLockError::WouldBlock => Error::new(
                 ErrorKind::ResourceBusy,
-                "outro processo do jatoba-db está usando este diretório: pare-o antes",
+                "outro processo do pagebase está usando este diretório: pare-o antes",
             ),
             TryLockError::Error(error) => error,
         })?;

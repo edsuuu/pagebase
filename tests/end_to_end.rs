@@ -23,13 +23,13 @@ fn rows_survive_sigkill() {
         .batch_execute("CREATE TABLE t (id INTEGER, nome TEXT)")
         .unwrap();
     client
-        .batch_execute("insert into t values (1, 'jatobá'), (-9223372036854775808, 'd''água')")
+        .batch_execute("insert into t values (1, 'macapá'), (-9223372036854775808, 'd''água')")
         .unwrap();
     client
         .batch_execute("INSERT INTO t VALUES (NULL, '');")
         .unwrap();
     let expected = vec![
-        vec![text("1"), text("jatobá")],
+        vec![text("1"), text("macapá")],
         vec![text("-9223372036854775808"), text("d'água")],
         vec![None, text("")],
     ];
@@ -84,7 +84,7 @@ fn torn_write_at_the_end_of_the_wal_is_ignored() {
     server.kill();
     OpenOptions::new()
         .append(true)
-        .open(directory.join("jatoba.wal"))
+        .open(directory.join("pagebase.wal"))
         .unwrap()
         .write_all(&[0xAB; 5000])
         .unwrap();
@@ -104,16 +104,16 @@ fn damaged_wal_with_later_commits_is_refused_untouched() {
     client.batch_execute("CREATE TABLE t (id INTEGER)").unwrap();
     client.batch_execute("INSERT INTO t VALUES (1)").unwrap();
     server.kill();
-    let wal = directory.join("jatoba.wal");
+    let wal = directory.join("pagebase.wal");
     let mut bytes = std::fs::read(&wal).unwrap();
     bytes[100] ^= 1;
     std::fs::write(&wal, &bytes).unwrap();
-    let database = std::fs::read(directory.join("jatoba.db")).unwrap();
+    let database = std::fs::read(directory.join("pagebase.db")).unwrap();
 
     let message = refused_start(&directory);
     assert!(message.contains("XX001"), "{message}");
     assert!(std::fs::read(&wal).unwrap() == bytes);
-    assert!(std::fs::read(directory.join("jatoba.db")).unwrap() == database);
+    assert!(std::fs::read(directory.join("pagebase.db")).unwrap() == database);
 
     bytes[100] ^= 1;
     std::fs::write(&wal, &bytes).unwrap();
@@ -265,10 +265,10 @@ fn deepest_accepted_expressions_fit_the_connection_stack() {
 #[test]
 fn panic_in_any_thread_aborts_the_process() {
     let directory = fresh_directory("panic_aborts");
-    let mut child = Command::new(env!("CARGO_BIN_EXE_jatoba"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_pagebase"))
         .args(["servir", "--porta", "4229", "--dados"])
         .arg(&directory)
-        .env("JATOBA_TESTE_PANICO", "1")
+        .env("PAGEBASE_TESTE_PANICO", "1")
         .stdout(Stdio::null())
         .spawn()
         .unwrap();

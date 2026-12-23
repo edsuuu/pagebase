@@ -2,13 +2,13 @@
 
 use std::collections::BTreeMap;
 
-use jatoba::disk::{Random, SimulatedDisk};
-use jatoba::error::{DATA_CORRUPTED, Result};
-use jatoba::storage::page::{PAGE_SIZE, Page};
-use jatoba::storage::pager::Pager;
+use pagebase::disk::{Random, SimulatedDisk};
+use pagebase::error::{DATA_CORRUPTED, Result};
+use pagebase::storage::page::{PAGE_SIZE, Page};
+use pagebase::storage::pager::Pager;
 
-const DATABASE: &str = "jatoba.db";
-const WAL: &str = "jatoba.wal";
+const DATABASE: &str = "pagebase.db";
+const WAL: &str = "pagebase.wal";
 const WAL_HEADER_SIZE: usize = 24;
 const FRAME_HEADER_SIZE: usize = 24;
 const FRAME_SIZE: usize = FRAME_HEADER_SIZE + PAGE_SIZE;
@@ -195,5 +195,5 @@ fn flipped_bit_in_the_database_is_never_read_as_data() {
             }
         }
     }
-    println!("bits virados em jatoba.db: {flips}, todos acusados");
+    println!("bits virados em pagebase.db: {flips}, todos acusados");
 }

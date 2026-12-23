@@ -26,7 +26,7 @@ use super::page::{PAGE_SIZE, Page, crc32, read_u32};
 use crate::disk::DiskFile;
 use crate::error::{DATA_CORRUPTED, Error, Result};
 
-const MAGIC: &[u8; 8] = b"JATOBAWL";
+const MAGIC: &[u8; 8] = b"PAGEBWAL";
 const VERSION: u32 = 1;
 pub const HEADER_SIZE: usize = 24;
 const FRAME_HEADER_SIZE: usize = 24;
@@ -152,13 +152,13 @@ impl Wal {
         if header[..8] != *MAGIC || read_u32(&header, 20) != crc32(0, &header[..20]) {
             return Err(Error::new(
                 DATA_CORRUPTED,
-                "o cabeçalho de jatoba.wal é inválido e há quadros depois dele",
+                "o cabeçalho de pagebase.wal é inválido e há quadros depois dele",
             ));
         }
         if read_u32(&header, 8) != VERSION {
             return Err(Error::new(
                 DATA_CORRUPTED,
-                "jatoba.wal foi gravado em um formato que esta versão não lê",
+                "pagebase.wal foi gravado em um formato que esta versão não lê",
             ));
         }
         let recovery = wal.recover()?;
@@ -179,7 +179,7 @@ impl Wal {
                 return Err(Error::new(
                     DATA_CORRUPTED,
                     format!(
-                        "jatoba.wal está corrompido depois do commit {}: o quadro {index} é de um commit posterior, então o dano está em dado já confirmado",
+                        "pagebase.wal está corrompido depois do commit {}: o quadro {index} é de um commit posterior, então o dano está em dado já confirmado",
                         self.last_transaction
                     ),
                 ));

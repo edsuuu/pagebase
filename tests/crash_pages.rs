@@ -11,10 +11,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
-use jatoba::disk::{CrashMode, Random, RealDisk, SimulatedDisk};
-use jatoba::error::{COMMIT_UNKNOWN, DATA_CORRUPTED, DATABASE_IN_USE, Result};
-use jatoba::storage::page::{PAGE_CONTENT, Page};
-use jatoba::storage::pager::Pager;
+use pagebase::disk::{CrashMode, Random, RealDisk, SimulatedDisk};
+use pagebase::error::{COMMIT_UNKNOWN, DATA_CORRUPTED, DATABASE_IN_USE, Result};
+use pagebase::storage::page::{PAGE_CONTENT, Page};
+use pagebase::storage::pager::Pager;
 use sweep::{Checked, operation_type, sweep};
 
 const CHECKPOINT_FRAMES: usize = 8;
@@ -195,9 +195,10 @@ fn lying_disk_is_detected() {
 
 #[test]
 fn failed_commit_is_unknown_and_stops_the_pager() {
-    for (failed_operation, expected_operation) in
-        [(0, "escrita em jatoba.wal"), (1, "Sync(\"jatoba.wal\")")]
-    {
+    for (failed_operation, expected_operation) in [
+        (0, "escrita em pagebase.wal"),
+        (1, "Sync(\"pagebase.wal\")"),
+    ] {
         for (mode, surviving_stamp) in [(CrashMode::LoseAll, 1), (CrashMode::KeepAll, 2)] {
             let disk = SimulatedDisk::new();
             let mut pager = open(&disk).unwrap();
@@ -247,12 +248,12 @@ fn wal_with_frames_and_no_database_is_refused() {
     pager.allocate().unwrap();
     pager.commit().unwrap();
     let mut files = disk.files();
-    files.remove("jatoba.db").unwrap();
+    files.remove("pagebase.db").unwrap();
 
     let disk = SimulatedDisk::from_files(files.clone());
     let error = open(&disk).err().unwrap();
     assert_eq!(error.code, DATA_CORRUPTED);
-    assert!(error.message.contains("jatoba.db"), "{error}");
+    assert!(error.message.contains("pagebase.db"), "{error}");
     assert_eq!(disk.files(), files);
     assert_eq!(disk.operations(), []);
 }
@@ -274,7 +275,7 @@ fn second_process_in_the_same_directory_is_refused() {
 
     let mode = |path: &Path| path.metadata().unwrap().permissions().mode() & 0o777;
     assert_eq!(mode(&directory), 0o700);
-    for file in ["jatoba.db", "jatoba.wal", "jatoba.lock"] {
+    for file in ["pagebase.db", "pagebase.wal", "pagebase.lock"] {
         assert_eq!(mode(&directory.join(file)), 0o600, "{file}");
     }
 

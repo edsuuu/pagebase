@@ -1,8 +1,8 @@
-//! `inspecionar`: os bytes de `jatoba.db` e `jatoba.wal` como estão, com os nomes de
+//! `inspecionar`: os bytes de `pagebase.db` e `pagebase.wal` como estão, com os nomes de
 //! `docs/formato.md`.
 //!
 //! Abre só para leitura, não pega a trava e não recupera nada, então funciona com o servidor de pé ou
-//! morto e nunca muda o que mostra. Com o servidor escrevendo, pode ver um commit pela metade.
+//! morto e nunca muda o que mostra. Com outro processo escrevendo, pode ver um commit pela metade.
 //! Página ou quadro estragado é mostrado como tal; nada aqui confia no que leu.
 
 use std::fs::File;
@@ -10,11 +10,11 @@ use std::io::{self, Write};
 use std::os::unix::fs::FileExt;
 use std::path::Path;
 
-use jatoba::storage::btree::node::Node;
-use jatoba::storage::page::{PAGE_CONTENT, PAGE_SIZE, Page};
-use jatoba::storage::pager::{DATABASE_FILE, MAGIC, WAL_FILE, header_fields};
-use jatoba::storage::wal::{self, WalImage};
-use jatoba::value::{Value, decode_row};
+use pagebase::storage::btree::node::Node;
+use pagebase::storage::page::{PAGE_CONTENT, PAGE_SIZE, Page};
+use pagebase::storage::pager::{DATABASE_FILE, MAGIC, WAL_FILE, header_fields};
+use pagebase::storage::wal::{self, WalImage};
+use pagebase::value::{Value, decode_row};
 
 use super::ignore_closed_output;
 use super::table_output::cell;
@@ -37,10 +37,10 @@ fn write_report(
 ) -> io::Result<()> {
     writeln!(
         output,
-        "leitura direta dos arquivos, sem trava e sem recuperação: com o servidor escrevendo, pode pegar um commit pela metade"
+        "leitura direta dos arquivos, sem trava e sem recuperação: um commit em andamento pode aparecer pela metade"
     )?;
     let data = File::open(directory.join(DATABASE_FILE))
-        .map_err(|error| io::Error::other(format!("jatoba.db: {error}")))?;
+        .map_err(|error| io::Error::other(format!("pagebase.db: {error}")))?;
     let wal_bytes = match std::fs::read(directory.join(WAL_FILE)) {
         Ok(bytes) => bytes,
         Err(error) if error.kind() == io::ErrorKind::NotFound => Vec::new(),
@@ -55,7 +55,7 @@ fn write_report(
             .rposition(|frame| frame.page_number == number && frame.is_intact());
         // Página criada depois do último checkpoint ainda só existe no WAL.
         if newer.is_some() && data.metadata()?.len() <= u64::from(number) * PAGE_SIZE as u64 {
-            writeln!(output, "página {number}: ainda não está em jatoba.db")?;
+            writeln!(output, "página {number}: ainda não está em pagebase.db")?;
         } else {
             write_page(output, &data, number)?;
         }
@@ -73,13 +73,13 @@ fn write_report(
         let length = data.metadata()?.len();
         writeln!(
             output,
-            "jatoba.db: {length} bytes, {} página(s) de {PAGE_SIZE}",
+            "pagebase.db: {length} bytes, {} página(s) de {PAGE_SIZE}",
             length / PAGE_SIZE as u64
         )?;
         write_page(output, &data, 0)?;
         writeln!(
             output,
-            "jatoba.wal: {} quadro(s); use --wal para ver cada um e --pagina N para ver uma página",
+            "pagebase.wal: {} quadro(s); use --wal para ver cada um e --pagina N para ver uma página",
             image.frames.len()
         )?;
     }
@@ -89,7 +89,7 @@ fn write_report(
 fn write_page(output: &mut impl Write, data: &File, number: u32) -> io::Result<()> {
     let mut page = Page::zeroed();
     data.read_exact_at(page.bytes_mut(), u64::from(number) * PAGE_SIZE as u64)
-        .map_err(|_| io::Error::other(format!("a página {number} não está em jatoba.db")))?;
+        .map_err(|_| io::Error::other(format!("a página {number} não está em pagebase.db")))?;
     let kind = if number == 0 {
         " (cabeçalho do banco)"
     } else {
@@ -172,7 +172,7 @@ fn write_node(output: &mut impl Write, node: &Node) -> io::Result<()> {
 }
 
 fn write_wal(output: &mut impl Write, length: usize, image: &WalImage) -> io::Result<()> {
-    writeln!(output, "jatoba.wal: {length} bytes")?;
+    writeln!(output, "pagebase.wal: {length} bytes")?;
     match &image.header {
         Some(header) => writeln!(
             output,

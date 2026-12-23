@@ -4,8 +4,8 @@
 use std::collections::BTreeMap;
 use std::time::Instant;
 
-use jatoba::disk::{CrashMode, Operation, SimulatedDisk};
-use jatoba::error::Result;
+use pagebase::disk::{CrashMode, Operation, SimulatedDisk};
+use pagebase::error::Result;
 
 /// Quantas imagens sorteadas por ponto nos modos `Random` e `Torn`.
 pub const DRAWS: u64 = 4;
@@ -29,7 +29,7 @@ fn draws(mode: CrashMode) -> u64 {
 /// que é uma escrita.
 pub fn operation_type(operation: &Operation) -> String {
     match operation {
-        Operation::Write { file, offset: 0 } if file == "jatoba.wal" => {
+        Operation::Write { file, offset: 0 } if file == "pagebase.wal" => {
             "cabeçalho do WAL".to_owned()
         }
         Operation::Write { file, .. } => format!("escrita em {file}"),
@@ -53,7 +53,7 @@ pub fn sweep<State: Clone, Opened>(
     let operations = clean.operations();
     let restarts = operations
         .iter()
-        .filter(|operation| **operation == Operation::Truncate("jatoba.wal".to_owned()))
+        .filter(|operation| **operation == Operation::Truncate("pagebase.wal".to_owned()))
         .count();
     assert!(restarts > 5, "a carga só reiniciou o WAL {restarts} vezes");
 

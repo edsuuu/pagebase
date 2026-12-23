@@ -10,8 +10,8 @@
 //!
 //! A consulta lê uma tabela ou junta até três, e pode agrupar, filtrar grupos e tirar repetidas.
 
-use jatoba::disk::Random;
-use jatoba::value::Type;
+use pagebase::disk::Random;
+use pagebase::value::Type;
 
 const TEXTS: [&str; 14] = [
     "", "a", "b", "ab", "aB", "A", "B", "abc", "é", "ção", "a%", "a_b", "z z", "it's",
@@ -36,7 +36,7 @@ const MAXIMUM_INDEXES: usize = 8;
 /// O mesmo trecho de SQL nos dois dialetos.
 #[derive(Debug, Clone)]
 pub struct Sql {
-    pub jatoba: String,
+    pub pagebase: String,
     pub sqlite: String,
 }
 
@@ -45,13 +45,13 @@ impl Sql {
         let text = text.into();
         Sql {
             sqlite: text.clone(),
-            jatoba: text,
+            pagebase: text,
         }
     }
 
-    fn split(jatoba: impl Into<String>, sqlite: impl Into<String>) -> Sql {
+    fn split(pagebase: impl Into<String>, sqlite: impl Into<String>) -> Sql {
         Sql {
-            jatoba: jatoba.into(),
+            pagebase: pagebase.into(),
             sqlite: sqlite.into(),
         }
     }
@@ -65,7 +65,7 @@ impl Sql {
                 .join(separator)
         };
         Sql {
-            jatoba: texts(|part| &part.jatoba),
+            pagebase: texts(|part| &part.pagebase),
             sqlite: texts(|part| &part.sqlite),
         }
     }
@@ -76,7 +76,7 @@ impl Sql {
 macro_rules! sql {
     ($template:literal $(, $part:ident)*) => {
         Sql {
-            jatoba: format!($template $(, $part.jatoba)*),
+            pagebase: format!($template $(, $part.pagebase)*),
             sqlite: format!($template $(, $part.sqlite)*),
         }
     };
@@ -435,9 +435,9 @@ impl Generator {
             let declaration = kind.declaration();
             // Só o PostgreSQL entende que `PRIMARY KEY` já quer dizer `NOT NULL`.
             let key = if is_key { " PRIMARY KEY" } else { "" };
-            let jatoba_constraints = if is_key { "" } else { &constraints };
+            let pagebase_constraints = if is_key { "" } else { &constraints };
             definitions.push(Sql::split(
-                format!("{name} {}{key}{jatoba_constraints}", declaration.jatoba),
+                format!("{name} {}{key}{pagebase_constraints}", declaration.pagebase),
                 format!("{name} {}{key}{constraints}", declaration.sqlite),
             ));
             columns.push(Column {
@@ -756,7 +756,7 @@ impl Generator {
                     .clone();
                 let qualified = format!("{qualifier}.*");
                 let item = self.pick(&["*", &qualified], Sql::same);
-                let is_everything = item.jatoba == "*";
+                let is_everything = item.pagebase == "*";
                 query.types.extend(
                     scope
                         .columns
@@ -900,7 +900,7 @@ impl Generator {
         let has_aggregate = query.items.iter().any(|item| {
             ["count(", "sum(", "avg(", "min(", "max("]
                 .iter()
-                .any(|name| item.jatoba.contains(name))
+                .any(|name| item.pagebase.contains(name))
         });
         // O `HAVING` sobre a chave pode ser aplicado antes de agrupar, e aí a conta que falha nem roda.
         if (keys.is_empty() && !has_aggregate) || (!query.can_fail && self.chance(60)) {
@@ -1084,7 +1084,7 @@ impl Generator {
                 (" ASC", " ASC NULLS LAST"),
                 (" DESC", " DESC NULLS FIRST"),
             ],
-            |(jatoba, sqlite)| Sql::split(jatoba, sqlite),
+            |(pagebase, sqlite)| Sql::split(pagebase, sqlite),
         );
         sql!("{}{}", key, direction)
     }
@@ -1248,7 +1248,7 @@ impl Generator {
             _ => {
                 // Com tipos misturados o resultado aqui é `REAL`; o SQLite devolveria o inteiro.
                 let mixed = sql!("coalesce({}, {})", right, left);
-                Sql::split(mixed.jatoba, format!("(0.0 + {})", mixed.sqlite))
+                Sql::split(mixed.pagebase, format!("(0.0 + {})", mixed.sqlite))
             }
         }
     }
@@ -1375,7 +1375,7 @@ impl Generator {
         let left = self.checked_operand(scope);
         let right = self.checked_operand(scope);
         let operator = self.pick(&["+", "-", "*", "/", "%"], |text| text);
-        let jatoba = format!("({} {operator} {})", left.jatoba, right.jatoba);
+        let pagebase = format!("({} {operator} {})", left.pagebase, right.pagebase);
         let (left, right) = (left.sqlite, right.sqlite);
         let by_zero = if operator == "/" || operator == "%" {
             format!("WHEN {left} IS NOT NULL AND {right} = 0 THEN {SQLITE_FAILURE} ")
@@ -1386,7 +1386,7 @@ impl Generator {
         let sqlite = format!(
             "(CASE {by_zero}WHEN typeof({left} {operator} {right}) = 'real' THEN {SQLITE_FAILURE} ELSE {left} {operator} {right} END)"
         );
-        Sql { jatoba, sqlite }
+        Sql { pagebase, sqlite }
     }
 
     fn checked_operand(&mut self, scope: &Scope) -> Sql {

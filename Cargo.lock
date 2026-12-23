@@ -250,14 +250,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "jatoba-db"
-version = "0.1.0"
-dependencies = [
- "postgres",
- "rusqlite",
-]
-
-[[package]]
 name = "js-sys"
 version = "0.3.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -353,6 +345,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7216bd11cbda54ccabcab84d523dc93b858ec75ecfb3a7d89513fa22464da396"
 dependencies = [
  "objc2-core-foundation",
+]
+
+[[package]]
+name = "pagebase"
+version = "0.1.0"
+dependencies = [
+ "postgres",
+ "rusqlite",
 ]
 
 [[package]]

@@ -30,7 +30,7 @@ jobs:
       - name: scripts/check.sh
         run: scripts/check.sh
         env:
-          JATOBA_REQUIRE_PSQL: "1"
+          PAGEBASE_REQUIRE_PSQL: "1"
 
   minimum-rust:
     name: Versão mínima do Rust

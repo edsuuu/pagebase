@@ -12,9 +12,9 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
 
-use jatoba::database::{Database, Outcome, Response, Session, TransactionStatus};
-use jatoba::disk::SimulatedDisk;
-use jatoba::value::Value;
+use pagebase::database::{Database, Outcome, Response, Session, TransactionStatus};
+use pagebase::disk::SimulatedDisk;
+use pagebase::value::Value;
 
 const CHECKPOINT_FRAMES: usize = 8;
 

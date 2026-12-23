@@ -5,12 +5,12 @@ use std::cmp::Ordering;
 use std::collections::BTreeMap;
 use std::time::Instant;
 
-use jatoba::disk::{CrashMode, Operation, Random, SimulatedDisk};
-use jatoba::error::{DATA_CORRUPTED, LIMIT_EXCEEDED, Result};
-use jatoba::storage::btree::{self, MAX_ENTRY_SIZE};
-use jatoba::storage::check::check;
-use jatoba::storage::pager::Pager;
-use jatoba::value::{Value, decode_row, decode_row_id, encode_key, encode_row, encode_row_id};
+use pagebase::disk::{CrashMode, Operation, Random, SimulatedDisk};
+use pagebase::error::{DATA_CORRUPTED, LIMIT_EXCEEDED, Result};
+use pagebase::storage::btree::{self, MAX_ENTRY_SIZE};
+use pagebase::storage::check::check;
+use pagebase::storage::pager::Pager;
+use pagebase::value::{Value, decode_row, decode_row_id, encode_key, encode_row, encode_row_id};
 
 const OPERATIONS: usize = 100_000;
 /// Operações entre uma verificação de integridade e outra, junto com o commit.
@@ -615,7 +615,7 @@ fn trees_survive_a_crash_at_every_write_point() {
     let operations = clean.operations();
     let restarts = operations
         .iter()
-        .filter(|operation| **operation == Operation::Truncate("jatoba.wal".to_owned()))
+        .filter(|operation| **operation == Operation::Truncate("pagebase.wal".to_owned()))
         .count();
     assert!(restarts > 5, "a carga só reiniciou o WAL {restarts} vezes");
 

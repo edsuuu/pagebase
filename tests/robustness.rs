@@ -1,7 +1,7 @@
 //! Entrada hostil pela rede: instruções enormes, bytes aleatórios e mensagens tortas. Nada disso
 //! pode derrubar o processo, e o teste termina conferindo que o servidor é o mesmo do começo.
 //!
-//! `JATOBA_SEED=n` repete uma semente.
+//! `PAGEBASE_SEED=n` repete uma semente.
 
 mod common;
 
@@ -11,7 +11,7 @@ use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 use common::{RawClient, Server, error_code, fresh_directory, query, server_stderr, shape};
-use jatoba::disk::Random;
+use pagebase::disk::Random;
 use postgres::Client;
 
 const MESSAGES: usize = 100_000;
@@ -32,7 +32,7 @@ const CORPUS: [&str; 20] = [
     "DROP INDEX IF EXISTS f_nome",
     "DROP TABLE IF EXISTS f",
     "EXPLAIN SELECT * FROM f WHERE id >= 2 AND peso = 1",
-    "SELECT * FROM jatoba_catalogo",
+    "SELECT * FROM pagebase_catalogo",
     "BEGIN; INSERT INTO f (id) VALUES (10); COMMIT",
     "ROLLBACK",
     "SELECT count(*), sum(id) FROM f GROUP BY ok HAVING count(*) > 1",
@@ -102,7 +102,7 @@ fn hostile_input_never_takes_the_server_down() {
 
     // O que sobrou do sorteio ainda é um banco íntegro.
     server.kill();
-    let status = Command::new(env!("CARGO_BIN_EXE_jatoba"))
+    let status = Command::new(env!("CARGO_BIN_EXE_pagebase"))
         .args(["verificar", "--dados"])
         .arg(&directory)
         .stdout(Stdio::null())
@@ -168,7 +168,7 @@ fn evaluates_deep_statements(client: &mut Client) {
 }
 
 fn survives_random_messages(server: &Server) {
-    let seed = std::env::var("JATOBA_SEED").map_or(1, |seed| seed.parse().unwrap());
+    let seed = std::env::var("PAGEBASE_SEED").map_or(1, |seed| seed.parse().unwrap());
     let mut random = Random::new(seed);
     let started = Instant::now();
     let mut client = RawClient::connect(server);
@@ -306,7 +306,7 @@ fn mutated_sql(random: &mut Random) -> Vec<u8> {
 fn listening_outside_loopback_is_refused() {
     let directory = fresh_directory("outside_loopback");
     for address in ["0.0.0.0", "::", "192.168.0.10", "localhost"] {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_jatoba"))
+        let mut child = Command::new(env!("CARGO_BIN_EXE_pagebase"))
             .args(["servir", "--porta", "4228", "--escuta", address, "--dados"])
             .arg(&directory)
             .stdout(Stdio::null())

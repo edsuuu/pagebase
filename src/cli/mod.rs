@@ -12,21 +12,25 @@ use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use jatoba::database::{Database, Session, TransactionStatus};
-use jatoba::error::DATABASE_IN_USE;
-use jatoba::server;
-use jatoba::sql::statement_ends;
-use jatoba::storage::{pager, wal};
+use pagebase::database::{Database, Session, TransactionStatus};
+use pagebase::error::DATABASE_IN_USE;
+use pagebase::server;
+use pagebase::sql::statement_ends;
+use pagebase::storage::{pager, wal};
 
 const USAGE: &str = "uso:
-  jatoba servir      --dados DIR [--porta 4220] [--escuta 127.0.0.1]
-  jatoba sql         --dados DIR [-c \"SQL\"]
-  jatoba verificar   --dados DIR
-  jatoba inspecionar --dados DIR [--pagina N] [--wal]";
+  pagebase servir      --dados DIR [--porta 4220] [--escuta 127.0.0.1]
+  pagebase sql         --dados DIR [-c \"SQL\"]
+  pagebase verificar   --dados DIR
+  pagebase inspecionar --dados DIR [--pagina N] [--wal]";
 
 const HELP_NAMES: [&str; 3] = ["--help", "-h", "help"];
 
 const DEFAULT_PORT: u16 = 4220;
+
+const PROMPT: &str = "pagebase> ";
+const CONTINUATION_PROMPT: &str = "     ...> ";
+const LEAVE: &str = "sair";
 
 #[derive(Default)]
 struct Options {
@@ -120,7 +124,7 @@ fn loopback(value: &str) -> Result<IpAddr, String> {
         .filter(IpAddr::is_loopback)
         .ok_or_else(|| {
             format!(
-                "--escuta {value} recusado: o jatoba-db não tem senha nem TLS e só escuta em um endereço de loopback, como 127.0.0.1 ou ::1"
+                "--escuta {value} recusado: o pagebase não tem senha nem TLS e só escuta em um endereço de loopback, como 127.0.0.1 ou ::1"
             )
         })
 }
@@ -135,14 +139,14 @@ fn open(directory: &Path) -> Result<Database, String> {
 fn warn_discarded(database: &Database) {
     if database.discarded_frames() > 0 {
         warn(&format!(
-            "aviso: a recuperação descartou {} quadro(s) do fim de jatoba.wal. Eram do último commit, que não terminou de ser gravado ou foi danificado depois. Confira se a última escrita está no banco.",
+            "aviso: a recuperação descartou {} quadro(s) do fim de pagebase.wal. Eram do último commit, que não terminou de ser gravado ou foi danificado depois. Confira se a última escrita está no banco.",
             database.discarded_frames()
         ));
     }
 }
 
 fn warn(message: &str) {
-    let _ = writeln!(io::stderr(), "jatoba: {message}");
+    let _ = writeln!(io::stderr(), "pagebase: {message}");
 }
 
 fn say(message: &str) -> Result<(), String> {
@@ -151,7 +155,7 @@ fn say(message: &str) -> Result<(), String> {
 }
 
 /// Quem fecha a saída (`| head`) já leu o que queria. O resto do trabalho segue: parar um roteiro de
-/// `jatoba sql` no meio deixaria instruções sem rodar.
+/// `pagebase sql` no meio deixaria instruções sem rodar.
 fn ignore_closed_output(written: io::Result<()>) -> io::Result<()> {
     match written {
         Err(error) if error.kind() == io::ErrorKind::BrokenPipe => Ok(()),
@@ -167,7 +171,7 @@ fn serve(directory: &Path, address: IpAddr, port: u16) -> Result<(), String> {
     let bound = listener.local_addr().map_err(|error| error.to_string())?;
     let database = open(directory)?;
     // Sem ninguém lendo a saída o servidor atende do mesmo jeito.
-    let _ = say(&format!("jatoba-db escutando em {bound}"));
+    let _ = say(&format!("pagebase escutando em {bound}"));
     server::serve(&listener, Arc::new(database))
 }
 
@@ -180,7 +184,7 @@ fn require_database(directory: &Path) -> Result<(), String> {
         return Ok(());
     }
     Err(format!(
-        "não há banco do jatoba-db em {}",
+        "não há banco do pagebase em {}",
         directory.display()
     ))
 }
@@ -189,7 +193,7 @@ fn verify(directory: &Path) -> Result<(), String> {
     require_database(directory)?;
     let database = Database::open(directory).map_err(|error| {
         if error.code == DATABASE_IN_USE {
-            return "pare o servidor antes de verificar: outro processo do jatoba-db está usando este diretório".to_owned();
+            return "outro processo do pagebase está usando este diretório: feche-o antes de verificar".to_owned();
         }
         format!("não foi possível abrir {}: {error}", directory.display())
     })?;
@@ -207,7 +211,7 @@ fn sql(directory: &Path, command: Option<String>) -> Result<(), String> {
     let mut session = database.session();
     let mut outcome = match command {
         Some(command) => execute(&mut session, &command),
-        None => execute_input(&database, &mut session),
+        None => execute_input(&database, &mut session, directory),
     };
     if session.status() != TransactionStatus::Idle {
         warn("a entrada terminou com uma transação aberta, que foi desfeita");
@@ -231,11 +235,18 @@ fn execute(session: &mut Session, sql: &str) -> Result<(), String> {
     }
 }
 
-/// Em um terminal, um erro não encerra a conversa. Vindo de arquivo ou de outro programa, o primeiro
-/// erro pára tudo: a instrução seguinte pode contar com a que falhou.
-fn execute_input(database: &Database, session: &mut Session) -> Result<(), String> {
+/// Em um terminal, há prompt, um erro não encerra a conversa e o que ficou sem `;` não roda. Vindo de
+/// arquivo ou de outro programa, o primeiro erro pára tudo: a instrução seguinte pode contar com a que
+/// falhou.
+fn execute_input(
+    database: &Database,
+    session: &mut Session,
+    directory: &Path,
+) -> Result<(), String> {
     let mut input = io::stdin().lock();
     let is_interactive = input.is_terminal();
+    // Com a saída em um arquivo, o prompt iria parar no meio do resultado.
+    let shows_prompt = is_interactive && io::stdout().is_terminal();
     let mut pending = String::new();
     let mut run = |sql: &str| match execute(session, sql) {
         Err(message) if is_interactive && database.failure().is_none() => {
@@ -244,13 +255,27 @@ fn execute_input(database: &Database, session: &mut Session) -> Result<(), Strin
         }
         result => result,
     };
+    if shows_prompt {
+        say(&format!(
+            "pagebase {} em {}. Cada instrução termina com ;. Para fechar: {LEAVE} ou Ctrl+D.",
+            env!("CARGO_PKG_VERSION"),
+            directory.display()
+        ))?;
+    }
     loop {
+        let is_continuation = !pending.trim().is_empty();
+        if shows_prompt {
+            prompt(is_continuation)?;
+        }
         let start = pending.len();
         let read = input
             .read_line(&mut pending)
             .map_err(|error| format!("falha ao ler a entrada: {error}"))?;
         if read == 0 {
             break;
+        }
+        if is_interactive && !is_continuation && pending[start..].trim() == LEAVE {
+            return Ok(());
         }
         if !pending[start..].contains(';') {
             continue;
@@ -263,6 +288,27 @@ fn execute_input(database: &Database, session: &mut Session) -> Result<(), Strin
         }
         pending.drain(..done);
     }
-    // A última instrução pode vir sem `;`.
-    run(&pending)
+    if !is_interactive {
+        // A última instrução pode vir sem `;`.
+        return run(&pending);
+    }
+    if shows_prompt {
+        say("")?;
+    }
+    if !pending.trim().is_empty() {
+        warn("a última instrução não terminou com ; e não rodou");
+    }
+    Ok(())
+}
+
+fn prompt(is_continuation: bool) -> Result<(), String> {
+    let text = if is_continuation {
+        CONTINUATION_PROMPT
+    } else {
+        PROMPT
+    };
+    let mut output = io::stdout();
+    write!(output, "{text}")
+        .and_then(|()| output.flush())
+        .map_err(|error| format!("falha ao escrever: {error}"))
 }

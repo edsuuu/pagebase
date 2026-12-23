@@ -1,6 +1,6 @@
 # Código de conduta
 
-Este projeto existe para que mais gente entenda como um banco de dados funciona. Vale para issues, pull requests, revisões e qualquer conversa em nome do jatoba-db.
+Este projeto existe para que mais gente entenda como um banco de dados funciona. Vale para issues, pull requests, revisões e qualquer conversa em nome do pagebase.
 
 ## O que se espera
 

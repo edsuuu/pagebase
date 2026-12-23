@@ -2,7 +2,7 @@
 
 ## Como relatar
 
-Não abra issue pública. Na aba **Security** do repositório, use **Report a vulnerability** ([relato privado do GitHub](https://github.com/edsuuu/jatoba-db/security/advisories/new)). Descreva como reproduzir e o que a falha permite.
+Não abra issue pública. Na aba **Security** do repositório, use **Report a vulnerability** ([relato privado do GitHub](https://github.com/edsuuu/pagebase/security/advisories/new)). Descreva como reproduzir e o que a falha permite.
 
 O projeto é mantido em tempo livre e não promete prazo. O relato é respondido na própria conversa privada, e a correção é publicada antes dos detalhes.
 
@@ -15,7 +15,7 @@ O projeto é mantido em tempo livre e não promete prazo. O relato é respondido
 
 ## O que já é conhecido
 
-Não há senha nem TLS: o servidor só escuta em loopback e **qualquer processo local lê e escreve o banco**. Os demais limites estão no [README](README.md#limites-conhecidos). O jatoba-db não é para produção.
+Não há senha nem TLS: o servidor só escuta em loopback e **qualquer processo local lê e escreve o banco**. Os demais limites estão no [README](README.md#limites-conhecidos). O pagebase não é para produção.
 
 ## Versões
 

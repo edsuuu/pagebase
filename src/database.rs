@@ -180,7 +180,7 @@ impl<'a> Session<'a> {
             )),
             Statement::SystemCatalog => Err(Error::new(
                 NOT_SUPPORTED,
-                "o jatoba-db não tem pg_catalog; para ver tabelas e índices use SELECT * FROM jatoba_catalogo",
+                "o pagebase não tem pg_catalog; para ver tabelas e índices use SELECT * FROM pagebase_catalogo",
             )),
             Statement::Begin => {
                 drop(self.reserve()?);

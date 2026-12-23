@@ -1,12 +1,12 @@
-//! Resultado em texto: tabela alinhada como a do `psql`, para `jatoba sql`.
+//! Resultado em texto: tabela alinhada como a do `psql`, para `pagebase sql`.
 //!
 //! Caractere de controle sai escapado (`\n`): um valor gravado não pode mexer no terminal.
 //! ponytail: a largura conta caracteres; ideograma e emoji desalinham a coluna.
 
 use std::io::{Result, Write};
 
-use jatoba::database::Outcome;
-use jatoba::value::{Type, Value};
+use pagebase::database::Outcome;
+use pagebase::value::{Type, Value};
 
 pub fn write_outcome(output: &mut impl Write, outcome: &Outcome) -> Result<()> {
     match outcome {

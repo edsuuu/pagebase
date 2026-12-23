@@ -1,5 +1,5 @@
 name: Erro
-description: Algo que o jatoba-db faz errado
+description: Algo que o pagebase faz errado
 labels: [bug]
 body:
   - type: markdown
@@ -33,6 +33,6 @@ body:
     id: version
     attributes:
       label: Versão
-      description: Commit do jatoba-db, sistema operacional e saída de `rustc --version`.
+      description: Commit do pagebase, sistema operacional e saída de `rustc --version`.
     validations:
       required: true

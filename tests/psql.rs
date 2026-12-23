@@ -1,7 +1,7 @@
 //! O `psql` de verdade, como a pessoa o usa: `-c` com várias instruções e `-f` com um arquivo.
 //!
-//! Procura o binário em `JATOBA_PSQL`, no `PATH` e no diretório do Homebrew. Sem `psql`, avisa e
-//! passa; com `JATOBA_REQUIRE_PSQL=1`, falha. O Tab do modo interativo pede um terminal e é
+//! Procura o binário em `PAGEBASE_PSQL`, no `PATH` e no diretório do Homebrew. Sem `psql`, avisa e
+//! passa; com `PAGEBASE_REQUIRE_PSQL=1`, falha. O Tab do modo interativo pede um terminal e é
 //! conferido à parte.
 
 mod common;
@@ -13,7 +13,7 @@ use std::process::{Command, Output};
 use common::{Server, fresh_directory};
 
 fn find_psql() -> Option<PathBuf> {
-    if let Some(path) = env::var_os("JATOBA_PSQL") {
+    if let Some(path) = env::var_os("PAGEBASE_PSQL") {
         return Some(PathBuf::from(path));
     }
     let path = env::var_os("PATH").unwrap_or_default();
@@ -23,8 +23,8 @@ fn find_psql() -> Option<PathBuf> {
         .find(|candidate| candidate.is_file());
     if found.is_none() {
         assert!(
-            env::var_os("JATOBA_REQUIRE_PSQL").is_none_or(|value| value != "1"),
-            "JATOBA_REQUIRE_PSQL=1 e não há psql"
+            env::var_os("PAGEBASE_REQUIRE_PSQL").is_none_or(|value| value != "1"),
+            "PAGEBASE_REQUIRE_PSQL=1 e não há psql"
         );
         eprintln!("aviso: não há psql nesta máquina; o teste não conferiu nada");
     }
@@ -58,7 +58,7 @@ fn command_with_several_statements_prints_aligned_tables_and_counts() {
         &[
             "-c",
             "CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome TEXT);
-             INSERT INTO clientes VALUES (1, 'Jatobá'), (200, NULL);
+             INSERT INTO clientes VALUES (1, 'Macapá'), (200, NULL);
              UPDATE clientes SET nome = 'b' WHERE id = 200;
              SELECT * FROM clientes",
         ],
@@ -66,7 +66,7 @@ fn command_with_several_statements_prints_aligned_tables_and_counts() {
     assert!(output.status.success(), "{}", text(&output.stderr));
     assert_eq!(
         text(&output.stdout),
-        "CREATE TABLE\nINSERT 0 2\nUPDATE 1\n id  |  nome  \n-----+--------\n   1 | Jatobá\n 200 | b\n(2 rows)\n\n"
+        "CREATE TABLE\nINSERT 0 2\nUPDATE 1\n id  |  nome  \n-----+--------\n   1 | Macapá\n 200 | b\n(2 rows)\n\n"
     );
 
     let output = run(
