@@ -1,5 +1,29 @@
 # Validação
 
+## Rodada do nome novo e do comando próprio
+
+Em 23/12/2026, macOS 27.2 ARM64, Rust 1.97.1, depois da troca do nome, do prompt e da página. O que está abaixo desta seção é da rodada anterior; os comandos aparecem com o nome novo e a página e a gravação descritas aqui substituem as de lá.
+
+| O que | Resultado |
+|---|---|
+| `PAGEBASE_REQUIRE_PSQL=1 scripts/check.sh` | Saída 0: formato, clippy, leitura e 73 testes, em 2 min 4 s, com parte já compilada e a máquina dividida |
+| README do zero, em clone local e com `psql` fora do `PATH` | `cargo install --path . --locked --offline --root` em pasta temporária; o bloco do README digitado em pseudoterminal deu a saída escrita, byte a byte |
+| Roteiro por arquivo | Parou no primeiro erro, `42703`, com saída 1 e sem prompt |
+| Blocos de `docs/sql.md` por `pagebase sql` | Em sequência, saída 0 |
+| "Usar de outro programa" | `pagebase servir` atendeu o `psql` 18; `pagebase verificar` ao mesmo tempo recusou e mandou fechar o outro processo |
+| Prompt | `cargo test --test cli`: abertura, prompt, continuação, erro que não encerra, `sair`, Ctrl+D e entrada por pipe sem mudança |
+| Gravação | 1553 commits confirmados, `kill -9`, 596 quadros no WAL, 1554 linhas ao abrir de novo, `verificar` com saída 0 e 0 quadros |
+| Folhas da página | `python3 scripts/site-folhas.py` duas vezes deu o mesmo arquivo: 62 páginas, 900 chaves. As 900 posições do controle, conferidas uma a uma no navegador, ligam raiz, página interna e folha certas |
+| 375, 768 e 1440 px, claro e escuro | Sem rolagem horizontal e console sem erro, em Chrome sem janela; também em 1024, 1280 e 1920 px no claro |
+| Menor contraste de texto | 6,13 no claro e 7,71 no escuro, em todos os textos, contando a faixa e o papel como fundo |
+| Teclado | O Tab passa por links, controle, listagens, vídeo e prints, com foco visível; a seta move o controle e as três folhas |
+| Movimento reduzido e sem JavaScript | Nenhuma transição; sem JavaScript a leitura de `parafuso-0423` já vem impressa e só o controle some |
+| Vídeo | Toca, e a busca foi até os 40 s; 61 s, 1280x840, um arquivo por tema. Quadros a cada 4 s e os prints vistos um por um |
+
+Não testado nesta rodada: `git clone` do endereço novo, CI e Pages (não houve push), Linux, Safari, Firefox, leitor de tela, aparelho de verdade.
+
+# Rodada anterior
+
 Última rodada de QA em 23/12/2026, no commit `67a04c4`, já com as correções da rodada anterior. Os números são desta rodada, salvo quando o texto diz outra coisa. Resultado: os 18 critérios passaram no que esta máquina alcança. Os dois defeitos de texto achados foram corrigidos depois. Depois da publicação, o CI passou em Linux e macOS, e a página abriu no GitHub Pages.
 
 Ambiente: macOS 27.2 ARM64, 8 núcleos e 24 GB divididos com outros builds, Rust 1.97.1, `psql` 18.3.
@@ -123,13 +147,12 @@ Servida de `site/` em `127.0.0.1:4228` e aberta em Chrome sem janela.
 |---|---|
 | 375, 768 e 1440 px, claro e escuro | Sem rolagem horizontal, console sem erro, nenhuma animação rodando |
 | 375 px com movimento reduzido, e depois também sem JavaScript | Nenhuma transição nem animação; sem JavaScript o texto continua lá e só o controle da figura some |
-| Figura dos anéis | `python3 scripts/site-aneis.py target/release/pagebase` refez a figura a partir de um índice de verdade e o `index.html` saiu idêntico; a seta do teclado levou de `cedro-0421` a `sucupira-0426` |
 | Prints | Dois na seção do `psql` e o terceiro como capa do vídeo; carregam nas três larguras |
 | Vídeo | Toca, e a busca foi até os 30 s; 1280x720, sem erro de mídia |
 | Teclado | O Tab passa, com foco visível, pelos links, pelo controle da figura, pela transcrição, pelos prints e pelos blocos de terminal. Dentro do vídeo o foco é o dos controles do navegador, não conferido |
 | Menor contraste de texto, fora do SVG | 6,13 no claro e 7,90 no escuro, calculado em todos os textos |
 
-Imagens em `docs/evidencias/design/`. As seis `*-inteira.jpg` são desta rodada; `375-sem-javascript.jpg` e `1440-teclado-peca-1.jpg` ainda mostram o texto antigo da primeira dobra. Em 375 px o texto dentro dos prints fica pequeno demais para ler; cada um abre em tamanho cheio e a transcrição do vídeo tem o mesmo texto.
+As imagens dessa rodada foram trocadas pelas da página nova. Em 375 px o texto dentro dos prints fica pequeno demais para ler; cada um abre em tamanho cheio e a transcrição do vídeo tem o mesmo texto.
 
 ## Correções da rodada anterior
 
@@ -145,15 +168,12 @@ Em 23/12/2026, até o commit `062b34b`. Cada linha foi reproduzida antes de corr
 | A página dizia "Ao lado" com a figura embaixo | "A figura é um índice de verdade" | Aberta em 375, 768, 960 e 1440 px, claro e escuro |
 | O SQL da primeira dobra quebrava no meio do valor | Uma condição por linha, no HTML e no script | Nas mesmas larguras, as 900 chaves dão sempre 3 linhas; sem rolagem horizontal e console sem erro |
 
-As imagens `1440-escuro-dobra.jpg`, `768-escuro-dobra.jpg` e `375-claro-dobra.jpg` foram refeitas.
-
 ## Não testado
 
 - `git clone` do GitHub, CI e Pages: não houve push.
 - Testes no Rust 1.89: o CI só confere que compila.
 - Safari, Firefox, leitor de tela e aparelho de verdade.
 - Queda de energia real; só a simulada.
-- Regravação do vídeo e das duas imagens antigas citadas em "Página".
 - `JOIN ... ON TRUE` grande o bastante para faltar memória.
 
 ## Depende do dono

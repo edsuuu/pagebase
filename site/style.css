@@ -158,6 +158,11 @@ code { font-family: var(--fonte); font-size: 0.94em; overflow-wrap: anywhere; }
 .procura input::-webkit-slider-thumb { -webkit-appearance: none; width: 1.5rem; height: 1.5rem; margin-top: calc(1.5px - 0.75rem); border: 3px solid var(--papel); border-radius: 50%; background: var(--verde); box-shadow: 0 0 0 2px var(--tinta); }
 .procura input::-moz-range-thumb { width: 1.125rem; height: 1.125rem; border: 3px solid var(--papel); border-radius: 50%; background: var(--verde); box-shadow: 0 0 0 2px var(--tinta); }
 
+/* O foco vai na bolinha: em volta do controle inteiro ele cruzaria as miniaturas. */
+.procura input:focus-visible { outline: none; }
+.procura input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--papel), 0 0 0 7px var(--verde); }
+.procura input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--papel), 0 0 0 7px var(--verde); }
+
 /* A leitura: do comando à raiz, da raiz à folha */
 .leitura { display: grid; gap: var(--l); margin-top: var(--e2); }
 .leitura > * { min-width: 0; }

@@ -297,7 +297,7 @@ Não testado: Linux, Rust 1.89, e junção que esgote a memória.
 ### Onde o resultado difere do plano
 
 - **A página não usa a direção nem os tokens da arquitetura.** O padrão de design do programa veio depois e pede madeira escura com dourado de resina, branco neutro no tema claro, fonte de título dentro do repositório e o produto na primeira dobra. `docs/arquitetura.md` foi corrigido.
-- **Arquivos fora da lista:** `scripts/site-aneis.py` (refaz a figura), `site/fonts/` (Fraunces e licença), `docs/design/sistema.html` e `docs/evidencias/design/`.
+- **Arquivos fora da lista:** o roteiro que refaz a figura, `site/fonts/` (Fraunces e licença), `docs/design/sistema.html` e `docs/evidencias/design/`.
 - **`docs/plano.md` e `docs/objetivo.md`** tinham caminho absoluto da máquina; virou `~/projeto` e `../programa`.
 - **Sem lugar vazio para a mídia da T9.** Os pontos de `site/midia/` são comentários em `site/index.html`; até lá, a página mostra as transcrições reais em texto. O critério 18 só fecha com a T9.
 
@@ -340,3 +340,21 @@ Não testado: CI e Pages (não houve push), Linux, Rust 1.89, Safari, Firefox, l
 - **`pagebase` sem argumento continua saindo com 1.** Só o pedido de ajuda sai com 0.
 - **O CI segue no Rust estável do dia, sem versão fixa.** Um lint novo pode voltar a derrubar o job; em troca, ele aparece no CI antes de aparecer para quem contribui.
 - **A publicação sai de um commit novo, só com a árvore atual.** O histórico daqui fica local. Um clone descartável com um commit assim não trouxe nenhum caminho desta máquina.
+
+## Nome novo e comando próprio, 2026-12-23
+
+O projeto passou a se chamar `pagebase`, sempre em minúsculas: crate, biblioteca, binário, arquivos do banco, catálogo, variáveis de ambiente e página. Os registros acima foram atualizados para o nome novo; o desenho com madeira que eles descrevem não existe mais.
+
+- **As assinaturas viraram `PAGEBASE` e `PAGEBWAL`, com a mesma versão 1 do formato.** Continuam com 8 bytes. Um banco criado com o nome antigo não abre: não houve versão com usuários, então não há conversão.
+- **O caminho principal é `pagebase sql`, sem servidor.** README, página, referência e gravação começam por ele. O servidor ficou em "Usar de outro programa".
+- **`cargo install --path . --locked` no lugar de `./target/release/...`**, para o comando do README ser curto e igual ao da página.
+- **O prompt só aparece quando a entrada e a saída são um terminal.** De arquivo ou pipe nada mudou. Com a saída em um arquivo, o prompt iria parar no meio do resultado.
+- **Em um terminal, o que ficou sem `;` não roda no Ctrl+D**, e um aviso diz isso. Antes rodava; ali, Ctrl+D é desistência. De arquivo, a última instrução continua podendo vir sem `;`.
+- **`sair` só vale no começo de uma instrução.** No meio dela é texto do SQL, e a saída é o Ctrl+D.
+- **Sem histórico nem edição com as setas.** Pediria uma dependência no binário ou `unsafe`, que o projeto recusa. Está nos limites.
+- **O teste do prompt usa o `python3`** para abrir o pseudoterminal: a biblioteca padrão do Rust não abre um, e uma dependência de teste só para isso pesaria mais.
+- **A mensagem de banco em uso fala em "outro processo"**, não em servidor, porque agora pode ser outro `pagebase sql`.
+- **A queda da gravação mata o `pagebase sql` que está gravando.** O `INSERT 0 1` sai depois do `sync`, então contar essas linhas é contar commits confirmados.
+- **Página: cada nível da árvore é um formulário contínuo e cada página, uma folha.** O controle anda na ordem das chaves, e a largura de cada miniatura é a quantidade de chaves dela: a bolinha fica embaixo da folha que está sendo lida.
+- **IBM Plex Mono em títulos e listagens**, copiada de outro projeto desta máquina, com a licença OFL ao lado. Nada foi baixado.
+- **Vídeo e prints existem nos dois temas**, desenhados da mesma gravação com as cores da página.
