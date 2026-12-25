@@ -43,10 +43,10 @@ Um assunto por pull request, com mensagens de commit de uma linha (`feat: ...`, 
 
 ## A página
 
-`site/` é HTML e CSS sem build. As folhas da primeira dobra vêm de um índice de verdade; para refazê-las depois de compilar:
+`site/` é HTML, CSS e um script próprio, sem build. As folhas da primeira dobra vêm de um índice de verdade; para refazê-las depois de compilar:
 
 ```sh
-python3 scripts/site-folhas.py target/release/pagebase
+python3 scripts/site-pages.py target/release/pagebase
 python3 -m http.server 4229 --bind 127.0.0.1 --directory site
 ```
 
@@ -54,5 +54,14 @@ O vídeo e os prints saem de uma sessão de verdade, com `kill -9` no meio. Prec
 
 ```sh
 python3 scripts/demo/record.py sessao /tmp/demo.cast -- scripts/demo/session.sh
-python3 scripts/demo/render.py /tmp/demo.cast site/midia
+python3 scripts/demo/render.py /tmp/demo.cast site/media
+```
+
+Mudou a página ou o design system (`docs/design-system.html`)? O teste abre as duas nos três navegadores, em seis larguras e nos dois temas:
+
+```sh
+cd qa
+npm ci && npx playwright install
+npm test
+PRINTS=../docs/evidencias/design npx playwright test --project=chromium   # grava os prints
 ```

@@ -8,6 +8,11 @@ Banco relacional em Rust, com B+tree, WAL e transações, em um comando só. Nã
 
 Serve para estudar como um banco funciona por dentro e para projeto pequeno em uma máquina só. **Não é para produção** com muitos clientes, nem substitui o PostgreSQL ou o SQLite.
 
+<picture>
+  <source srcset="docs/evidencias/design/fold-1440-dark.jpg" media="(prefers-color-scheme: dark)">
+  <img src="docs/evidencias/design/fold-1440-light.jpg" alt="Página do pagebase: listagem em papel de formulário contínuo, com a busca de uma chave descendo da raiz à folha do índice">
+</picture>
+
 [Página do projeto](https://edsuuu.github.io/pagebase/) · [English version](README.en.md)
 
 ## Começar
