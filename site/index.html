@@ -6,171 +6,196 @@
   <title>pagebase: banco relacional em Rust para ler folha por folha</title>
   <meta name="description" content="Banco relacional em Rust, com B+tree, WAL e transações, em um comando só e sem servidor. Feito para não perder commit confirmado e para ser lido.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23fcfdfa' stroke='%230f1920' stroke-width='2' d='M3 2h26v28H3z'/%3E%3Cpath fill='%23125a2e' d='M10 6h12v4H10zM10 14h12v4H10zM10 22h12v4H10z'/%3E%3Cpath stroke='%230f1920' stroke-width='3' stroke-linecap='round' d='M6.5 8h0M6.5 16h0M6.5 24h0M25.5 8h0M25.5 16h0M25.5 24h0'/%3E%3C/svg%3E">
-  <link rel="preload" href="fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
-  <header class="largura topo">
-    <a class="marca" href="#conteudo">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><path class="folha" stroke-width="2" d="M3 2h26v28H3z"/><path class="banda" d="M10 6h12v4H10zM10 14h12v4H10zM10 22h12v4H10z"/><g class="ponto"><circle cx="6.5" cy="8" r="1.5"/><circle cx="6.5" cy="16" r="1.5"/><circle cx="6.5" cy="24" r="1.5"/><circle cx="25.5" cy="8" r="1.5"/><circle cx="25.5" cy="16" r="1.5"/><circle cx="25.5" cy="24" r="1.5"/></g></svg>
-      pagebase
-    </a>
-    <nav aria-label="Seções">
-      <a href="#queda">Queda e recuperação</a>
-      <a href="#sql">SQL no terminal</a>
-      <a href="#comecar">Começar</a>
-      <a href="https://github.com/edsuuu/pagebase">Código no GitHub</a>
+  <div class="form">
+    <nav class="rail" aria-label="Folhas da listagem">
+      <ol>
+        <li><a href="#busca" aria-current="true">1 <span>Busca no índice</span></a></li>
+        <li><a href="#queda">2 <span>Queda e recuperação</span></a></li>
+        <li><a href="#sql">3 <span>SQL no terminal</span></a></li>
+        <li><a href="#provas">4 <span>Provas</span></a></li>
+        <li><a href="#comecar">5 <span>Começar</span></a></li>
+      </ol>
     </nav>
-  </header>
 
-  <main id="conteudo" tabindex="-1">
-    <div class="largura dobra">
-      <div class="chamada">
-        <h1>Um banco relacional para ler folha por folha</h1>
-        <p>SQL, B+tree, WAL e transações em Rust, em um comando só e sem servidor. Abaixo está um índice de verdade do pagebase: cada folha de papel é uma página de 4 KiB do arquivo.</p>
-      </div>
+    <main id="conteudo" tabindex="-1">
+      <section class="sheet paper" id="busca" aria-labelledby="busca-titulo">
+        <header class="masthead">
+          <a href="https://github.com/edsuuu/pagebase" aria-label="pagebase no GitHub">pagebase</a>
+          <h1 id="busca-titulo">Um banco relacional para ler folha por folha</h1>
+          <p>Folha 1 de 5</p>
+        </header>
 
-      <div class="procura">
-        <div class="legenda">
-          <label for="posicao">Procurar <output id="chave" for="posicao">parafuso-0423</output></label>
-          <p class="nota">Todas as folhas do índice, na ordem das chaves. A parte cheia é o espaço ocupado da página.</p>
+        <div class="search">
+          <div>
+            <div class="asked">
+              <label for="position">Procurar <output id="key" for="position">parafuso-0423</output></label>
+              <button class="button" type="button" id="again" hidden>Repetir</button>
+            </div>
+            <p class="note">Todas as folhas do índice, na ordem das chaves. A parte cheia é o espaço ocupado da página.</p>
+          </div>
+          <div class="occupancy">
+            <div class="bars" id="bars" aria-hidden="true">
+<!-- bars:start -->
+<i style="--keys: 22; --fill: 86%"></i><i style="--keys: 24; --fill: 94%"></i><i style="--keys: 15; --fill: 59%"></i><i style="--keys: 15; --fill: 59%"></i><i style="--keys: 15; --fill: 58%"></i><i style="--keys: 14; --fill: 54%"></i><i style="--keys: 2; --fill: 8%"></i><i style="--keys: 13; --fill: 51%"></i><i style="--keys: 13; --fill: 51%"></i><i style="--keys: 19; --fill: 73%"></i><i style="--keys: 12; --fill: 46%"></i><i style="--keys: 14; --fill: 54%"></i><i style="--keys: 13; --fill: 50%"></i><i style="--keys: 14; --fill: 54%"></i><i style="--keys: 13; --fill: 50%"></i><i style="--keys: 16; --fill: 62%"></i><i style="--keys: 23; --fill: 89%"></i><i style="--keys: 20; --fill: 77%"></i><i style="--keys: 14; --fill: 54%"></i><i style="--keys: 13; --fill: 50%"></i><i style="--keys: 14; --fill: 54%"></i><i style="--keys: 14; --fill: 54%"></i><i style="--keys: 14; --fill: 54%"></i><i style="--keys: 17; --fill: 66%"></i><i style="--keys: 25; --fill: 96%"></i><i style="--keys: 13; --fill: 51%"></i><i style="--keys: 14; --fill: 55%"></i><i style="--keys: 21; --fill: 83%"></i><i class=read style="--keys: 15; --fill: 59%"></i><i style="--keys: 2; --fill: 8%"></i><i style="--keys: 14; --fill: 55%"></i><i style="--keys: 12; --fill: 47%"></i><i style="--keys: 18; --fill: 71%"></i><i style="--keys: 25; --fill: 98%"></i><i style="--keys: 14; --fill: 54%"></i><i style="--keys: 13; --fill: 50%"></i><i style="--keys: 16; --fill: 62%"></i><i style="--keys: 14; --fill: 54%"></i><i style="--keys: 13; --fill: 50%"></i><i style="--keys: 26; --fill: 99%"></i><i style="--keys: 1; --fill: 4%"></i><i style="--keys: 14; --fill: 53%"></i><i style="--keys: 13; --fill: 50%"></i><i style="--keys: 16; --fill: 62%"></i><i style="--keys: 12; --fill: 47%"></i><i style="--keys: 18; --fill: 70%"></i><i style="--keys: 14; --fill: 54%"></i><i style="--keys: 25; --fill: 96%"></i><i style="--keys: 15; --fill: 58%"></i><i style="--keys: 14; --fill: 54%"></i><i style="--keys: 22; --fill: 86%"></i><i style="--keys: 20; --fill: 79%"></i><i style="--keys: 17; --fill: 67%"></i><i style="--keys: 24; --fill: 95%"></i><i style="--keys: 23; --fill: 91%"></i><i style="--keys: 15; --fill: 59%"></i><i style="--keys: 13; --fill: 52%"></i><i style="--keys: 6; --fill: 24%"></i>
+<!-- bars:end -->
+            </div>
+            <input type="range" id="position" min="1" max="900" value="447" hidden>
+          </div>
         </div>
-        <div class="tira" id="tira" aria-hidden="true">
-<!-- tira:inicio -->
-<i style="--chaves: 22; --cheia: 86%"></i><i style="--chaves: 24; --cheia: 94%"></i><i style="--chaves: 15; --cheia: 59%"></i><i style="--chaves: 15; --cheia: 59%"></i><i style="--chaves: 15; --cheia: 58%"></i><i style="--chaves: 14; --cheia: 54%"></i><i style="--chaves: 2; --cheia: 8%"></i><i style="--chaves: 13; --cheia: 51%"></i><i style="--chaves: 13; --cheia: 51%"></i><i style="--chaves: 19; --cheia: 73%"></i><i style="--chaves: 12; --cheia: 46%"></i><i style="--chaves: 14; --cheia: 54%"></i><i style="--chaves: 13; --cheia: 50%"></i><i style="--chaves: 14; --cheia: 54%"></i><i style="--chaves: 13; --cheia: 50%"></i><i style="--chaves: 16; --cheia: 62%"></i><i style="--chaves: 23; --cheia: 89%"></i><i style="--chaves: 20; --cheia: 77%"></i><i style="--chaves: 14; --cheia: 54%"></i><i style="--chaves: 13; --cheia: 50%"></i><i style="--chaves: 14; --cheia: 54%"></i><i style="--chaves: 14; --cheia: 54%"></i><i style="--chaves: 14; --cheia: 54%"></i><i style="--chaves: 17; --cheia: 66%"></i><i style="--chaves: 25; --cheia: 96%"></i><i style="--chaves: 13; --cheia: 51%"></i><i style="--chaves: 14; --cheia: 55%"></i><i style="--chaves: 21; --cheia: 83%"></i><i class=lida style="--chaves: 15; --cheia: 59%"></i><i style="--chaves: 2; --cheia: 8%"></i><i style="--chaves: 14; --cheia: 55%"></i><i style="--chaves: 12; --cheia: 47%"></i><i style="--chaves: 18; --cheia: 71%"></i><i style="--chaves: 25; --cheia: 98%"></i><i style="--chaves: 14; --cheia: 54%"></i><i style="--chaves: 13; --cheia: 50%"></i><i style="--chaves: 16; --cheia: 62%"></i><i style="--chaves: 14; --cheia: 54%"></i><i style="--chaves: 13; --cheia: 50%"></i><i style="--chaves: 26; --cheia: 99%"></i><i style="--chaves: 1; --cheia: 4%"></i><i style="--chaves: 14; --cheia: 53%"></i><i style="--chaves: 13; --cheia: 50%"></i><i style="--chaves: 16; --cheia: 62%"></i><i style="--chaves: 12; --cheia: 47%"></i><i style="--chaves: 18; --cheia: 70%"></i><i style="--chaves: 14; --cheia: 54%"></i><i style="--chaves: 25; --cheia: 96%"></i><i style="--chaves: 15; --cheia: 58%"></i><i style="--chaves: 14; --cheia: 54%"></i><i style="--chaves: 22; --cheia: 86%"></i><i style="--chaves: 20; --cheia: 79%"></i><i style="--chaves: 17; --cheia: 67%"></i><i style="--chaves: 24; --cheia: 95%"></i><i style="--chaves: 23; --cheia: 91%"></i><i style="--chaves: 15; --cheia: 59%"></i><i style="--chaves: 13; --cheia: 52%"></i><i style="--chaves: 6; --cheia: 24%"></i>
-<!-- tira:fim -->
-        </div>
-        <input type="range" id="posicao" min="1" max="900" value="447" hidden>
-      </div>
 
-      <div class="leitura">
-        <figure class="listagem quebra">
-          <pre class="papel" id="consulta" tabindex="0" aria-label="A consulta e a resposta"><b>pagebase&gt; SELECT id FROM estoque
+        <div class="tree">
+          <figure class="leaf query">
+            <figcaption>Consulta</figcaption>
+            <pre id="query"><b>pagebase&gt; SELECT id FROM estoque
      ...&gt; WHERE ficha BETWEEN
      ...&gt; 'parafuso-0423 '
      ...&gt; AND 'parafuso-0423!';</b>
  id
 -----
  423
-(1 linha)
+(1 linha)<span id="total" role="status"><!-- total:start -->Páginas lidas: 4, 97, 76. São 3, de 62 do índice.<!-- total:end --></span></pre>
+          </figure>
+<!-- levels:start -->
+<div class="level" data-state="read">
+<p class="label"><b>Raiz</b> <span class="number">p. 4</span><small>3 filhos, 8% ocupada</small><i class="gauge" style="--fill: 8%"></i></p>
+<div class="window" aria-hidden="true"><div class="roll" style="--feed: 2">
+<ol class="page" data-page="4" data-fill="8"><li class="edge">página 4</li><li data-child=57>menor chave <span>p. 57</span></li><li class=read data-child=97>&gt;= junta-0240 <span>p. 97</span></li><li data-child=56>&gt;= parafuso-0780 <span>p. 56</span></li></ol>
+</div></div>
+</div>
+<div class="level" data-state="read">
+<p class="label"><b>Página interna</b> <span class="number">p. 97</span><small>14 filhos, 56% ocupada</small><i class="gauge" style="--fill: 56%"></i></p>
+<div class="window" aria-hidden="true"><div class="roll" style="--feed: 30">
+<ol class="page" data-page="57" data-fill="72"><li class="edge">página 57</li><li data-child=8>menor chave <span>p. 8</span></li><li data-child=58>&gt;= arruela-0161 <span>p. 58</span></li><li data-child=22>&gt;= arruela-0329 <span>p. 22</span></li><li data-child=85>&gt;= arruela-0434 <span>p. 85</span></li><li data-child=44>&gt;= arruela-0539 <span>p. 44</span></li><li data-child=86>&gt;= arruela-0644 <span>p. 86</span></li><li data-child=42>&gt;= arruela-0742 <span>p. 42</span></li><li data-child=14>&gt;= arruela-0756 <span>p. 14</span></li><li data-child=105>&gt;= arruela-0847 <span>p. 105</span></li><li data-child=64>&gt;= bucha-0036 <span>p. 64</span></li><li data-child=102>&gt;= bucha-0169 <span>p. 102</span></li><li data-child=36>&gt;= bucha-0253 <span>p. 36</span></li><li data-child=104>&gt;= bucha-0351 <span>p. 104</span></li><li data-child=25>&gt;= bucha-0442 <span>p. 25</span></li><li data-child=101>&gt;= bucha-0540 <span>p. 101</span></li><li data-child=61>&gt;= bucha-0631 <span>p. 61</span></li><li data-child=41>&gt;= bucha-0743 <span>p. 41</span></li><li data-child=74>&gt;= junta-0002 <span>p. 74</span></li><li data-child=11>&gt;= junta-0142 <span>p. 11</span></li></ol>
+<ol class="page" data-page="97" data-fill="56"><li class="edge">página 97</li><li data-child=96>&gt;= junta-0240 <span>p. 96</span></li><li data-child=34>&gt;= junta-0331 <span>p. 34</span></li><li data-child=108>&gt;= junta-0429 <span>p. 108</span></li><li data-child=62>&gt;= junta-0527 <span>p. 62</span></li><li data-child=91>&gt;= junta-0625 <span>p. 91</span></li><li data-child=21>&gt;= junta-0744 <span>p. 21</span></li><li data-child=53>&gt;= parafuso-0017 <span>p. 53</span></li><li data-child=94>&gt;= parafuso-0108 <span>p. 94</span></li><li data-child=30>&gt;= parafuso-0206 <span>p. 30</span></li><li class=read data-child=76>&gt;= parafuso-0353 <span>p. 76</span></li><li data-child=75>&gt;= parafuso-0458 <span>p. 75</span></li><li data-child=13>&gt;= parafuso-0472 <span>p. 13</span></li><li data-child=111>&gt;= parafuso-0570 <span>p. 111</span></li><li data-child=66>&gt;= parafuso-0654 <span>p. 66</span></li></ol>
+<ol class="page" data-page="56" data-fill="100"><li class="edge">página 56</li><li data-child=24>&gt;= parafuso-0780 <span>p. 24</span></li><li data-child=38>&gt;= pino-0053 <span>p. 38</span></li><li data-child=109>&gt;= pino-0151 <span>p. 109</span></li><li data-child=55>&gt;= pino-0242 <span>p. 55</span></li><li data-child=7>&gt;= pino-0354 <span>p. 7</span></li><li data-child=110>&gt;= pino-0452 <span>p. 110</span></li><li data-child=63>&gt;= pino-0543 <span>p. 63</span></li><li data-child=59>&gt;= pino-0725 <span>p. 59</span></li><li data-child=31>&gt;= pino-0732 <span>p. 31</span></li><li data-child=93>&gt;= pino-0830 <span>p. 93</span></li><li data-child=49>&gt;= porca-0019 <span>p. 49</span></li><li data-child=106>&gt;= porca-0131 <span>p. 106</span></li><li data-child=17>&gt;= porca-0215 <span>p. 17</span></li><li data-child=83>&gt;= porca-0341 <span>p. 83</span></li><li data-child=39>&gt;= porca-0439 <span>p. 39</span></li><li data-child=10>&gt;= porca-0614 <span>p. 10</span></li><li data-child=90>&gt;= porca-0719 <span>p. 90</span></li><li data-child=68>&gt;= porca-0817 <span>p. 68</span></li><li data-child=40>&gt;= rolamento-0076 <span>p. 40</span></li><li data-child=72>&gt;= rolamento-0216 <span>p. 72</span></li><li data-child=20>&gt;= rolamento-0335 <span>p. 20</span></li><li data-child=70>&gt;= rolamento-0503 <span>p. 70</span></li><li data-child=45>&gt;= rolamento-0664 <span>p. 45</span></li><li data-child=95>&gt;= rolamento-0769 <span>p. 95</span></li><li data-child=18>&gt;= rolamento-0860 <span>p. 18</span></li></ol>
+</div></div>
+</div>
+<div class="level" data-state="read">
+<p class="label"><b>Folha</b> <span class="number">p. 76</span><small>15 chaves, 59% ocupada</small><i class="gauge" style="--fill: 59%"></i></p>
+<div class="window" aria-hidden="true"><div class="roll" style="--feed: 475">
+<ol class="page" data-page="8" data-fill="86"><li class="edge">página 8</li><li>arruela-0007</li><li>arruela-0014</li><li>arruela-0021</li><li>arruela-0028</li><li>arruela-0035</li><li>arruela-0042</li><li>arruela-0049</li><li>arruela-0056</li><li>arruela-0063</li><li>arruela-0070</li><li>arruela-0077</li><li>arruela-0084</li><li>arruela-0091</li><li>arruela-0098</li><li>arruela-0105</li><li>arruela-0112</li><li>arruela-0119</li><li>arruela-0126</li><li>arruela-0133</li><li>arruela-0140</li><li>arruela-0147</li><li>arruela-0154</li></ol>
+<ol class="page" data-page="58" data-fill="94"><li class="edge">página 58</li><li>arruela-0161</li><li>arruela-0168</li><li>arruela-0175</li><li>arruela-0182</li><li>arruela-0189</li><li>arruela-0196</li><li>arruela-0203</li><li>arruela-0210</li><li>arruela-0217</li><li>arruela-0224</li><li>arruela-0231</li><li>arruela-0238</li><li>arruela-0245</li><li>arruela-0252</li><li>arruela-0259</li><li>arruela-0266</li><li>arruela-0273</li><li>arruela-0280</li><li>arruela-0287</li><li>arruela-0294</li><li>arruela-0301</li><li>arruela-0308</li><li>arruela-0315</li><li>arruela-0322</li></ol>
+<ol class="page" data-page="22" data-fill="59"><li class="edge">página 22</li><li>arruela-0329</li><li>arruela-0336</li><li>arruela-0343</li><li>arruela-0350</li><li>arruela-0357</li><li>arruela-0364</li><li>arruela-0371</li><li>arruela-0378</li><li>arruela-0385</li><li>arruela-0392</li><li>arruela-0399</li><li>arruela-0406</li><li>arruela-0413</li><li>arruela-0420</li><li>arruela-0427</li></ol>
+<ol class="page" data-page="85" data-fill="59"><li class="edge">página 85</li><li>arruela-0434</li><li>arruela-0441</li><li>arruela-0448</li><li>arruela-0455</li><li>arruela-0462</li><li>arruela-0469</li><li>arruela-0476</li><li>arruela-0483</li><li>arruela-0490</li><li>arruela-0497</li><li>arruela-0504</li><li>arruela-0511</li><li>arruela-0518</li><li>arruela-0525</li><li>arruela-0532</li></ol>
+<ol class="page" data-page="44" data-fill="58"><li class="edge">página 44</li><li>arruela-0539</li><li>arruela-0546</li><li>arruela-0553</li><li>arruela-0560</li><li>arruela-0567</li><li>arruela-0574</li><li>arruela-0581</li><li>arruela-0588</li><li>arruela-0595</li><li>arruela-0602</li><li>arruela-0609</li><li>arruela-0616</li><li>arruela-0623</li><li>arruela-0630</li><li>arruela-0637</li></ol>
+<ol class="page" data-page="86" data-fill="54"><li class="edge">página 86</li><li>arruela-0644</li><li>arruela-0651</li><li>arruela-0658</li><li>arruela-0665</li><li>arruela-0672</li><li>arruela-0679</li><li>arruela-0686</li><li>arruela-0693</li><li>arruela-0700</li><li>arruela-0707</li><li>arruela-0714</li><li>arruela-0721</li><li>arruela-0728</li><li>arruela-0735</li></ol>
+<ol class="page" data-page="42" data-fill="8"><li class="edge">página 42</li><li>arruela-0742</li><li>arruela-0749</li></ol>
+<ol class="page" data-page="14" data-fill="51"><li class="edge">página 14</li><li>arruela-0756</li><li>arruela-0763</li><li>arruela-0770</li><li>arruela-0777</li><li>arruela-0784</li><li>arruela-0791</li><li>arruela-0798</li><li>arruela-0805</li><li>arruela-0812</li><li>arruela-0819</li><li>arruela-0826</li><li>arruela-0833</li><li>arruela-0840</li></ol>
+<ol class="page" data-page="105" data-fill="51"><li class="edge">página 105</li><li>arruela-0847</li><li>arruela-0854</li><li>arruela-0861</li><li>arruela-0868</li><li>arruela-0875</li><li>arruela-0882</li><li>arruela-0889</li><li>arruela-0896</li><li>bucha-0001</li><li>bucha-0008</li><li>bucha-0015</li><li>bucha-0022</li><li>bucha-0029</li></ol>
+<ol class="page" data-page="64" data-fill="73"><li class="edge">página 64</li><li>bucha-0036</li><li>bucha-0043</li><li>bucha-0050</li><li>bucha-0057</li><li>bucha-0064</li><li>bucha-0071</li><li>bucha-0078</li><li>bucha-0085</li><li>bucha-0092</li><li>bucha-0099</li><li>bucha-0106</li><li>bucha-0113</li><li>bucha-0120</li><li>bucha-0127</li><li>bucha-0134</li><li>bucha-0141</li><li>bucha-0148</li><li>bucha-0155</li><li>bucha-0162</li></ol>
+<ol class="page" data-page="102" data-fill="46"><li class="edge">página 102</li><li>bucha-0169</li><li>bucha-0176</li><li>bucha-0183</li><li>bucha-0190</li><li>bucha-0197</li><li>bucha-0204</li><li>bucha-0211</li><li>bucha-0218</li><li>bucha-0225</li><li>bucha-0232</li><li>bucha-0239</li><li>bucha-0246</li></ol>
+<ol class="page" data-page="36" data-fill="54"><li class="edge">página 36</li><li>bucha-0253</li><li>bucha-0260</li><li>bucha-0267</li><li>bucha-0274</li><li>bucha-0281</li><li>bucha-0288</li><li>bucha-0295</li><li>bucha-0302</li><li>bucha-0309</li><li>bucha-0316</li><li>bucha-0323</li><li>bucha-0330</li><li>bucha-0337</li><li>bucha-0344</li></ol>
+<ol class="page" data-page="104" data-fill="50"><li class="edge">página 104</li><li>bucha-0351</li><li>bucha-0358</li><li>bucha-0365</li><li>bucha-0372</li><li>bucha-0379</li><li>bucha-0386</li><li>bucha-0393</li><li>bucha-0400</li><li>bucha-0407</li><li>bucha-0414</li><li>bucha-0421</li><li>bucha-0428</li><li>bucha-0435</li></ol>
+<ol class="page" data-page="25" data-fill="54"><li class="edge">página 25</li><li>bucha-0442</li><li>bucha-0449</li><li>bucha-0456</li><li>bucha-0463</li><li>bucha-0470</li><li>bucha-0477</li><li>bucha-0484</li><li>bucha-0491</li><li>bucha-0498</li><li>bucha-0505</li><li>bucha-0512</li><li>bucha-0519</li><li>bucha-0526</li><li>bucha-0533</li></ol>
+<ol class="page" data-page="101" data-fill="50"><li class="edge">página 101</li><li>bucha-0540</li><li>bucha-0547</li><li>bucha-0554</li><li>bucha-0561</li><li>bucha-0568</li><li>bucha-0575</li><li>bucha-0582</li><li>bucha-0589</li><li>bucha-0596</li><li>bucha-0603</li><li>bucha-0610</li><li>bucha-0617</li><li>bucha-0624</li></ol>
+<ol class="page" data-page="61" data-fill="62"><li class="edge">página 61</li><li>bucha-0631</li><li>bucha-0638</li><li>bucha-0645</li><li>bucha-0652</li><li>bucha-0659</li><li>bucha-0666</li><li>bucha-0673</li><li>bucha-0680</li><li>bucha-0687</li><li>bucha-0694</li><li>bucha-0701</li><li>bucha-0708</li><li>bucha-0715</li><li>bucha-0722</li><li>bucha-0729</li><li>bucha-0736</li></ol>
+<ol class="page" data-page="41" data-fill="89"><li class="edge">página 41</li><li>bucha-0743</li><li>bucha-0750</li><li>bucha-0757</li><li>bucha-0764</li><li>bucha-0771</li><li>bucha-0778</li><li>bucha-0785</li><li>bucha-0792</li><li>bucha-0799</li><li>bucha-0806</li><li>bucha-0813</li><li>bucha-0820</li><li>bucha-0827</li><li>bucha-0834</li><li>bucha-0841</li><li>bucha-0848</li><li>bucha-0855</li><li>bucha-0862</li><li>bucha-0869</li><li>bucha-0876</li><li>bucha-0883</li><li>bucha-0890</li><li>bucha-0897</li></ol>
+<ol class="page" data-page="74" data-fill="77"><li class="edge">página 74</li><li>junta-0002</li><li>junta-0009</li><li>junta-0016</li><li>junta-0023</li><li>junta-0030</li><li>junta-0037</li><li>junta-0044</li><li>junta-0051</li><li>junta-0058</li><li>junta-0065</li><li>junta-0072</li><li>junta-0079</li><li>junta-0086</li><li>junta-0093</li><li>junta-0100</li><li>junta-0107</li><li>junta-0114</li><li>junta-0121</li><li>junta-0128</li><li>junta-0135</li></ol>
+<ol class="page" data-page="11" data-fill="54"><li class="edge">página 11</li><li>junta-0142</li><li>junta-0149</li><li>junta-0156</li><li>junta-0163</li><li>junta-0170</li><li>junta-0177</li><li>junta-0184</li><li>junta-0191</li><li>junta-0198</li><li>junta-0205</li><li>junta-0212</li><li>junta-0219</li><li>junta-0226</li><li>junta-0233</li></ol>
+<ol class="page" data-page="96" data-fill="50"><li class="edge">página 96</li><li>junta-0240</li><li>junta-0247</li><li>junta-0254</li><li>junta-0261</li><li>junta-0268</li><li>junta-0275</li><li>junta-0282</li><li>junta-0289</li><li>junta-0296</li><li>junta-0303</li><li>junta-0310</li><li>junta-0317</li><li>junta-0324</li></ol>
+<ol class="page" data-page="34" data-fill="54"><li class="edge">página 34</li><li>junta-0331</li><li>junta-0338</li><li>junta-0345</li><li>junta-0352</li><li>junta-0359</li><li>junta-0366</li><li>junta-0373</li><li>junta-0380</li><li>junta-0387</li><li>junta-0394</li><li>junta-0401</li><li>junta-0408</li><li>junta-0415</li><li>junta-0422</li></ol>
+<ol class="page" data-page="108" data-fill="54"><li class="edge">página 108</li><li>junta-0429</li><li>junta-0436</li><li>junta-0443</li><li>junta-0450</li><li>junta-0457</li><li>junta-0464</li><li>junta-0471</li><li>junta-0478</li><li>junta-0485</li><li>junta-0492</li><li>junta-0499</li><li>junta-0506</li><li>junta-0513</li><li>junta-0520</li></ol>
+<ol class="page" data-page="62" data-fill="54"><li class="edge">página 62</li><li>junta-0527</li><li>junta-0534</li><li>junta-0541</li><li>junta-0548</li><li>junta-0555</li><li>junta-0562</li><li>junta-0569</li><li>junta-0576</li><li>junta-0583</li><li>junta-0590</li><li>junta-0597</li><li>junta-0604</li><li>junta-0611</li><li>junta-0618</li></ol>
+<ol class="page" data-page="91" data-fill="66"><li class="edge">página 91</li><li>junta-0625</li><li>junta-0632</li><li>junta-0639</li><li>junta-0646</li><li>junta-0653</li><li>junta-0660</li><li>junta-0667</li><li>junta-0674</li><li>junta-0681</li><li>junta-0688</li><li>junta-0695</li><li>junta-0702</li><li>junta-0709</li><li>junta-0716</li><li>junta-0723</li><li>junta-0730</li><li>junta-0737</li></ol>
+<ol class="page" data-page="21" data-fill="96"><li class="edge">página 21</li><li>junta-0744</li><li>junta-0751</li><li>junta-0758</li><li>junta-0765</li><li>junta-0772</li><li>junta-0779</li><li>junta-0786</li><li>junta-0793</li><li>junta-0800</li><li>junta-0807</li><li>junta-0814</li><li>junta-0821</li><li>junta-0828</li><li>junta-0835</li><li>junta-0842</li><li>junta-0849</li><li>junta-0856</li><li>junta-0863</li><li>junta-0870</li><li>junta-0877</li><li>junta-0884</li><li>junta-0891</li><li>junta-0898</li><li>parafuso-0003</li><li>parafuso-0010</li></ol>
+<ol class="page" data-page="53" data-fill="51"><li class="edge">página 53</li><li>parafuso-0017</li><li>parafuso-0024</li><li>parafuso-0031</li><li>parafuso-0038</li><li>parafuso-0045</li><li>parafuso-0052</li><li>parafuso-0059</li><li>parafuso-0066</li><li>parafuso-0073</li><li>parafuso-0080</li><li>parafuso-0087</li><li>parafuso-0094</li><li>parafuso-0101</li></ol>
+<ol class="page" data-page="94" data-fill="55"><li class="edge">página 94</li><li>parafuso-0108</li><li>parafuso-0115</li><li>parafuso-0122</li><li>parafuso-0129</li><li>parafuso-0136</li><li>parafuso-0143</li><li>parafuso-0150</li><li>parafuso-0157</li><li>parafuso-0164</li><li>parafuso-0171</li><li>parafuso-0178</li><li>parafuso-0185</li><li>parafuso-0192</li><li>parafuso-0199</li></ol>
+<ol class="page" data-page="30" data-fill="83"><li class="edge">página 30</li><li>parafuso-0206</li><li>parafuso-0213</li><li>parafuso-0220</li><li>parafuso-0227</li><li>parafuso-0234</li><li>parafuso-0241</li><li>parafuso-0248</li><li>parafuso-0255</li><li>parafuso-0262</li><li>parafuso-0269</li><li>parafuso-0276</li><li>parafuso-0283</li><li>parafuso-0290</li><li>parafuso-0297</li><li>parafuso-0304</li><li>parafuso-0311</li><li>parafuso-0318</li><li>parafuso-0325</li><li>parafuso-0332</li><li>parafuso-0339</li><li>parafuso-0346</li></ol>
+<ol class="page" data-page="76" data-fill="59"><li class="edge">página 76</li><li>parafuso-0353</li><li>parafuso-0360</li><li>parafuso-0367</li><li>parafuso-0374</li><li>parafuso-0381</li><li>parafuso-0388</li><li>parafuso-0395</li><li>parafuso-0402</li><li>parafuso-0409</li><li>parafuso-0416</li><li class=read>parafuso-0423</li><li>parafuso-0430</li><li>parafuso-0437</li><li>parafuso-0444</li><li>parafuso-0451</li></ol>
+<ol class="page" data-page="75" data-fill="8"><li class="edge">página 75</li><li>parafuso-0458</li><li>parafuso-0465</li></ol>
+<ol class="page" data-page="13" data-fill="55"><li class="edge">página 13</li><li>parafuso-0472</li><li>parafuso-0479</li><li>parafuso-0486</li><li>parafuso-0493</li><li>parafuso-0500</li><li>parafuso-0507</li><li>parafuso-0514</li><li>parafuso-0521</li><li>parafuso-0528</li><li>parafuso-0535</li><li>parafuso-0542</li><li>parafuso-0549</li><li>parafuso-0556</li><li>parafuso-0563</li></ol>
+<ol class="page" data-page="111" data-fill="47"><li class="edge">página 111</li><li>parafuso-0570</li><li>parafuso-0577</li><li>parafuso-0584</li><li>parafuso-0591</li><li>parafuso-0598</li><li>parafuso-0605</li><li>parafuso-0612</li><li>parafuso-0619</li><li>parafuso-0626</li><li>parafuso-0633</li><li>parafuso-0640</li><li>parafuso-0647</li></ol>
+<ol class="page" data-page="66" data-fill="71"><li class="edge">página 66</li><li>parafuso-0654</li><li>parafuso-0661</li><li>parafuso-0668</li><li>parafuso-0675</li><li>parafuso-0682</li><li>parafuso-0689</li><li>parafuso-0696</li><li>parafuso-0703</li><li>parafuso-0710</li><li>parafuso-0717</li><li>parafuso-0724</li><li>parafuso-0731</li><li>parafuso-0738</li><li>parafuso-0745</li><li>parafuso-0752</li><li>parafuso-0759</li><li>parafuso-0766</li><li>parafuso-0773</li></ol>
+<ol class="page" data-page="24" data-fill="98"><li class="edge">página 24</li><li>parafuso-0780</li><li>parafuso-0787</li><li>parafuso-0794</li><li>parafuso-0801</li><li>parafuso-0808</li><li>parafuso-0815</li><li>parafuso-0822</li><li>parafuso-0829</li><li>parafuso-0836</li><li>parafuso-0843</li><li>parafuso-0850</li><li>parafuso-0857</li><li>parafuso-0864</li><li>parafuso-0871</li><li>parafuso-0878</li><li>parafuso-0885</li><li>parafuso-0892</li><li>parafuso-0899</li><li>pino-0004</li><li>pino-0011</li><li>pino-0018</li><li>pino-0025</li><li>pino-0032</li><li>pino-0039</li><li>pino-0046</li></ol>
+<ol class="page" data-page="38" data-fill="54"><li class="edge">página 38</li><li>pino-0053</li><li>pino-0060</li><li>pino-0067</li><li>pino-0074</li><li>pino-0081</li><li>pino-0088</li><li>pino-0095</li><li>pino-0102</li><li>pino-0109</li><li>pino-0116</li><li>pino-0123</li><li>pino-0130</li><li>pino-0137</li><li>pino-0144</li></ol>
+<ol class="page" data-page="109" data-fill="50"><li class="edge">página 109</li><li>pino-0151</li><li>pino-0158</li><li>pino-0165</li><li>pino-0172</li><li>pino-0179</li><li>pino-0186</li><li>pino-0193</li><li>pino-0200</li><li>pino-0207</li><li>pino-0214</li><li>pino-0221</li><li>pino-0228</li><li>pino-0235</li></ol>
+<ol class="page" data-page="55" data-fill="62"><li class="edge">página 55</li><li>pino-0242</li><li>pino-0249</li><li>pino-0256</li><li>pino-0263</li><li>pino-0270</li><li>pino-0277</li><li>pino-0284</li><li>pino-0291</li><li>pino-0298</li><li>pino-0305</li><li>pino-0312</li><li>pino-0319</li><li>pino-0326</li><li>pino-0333</li><li>pino-0340</li><li>pino-0347</li></ol>
+<ol class="page" data-page="7" data-fill="54"><li class="edge">página 7</li><li>pino-0354</li><li>pino-0361</li><li>pino-0368</li><li>pino-0375</li><li>pino-0382</li><li>pino-0389</li><li>pino-0396</li><li>pino-0403</li><li>pino-0410</li><li>pino-0417</li><li>pino-0424</li><li>pino-0431</li><li>pino-0438</li><li>pino-0445</li></ol>
+<ol class="page" data-page="110" data-fill="50"><li class="edge">página 110</li><li>pino-0452</li><li>pino-0459</li><li>pino-0466</li><li>pino-0473</li><li>pino-0480</li><li>pino-0487</li><li>pino-0494</li><li>pino-0501</li><li>pino-0508</li><li>pino-0515</li><li>pino-0522</li><li>pino-0529</li><li>pino-0536</li></ol>
+<ol class="page" data-page="63" data-fill="99"><li class="edge">página 63</li><li>pino-0543</li><li>pino-0550</li><li>pino-0557</li><li>pino-0564</li><li>pino-0571</li><li>pino-0578</li><li>pino-0585</li><li>pino-0592</li><li>pino-0599</li><li>pino-0606</li><li>pino-0613</li><li>pino-0620</li><li>pino-0627</li><li>pino-0634</li><li>pino-0641</li><li>pino-0648</li><li>pino-0655</li><li>pino-0662</li><li>pino-0669</li><li>pino-0676</li><li>pino-0683</li><li>pino-0690</li><li>pino-0697</li><li>pino-0704</li><li>pino-0711</li><li>pino-0718</li></ol>
+<ol class="page" data-page="59" data-fill="4"><li class="edge">página 59</li><li>pino-0725</li></ol>
+<ol class="page" data-page="31" data-fill="53"><li class="edge">página 31</li><li>pino-0732</li><li>pino-0739</li><li>pino-0746</li><li>pino-0753</li><li>pino-0760</li><li>pino-0767</li><li>pino-0774</li><li>pino-0781</li><li>pino-0788</li><li>pino-0795</li><li>pino-0802</li><li>pino-0809</li><li>pino-0816</li><li>pino-0823</li></ol>
+<ol class="page" data-page="93" data-fill="50"><li class="edge">página 93</li><li>pino-0830</li><li>pino-0837</li><li>pino-0844</li><li>pino-0851</li><li>pino-0858</li><li>pino-0865</li><li>pino-0872</li><li>pino-0879</li><li>pino-0886</li><li>pino-0893</li><li>pino-0900</li><li>porca-0005</li><li>porca-0012</li></ol>
+<ol class="page" data-page="49" data-fill="62"><li class="edge">página 49</li><li>porca-0019</li><li>porca-0026</li><li>porca-0033</li><li>porca-0040</li><li>porca-0047</li><li>porca-0054</li><li>porca-0061</li><li>porca-0068</li><li>porca-0075</li><li>porca-0082</li><li>porca-0089</li><li>porca-0096</li><li>porca-0103</li><li>porca-0110</li><li>porca-0117</li><li>porca-0124</li></ol>
+<ol class="page" data-page="106" data-fill="47"><li class="edge">página 106</li><li>porca-0131</li><li>porca-0138</li><li>porca-0145</li><li>porca-0152</li><li>porca-0159</li><li>porca-0166</li><li>porca-0173</li><li>porca-0180</li><li>porca-0187</li><li>porca-0194</li><li>porca-0201</li><li>porca-0208</li></ol>
+<ol class="page" data-page="17" data-fill="70"><li class="edge">página 17</li><li>porca-0215</li><li>porca-0222</li><li>porca-0229</li><li>porca-0236</li><li>porca-0243</li><li>porca-0250</li><li>porca-0257</li><li>porca-0264</li><li>porca-0271</li><li>porca-0278</li><li>porca-0285</li><li>porca-0292</li><li>porca-0299</li><li>porca-0306</li><li>porca-0313</li><li>porca-0320</li><li>porca-0327</li><li>porca-0334</li></ol>
+<ol class="page" data-page="83" data-fill="54"><li class="edge">página 83</li><li>porca-0341</li><li>porca-0348</li><li>porca-0355</li><li>porca-0362</li><li>porca-0369</li><li>porca-0376</li><li>porca-0383</li><li>porca-0390</li><li>porca-0397</li><li>porca-0404</li><li>porca-0411</li><li>porca-0418</li><li>porca-0425</li><li>porca-0432</li></ol>
+<ol class="page" data-page="39" data-fill="96"><li class="edge">página 39</li><li>porca-0439</li><li>porca-0446</li><li>porca-0453</li><li>porca-0460</li><li>porca-0467</li><li>porca-0474</li><li>porca-0481</li><li>porca-0488</li><li>porca-0495</li><li>porca-0502</li><li>porca-0509</li><li>porca-0516</li><li>porca-0523</li><li>porca-0530</li><li>porca-0537</li><li>porca-0544</li><li>porca-0551</li><li>porca-0558</li><li>porca-0565</li><li>porca-0572</li><li>porca-0579</li><li>porca-0586</li><li>porca-0593</li><li>porca-0600</li><li>porca-0607</li></ol>
+<ol class="page" data-page="10" data-fill="58"><li class="edge">página 10</li><li>porca-0614</li><li>porca-0621</li><li>porca-0628</li><li>porca-0635</li><li>porca-0642</li><li>porca-0649</li><li>porca-0656</li><li>porca-0663</li><li>porca-0670</li><li>porca-0677</li><li>porca-0684</li><li>porca-0691</li><li>porca-0698</li><li>porca-0705</li><li>porca-0712</li></ol>
+<ol class="page" data-page="90" data-fill="54"><li class="edge">página 90</li><li>porca-0719</li><li>porca-0726</li><li>porca-0733</li><li>porca-0740</li><li>porca-0747</li><li>porca-0754</li><li>porca-0761</li><li>porca-0768</li><li>porca-0775</li><li>porca-0782</li><li>porca-0789</li><li>porca-0796</li><li>porca-0803</li><li>porca-0810</li></ol>
+<ol class="page" data-page="68" data-fill="86"><li class="edge">página 68</li><li>porca-0817</li><li>porca-0824</li><li>porca-0831</li><li>porca-0838</li><li>porca-0845</li><li>porca-0852</li><li>porca-0859</li><li>porca-0866</li><li>porca-0873</li><li>porca-0880</li><li>porca-0887</li><li>porca-0894</li><li>rolamento-0006</li><li>rolamento-0013</li><li>rolamento-0020</li><li>rolamento-0027</li><li>rolamento-0034</li><li>rolamento-0041</li><li>rolamento-0048</li><li>rolamento-0055</li><li>rolamento-0062</li><li>rolamento-0069</li></ol>
+<ol class="page" data-page="40" data-fill="79"><li class="edge">página 40</li><li>rolamento-0076</li><li>rolamento-0083</li><li>rolamento-0090</li><li>rolamento-0097</li><li>rolamento-0104</li><li>rolamento-0111</li><li>rolamento-0118</li><li>rolamento-0125</li><li>rolamento-0132</li><li>rolamento-0139</li><li>rolamento-0146</li><li>rolamento-0153</li><li>rolamento-0160</li><li>rolamento-0167</li><li>rolamento-0174</li><li>rolamento-0181</li><li>rolamento-0188</li><li>rolamento-0195</li><li>rolamento-0202</li><li>rolamento-0209</li></ol>
+<ol class="page" data-page="72" data-fill="67"><li class="edge">página 72</li><li>rolamento-0216</li><li>rolamento-0223</li><li>rolamento-0230</li><li>rolamento-0237</li><li>rolamento-0244</li><li>rolamento-0251</li><li>rolamento-0258</li><li>rolamento-0265</li><li>rolamento-0272</li><li>rolamento-0279</li><li>rolamento-0286</li><li>rolamento-0293</li><li>rolamento-0300</li><li>rolamento-0307</li><li>rolamento-0314</li><li>rolamento-0321</li><li>rolamento-0328</li></ol>
+<ol class="page" data-page="20" data-fill="95"><li class="edge">página 20</li><li>rolamento-0335</li><li>rolamento-0342</li><li>rolamento-0349</li><li>rolamento-0356</li><li>rolamento-0363</li><li>rolamento-0370</li><li>rolamento-0377</li><li>rolamento-0384</li><li>rolamento-0391</li><li>rolamento-0398</li><li>rolamento-0405</li><li>rolamento-0412</li><li>rolamento-0419</li><li>rolamento-0426</li><li>rolamento-0433</li><li>rolamento-0440</li><li>rolamento-0447</li><li>rolamento-0454</li><li>rolamento-0461</li><li>rolamento-0468</li><li>rolamento-0475</li><li>rolamento-0482</li><li>rolamento-0489</li><li>rolamento-0496</li></ol>
+<ol class="page" data-page="70" data-fill="91"><li class="edge">página 70</li><li>rolamento-0503</li><li>rolamento-0510</li><li>rolamento-0517</li><li>rolamento-0524</li><li>rolamento-0531</li><li>rolamento-0538</li><li>rolamento-0545</li><li>rolamento-0552</li><li>rolamento-0559</li><li>rolamento-0566</li><li>rolamento-0573</li><li>rolamento-0580</li><li>rolamento-0587</li><li>rolamento-0594</li><li>rolamento-0601</li><li>rolamento-0608</li><li>rolamento-0615</li><li>rolamento-0622</li><li>rolamento-0629</li><li>rolamento-0636</li><li>rolamento-0643</li><li>rolamento-0650</li><li>rolamento-0657</li></ol>
+<ol class="page" data-page="45" data-fill="59"><li class="edge">página 45</li><li>rolamento-0664</li><li>rolamento-0671</li><li>rolamento-0678</li><li>rolamento-0685</li><li>rolamento-0692</li><li>rolamento-0699</li><li>rolamento-0706</li><li>rolamento-0713</li><li>rolamento-0720</li><li>rolamento-0727</li><li>rolamento-0734</li><li>rolamento-0741</li><li>rolamento-0748</li><li>rolamento-0755</li><li>rolamento-0762</li></ol>
+<ol class="page" data-page="95" data-fill="52"><li class="edge">página 95</li><li>rolamento-0769</li><li>rolamento-0776</li><li>rolamento-0783</li><li>rolamento-0790</li><li>rolamento-0797</li><li>rolamento-0804</li><li>rolamento-0811</li><li>rolamento-0818</li><li>rolamento-0825</li><li>rolamento-0832</li><li>rolamento-0839</li><li>rolamento-0846</li><li>rolamento-0853</li></ol>
+<ol class="page" data-page="18" data-fill="24"><li class="edge">página 18</li><li>rolamento-0860</li><li>rolamento-0867</li><li>rolamento-0874</li><li>rolamento-0881</li><li>rolamento-0888</li><li>rolamento-0895</li></ol>
+</div></div>
+</div>
+<!-- levels:end -->
+          <div class="about">
+            <p>SQL, B+tree, WAL e transações em Rust, em um comando só e sem servidor. Este é um índice de verdade do pagebase: cada folha de papel é uma página de 4 KiB do arquivo.</p>
+            <ul class="contents">
+              <li><a href="#queda"><span>Queda e recuperação</span><b>folha 2</b></a></li>
+              <li><a href="#sql"><span>SQL no terminal</span><b>folha 3</b></a></li>
+              <li><a href="#provas"><span>Provas</span><b>folha 4</b></a></li>
+              <li><a href="#comecar"><span>Começar</span><b>folha 5</b></a></li>
+              <li><a href="https://github.com/edsuuu/pagebase"><span>Código</span><b>GitHub</b></a></li>
+            </ul>
+          </div>
+        </div>
+      </section>
 
-<span id="total" role="status">
-<!-- total:inicio -->
-Páginas lidas: 4, 97, 76. São 3, de 62 do índice.
-<!-- total:fim -->
-</span></pre>
+      <section class="sheet paper" id="queda" aria-labelledby="queda-titulo">
+        <div class="title">
+          <h2 id="queda-titulo">Matar o processo não apaga um commit confirmado</h2>
+          <p>Folha 2 de 5</p>
+        </div>
+        <figure class="leaf wide">
+          <figcaption>A queda: 1553 commits confirmados até o <code>kill&nbsp;-9</code></figcaption>
+          <div class="media print" style="--ratio: 336/1280">
+            <a href="media/print-crash.png"><picture><source srcset="media/print-crash-dark.png" media="(prefers-color-scheme: dark)"><img src="media/print-crash.png" width="1280" height="336" loading="lazy" alt="Terminal: o pagebase sql grava uma carga de INSERT, leva kill -9 depois de 5 segundos e deixa 1553 commits confirmados no registro."></picture></a>
+          </div>
+          <pre class="typed"><b>$ pagebase sql --dados ./meubanco -c 'CREATE TABLE evento (id INTEGER, nota TEXT)'</b>
+CREATE TABLE
+<b>$ seq 100000 | sed "s/.*/INSERT INTO evento VALUES (&amp;, 'pedido &amp;');/" &gt; carga.sql</b>
+<b>$ pagebase sql --dados ./meubanco &lt; carga.sql &gt; carga.log &amp;</b>
+<b>$ sleep 5</b>
+<b>$ kill -9 74151   # o pagebase que está gravando</b>
+<i># commits que ele confirmou antes de morrer:</i>
+<b>$ grep -c '^INSERT 0 1' carga.log</b>
+1553</pre>
         </figure>
-<!-- folhas:inicio -->
-<div class="nivel">
-<p class="cabeca"><b>Raiz</b> <span class="numero">p. 4</span><small>3 filhos, 8% ocupada</small></p>
-<div class="janela" aria-hidden="true"><div class="formulario" style="--avanco: 2">
-<ol class="pagina" data-pagina="4" data-cheia="8"><li class="borda">página 4</li><li data-filho=57>menor chave <span>p. 57</span></li><li class=lida data-filho=97>≥ junta-0240 <span>p. 97</span></li><li data-filho=56>≥ parafuso-0780 <span>p. 56</span></li></ol>
-</div></div>
-</div>
-<div class="nivel">
-<p class="cabeca"><b>Página interna</b> <span class="numero">p. 97</span><small>14 filhos, 56% ocupada</small></p>
-<div class="janela" aria-hidden="true"><div class="formulario" style="--avanco: 30">
-<ol class="pagina" data-pagina="57" data-cheia="72"><li class="borda">página 57</li><li data-filho=8>menor chave <span>p. 8</span></li><li data-filho=58>≥ arruela-0161 <span>p. 58</span></li><li data-filho=22>≥ arruela-0329 <span>p. 22</span></li><li data-filho=85>≥ arruela-0434 <span>p. 85</span></li><li data-filho=44>≥ arruela-0539 <span>p. 44</span></li><li data-filho=86>≥ arruela-0644 <span>p. 86</span></li><li data-filho=42>≥ arruela-0742 <span>p. 42</span></li><li data-filho=14>≥ arruela-0756 <span>p. 14</span></li><li data-filho=105>≥ arruela-0847 <span>p. 105</span></li><li data-filho=64>≥ bucha-0036 <span>p. 64</span></li><li data-filho=102>≥ bucha-0169 <span>p. 102</span></li><li data-filho=36>≥ bucha-0253 <span>p. 36</span></li><li data-filho=104>≥ bucha-0351 <span>p. 104</span></li><li data-filho=25>≥ bucha-0442 <span>p. 25</span></li><li data-filho=101>≥ bucha-0540 <span>p. 101</span></li><li data-filho=61>≥ bucha-0631 <span>p. 61</span></li><li data-filho=41>≥ bucha-0743 <span>p. 41</span></li><li data-filho=74>≥ junta-0002 <span>p. 74</span></li><li data-filho=11>≥ junta-0142 <span>p. 11</span></li></ol>
-<ol class="pagina" data-pagina="97" data-cheia="56"><li class="borda">página 97</li><li data-filho=96>≥ junta-0240 <span>p. 96</span></li><li data-filho=34>≥ junta-0331 <span>p. 34</span></li><li data-filho=108>≥ junta-0429 <span>p. 108</span></li><li data-filho=62>≥ junta-0527 <span>p. 62</span></li><li data-filho=91>≥ junta-0625 <span>p. 91</span></li><li data-filho=21>≥ junta-0744 <span>p. 21</span></li><li data-filho=53>≥ parafuso-0017 <span>p. 53</span></li><li data-filho=94>≥ parafuso-0108 <span>p. 94</span></li><li data-filho=30>≥ parafuso-0206 <span>p. 30</span></li><li class=lida data-filho=76>≥ parafuso-0353 <span>p. 76</span></li><li data-filho=75>≥ parafuso-0458 <span>p. 75</span></li><li data-filho=13>≥ parafuso-0472 <span>p. 13</span></li><li data-filho=111>≥ parafuso-0570 <span>p. 111</span></li><li data-filho=66>≥ parafuso-0654 <span>p. 66</span></li></ol>
-<ol class="pagina" data-pagina="56" data-cheia="100"><li class="borda">página 56</li><li data-filho=24>≥ parafuso-0780 <span>p. 24</span></li><li data-filho=38>≥ pino-0053 <span>p. 38</span></li><li data-filho=109>≥ pino-0151 <span>p. 109</span></li><li data-filho=55>≥ pino-0242 <span>p. 55</span></li><li data-filho=7>≥ pino-0354 <span>p. 7</span></li><li data-filho=110>≥ pino-0452 <span>p. 110</span></li><li data-filho=63>≥ pino-0543 <span>p. 63</span></li><li data-filho=59>≥ pino-0725 <span>p. 59</span></li><li data-filho=31>≥ pino-0732 <span>p. 31</span></li><li data-filho=93>≥ pino-0830 <span>p. 93</span></li><li data-filho=49>≥ porca-0019 <span>p. 49</span></li><li data-filho=106>≥ porca-0131 <span>p. 106</span></li><li data-filho=17>≥ porca-0215 <span>p. 17</span></li><li data-filho=83>≥ porca-0341 <span>p. 83</span></li><li data-filho=39>≥ porca-0439 <span>p. 39</span></li><li data-filho=10>≥ porca-0614 <span>p. 10</span></li><li data-filho=90>≥ porca-0719 <span>p. 90</span></li><li data-filho=68>≥ porca-0817 <span>p. 68</span></li><li data-filho=40>≥ rolamento-0076 <span>p. 40</span></li><li data-filho=72>≥ rolamento-0216 <span>p. 72</span></li><li data-filho=20>≥ rolamento-0335 <span>p. 20</span></li><li data-filho=70>≥ rolamento-0503 <span>p. 70</span></li><li data-filho=45>≥ rolamento-0664 <span>p. 45</span></li><li data-filho=95>≥ rolamento-0769 <span>p. 95</span></li><li data-filho=18>≥ rolamento-0860 <span>p. 18</span></li></ol>
-</div></div>
-</div>
-<div class="nivel">
-<p class="cabeca"><b>Folha</b> <span class="numero">p. 76</span><small>15 chaves, 59% ocupada</small></p>
-<div class="janela" aria-hidden="true"><div class="formulario" style="--avanco: 475">
-<ol class="pagina" data-pagina="8" data-cheia="86"><li class="borda">página 8</li><li>arruela-0007</li><li>arruela-0014</li><li>arruela-0021</li><li>arruela-0028</li><li>arruela-0035</li><li>arruela-0042</li><li>arruela-0049</li><li>arruela-0056</li><li>arruela-0063</li><li>arruela-0070</li><li>arruela-0077</li><li>arruela-0084</li><li>arruela-0091</li><li>arruela-0098</li><li>arruela-0105</li><li>arruela-0112</li><li>arruela-0119</li><li>arruela-0126</li><li>arruela-0133</li><li>arruela-0140</li><li>arruela-0147</li><li>arruela-0154</li></ol>
-<ol class="pagina" data-pagina="58" data-cheia="94"><li class="borda">página 58</li><li>arruela-0161</li><li>arruela-0168</li><li>arruela-0175</li><li>arruela-0182</li><li>arruela-0189</li><li>arruela-0196</li><li>arruela-0203</li><li>arruela-0210</li><li>arruela-0217</li><li>arruela-0224</li><li>arruela-0231</li><li>arruela-0238</li><li>arruela-0245</li><li>arruela-0252</li><li>arruela-0259</li><li>arruela-0266</li><li>arruela-0273</li><li>arruela-0280</li><li>arruela-0287</li><li>arruela-0294</li><li>arruela-0301</li><li>arruela-0308</li><li>arruela-0315</li><li>arruela-0322</li></ol>
-<ol class="pagina" data-pagina="22" data-cheia="59"><li class="borda">página 22</li><li>arruela-0329</li><li>arruela-0336</li><li>arruela-0343</li><li>arruela-0350</li><li>arruela-0357</li><li>arruela-0364</li><li>arruela-0371</li><li>arruela-0378</li><li>arruela-0385</li><li>arruela-0392</li><li>arruela-0399</li><li>arruela-0406</li><li>arruela-0413</li><li>arruela-0420</li><li>arruela-0427</li></ol>
-<ol class="pagina" data-pagina="85" data-cheia="59"><li class="borda">página 85</li><li>arruela-0434</li><li>arruela-0441</li><li>arruela-0448</li><li>arruela-0455</li><li>arruela-0462</li><li>arruela-0469</li><li>arruela-0476</li><li>arruela-0483</li><li>arruela-0490</li><li>arruela-0497</li><li>arruela-0504</li><li>arruela-0511</li><li>arruela-0518</li><li>arruela-0525</li><li>arruela-0532</li></ol>
-<ol class="pagina" data-pagina="44" data-cheia="58"><li class="borda">página 44</li><li>arruela-0539</li><li>arruela-0546</li><li>arruela-0553</li><li>arruela-0560</li><li>arruela-0567</li><li>arruela-0574</li><li>arruela-0581</li><li>arruela-0588</li><li>arruela-0595</li><li>arruela-0602</li><li>arruela-0609</li><li>arruela-0616</li><li>arruela-0623</li><li>arruela-0630</li><li>arruela-0637</li></ol>
-<ol class="pagina" data-pagina="86" data-cheia="54"><li class="borda">página 86</li><li>arruela-0644</li><li>arruela-0651</li><li>arruela-0658</li><li>arruela-0665</li><li>arruela-0672</li><li>arruela-0679</li><li>arruela-0686</li><li>arruela-0693</li><li>arruela-0700</li><li>arruela-0707</li><li>arruela-0714</li><li>arruela-0721</li><li>arruela-0728</li><li>arruela-0735</li></ol>
-<ol class="pagina" data-pagina="42" data-cheia="8"><li class="borda">página 42</li><li>arruela-0742</li><li>arruela-0749</li></ol>
-<ol class="pagina" data-pagina="14" data-cheia="51"><li class="borda">página 14</li><li>arruela-0756</li><li>arruela-0763</li><li>arruela-0770</li><li>arruela-0777</li><li>arruela-0784</li><li>arruela-0791</li><li>arruela-0798</li><li>arruela-0805</li><li>arruela-0812</li><li>arruela-0819</li><li>arruela-0826</li><li>arruela-0833</li><li>arruela-0840</li></ol>
-<ol class="pagina" data-pagina="105" data-cheia="51"><li class="borda">página 105</li><li>arruela-0847</li><li>arruela-0854</li><li>arruela-0861</li><li>arruela-0868</li><li>arruela-0875</li><li>arruela-0882</li><li>arruela-0889</li><li>arruela-0896</li><li>bucha-0001</li><li>bucha-0008</li><li>bucha-0015</li><li>bucha-0022</li><li>bucha-0029</li></ol>
-<ol class="pagina" data-pagina="64" data-cheia="73"><li class="borda">página 64</li><li>bucha-0036</li><li>bucha-0043</li><li>bucha-0050</li><li>bucha-0057</li><li>bucha-0064</li><li>bucha-0071</li><li>bucha-0078</li><li>bucha-0085</li><li>bucha-0092</li><li>bucha-0099</li><li>bucha-0106</li><li>bucha-0113</li><li>bucha-0120</li><li>bucha-0127</li><li>bucha-0134</li><li>bucha-0141</li><li>bucha-0148</li><li>bucha-0155</li><li>bucha-0162</li></ol>
-<ol class="pagina" data-pagina="102" data-cheia="46"><li class="borda">página 102</li><li>bucha-0169</li><li>bucha-0176</li><li>bucha-0183</li><li>bucha-0190</li><li>bucha-0197</li><li>bucha-0204</li><li>bucha-0211</li><li>bucha-0218</li><li>bucha-0225</li><li>bucha-0232</li><li>bucha-0239</li><li>bucha-0246</li></ol>
-<ol class="pagina" data-pagina="36" data-cheia="54"><li class="borda">página 36</li><li>bucha-0253</li><li>bucha-0260</li><li>bucha-0267</li><li>bucha-0274</li><li>bucha-0281</li><li>bucha-0288</li><li>bucha-0295</li><li>bucha-0302</li><li>bucha-0309</li><li>bucha-0316</li><li>bucha-0323</li><li>bucha-0330</li><li>bucha-0337</li><li>bucha-0344</li></ol>
-<ol class="pagina" data-pagina="104" data-cheia="50"><li class="borda">página 104</li><li>bucha-0351</li><li>bucha-0358</li><li>bucha-0365</li><li>bucha-0372</li><li>bucha-0379</li><li>bucha-0386</li><li>bucha-0393</li><li>bucha-0400</li><li>bucha-0407</li><li>bucha-0414</li><li>bucha-0421</li><li>bucha-0428</li><li>bucha-0435</li></ol>
-<ol class="pagina" data-pagina="25" data-cheia="54"><li class="borda">página 25</li><li>bucha-0442</li><li>bucha-0449</li><li>bucha-0456</li><li>bucha-0463</li><li>bucha-0470</li><li>bucha-0477</li><li>bucha-0484</li><li>bucha-0491</li><li>bucha-0498</li><li>bucha-0505</li><li>bucha-0512</li><li>bucha-0519</li><li>bucha-0526</li><li>bucha-0533</li></ol>
-<ol class="pagina" data-pagina="101" data-cheia="50"><li class="borda">página 101</li><li>bucha-0540</li><li>bucha-0547</li><li>bucha-0554</li><li>bucha-0561</li><li>bucha-0568</li><li>bucha-0575</li><li>bucha-0582</li><li>bucha-0589</li><li>bucha-0596</li><li>bucha-0603</li><li>bucha-0610</li><li>bucha-0617</li><li>bucha-0624</li></ol>
-<ol class="pagina" data-pagina="61" data-cheia="62"><li class="borda">página 61</li><li>bucha-0631</li><li>bucha-0638</li><li>bucha-0645</li><li>bucha-0652</li><li>bucha-0659</li><li>bucha-0666</li><li>bucha-0673</li><li>bucha-0680</li><li>bucha-0687</li><li>bucha-0694</li><li>bucha-0701</li><li>bucha-0708</li><li>bucha-0715</li><li>bucha-0722</li><li>bucha-0729</li><li>bucha-0736</li></ol>
-<ol class="pagina" data-pagina="41" data-cheia="89"><li class="borda">página 41</li><li>bucha-0743</li><li>bucha-0750</li><li>bucha-0757</li><li>bucha-0764</li><li>bucha-0771</li><li>bucha-0778</li><li>bucha-0785</li><li>bucha-0792</li><li>bucha-0799</li><li>bucha-0806</li><li>bucha-0813</li><li>bucha-0820</li><li>bucha-0827</li><li>bucha-0834</li><li>bucha-0841</li><li>bucha-0848</li><li>bucha-0855</li><li>bucha-0862</li><li>bucha-0869</li><li>bucha-0876</li><li>bucha-0883</li><li>bucha-0890</li><li>bucha-0897</li></ol>
-<ol class="pagina" data-pagina="74" data-cheia="77"><li class="borda">página 74</li><li>junta-0002</li><li>junta-0009</li><li>junta-0016</li><li>junta-0023</li><li>junta-0030</li><li>junta-0037</li><li>junta-0044</li><li>junta-0051</li><li>junta-0058</li><li>junta-0065</li><li>junta-0072</li><li>junta-0079</li><li>junta-0086</li><li>junta-0093</li><li>junta-0100</li><li>junta-0107</li><li>junta-0114</li><li>junta-0121</li><li>junta-0128</li><li>junta-0135</li></ol>
-<ol class="pagina" data-pagina="11" data-cheia="54"><li class="borda">página 11</li><li>junta-0142</li><li>junta-0149</li><li>junta-0156</li><li>junta-0163</li><li>junta-0170</li><li>junta-0177</li><li>junta-0184</li><li>junta-0191</li><li>junta-0198</li><li>junta-0205</li><li>junta-0212</li><li>junta-0219</li><li>junta-0226</li><li>junta-0233</li></ol>
-<ol class="pagina" data-pagina="96" data-cheia="50"><li class="borda">página 96</li><li>junta-0240</li><li>junta-0247</li><li>junta-0254</li><li>junta-0261</li><li>junta-0268</li><li>junta-0275</li><li>junta-0282</li><li>junta-0289</li><li>junta-0296</li><li>junta-0303</li><li>junta-0310</li><li>junta-0317</li><li>junta-0324</li></ol>
-<ol class="pagina" data-pagina="34" data-cheia="54"><li class="borda">página 34</li><li>junta-0331</li><li>junta-0338</li><li>junta-0345</li><li>junta-0352</li><li>junta-0359</li><li>junta-0366</li><li>junta-0373</li><li>junta-0380</li><li>junta-0387</li><li>junta-0394</li><li>junta-0401</li><li>junta-0408</li><li>junta-0415</li><li>junta-0422</li></ol>
-<ol class="pagina" data-pagina="108" data-cheia="54"><li class="borda">página 108</li><li>junta-0429</li><li>junta-0436</li><li>junta-0443</li><li>junta-0450</li><li>junta-0457</li><li>junta-0464</li><li>junta-0471</li><li>junta-0478</li><li>junta-0485</li><li>junta-0492</li><li>junta-0499</li><li>junta-0506</li><li>junta-0513</li><li>junta-0520</li></ol>
-<ol class="pagina" data-pagina="62" data-cheia="54"><li class="borda">página 62</li><li>junta-0527</li><li>junta-0534</li><li>junta-0541</li><li>junta-0548</li><li>junta-0555</li><li>junta-0562</li><li>junta-0569</li><li>junta-0576</li><li>junta-0583</li><li>junta-0590</li><li>junta-0597</li><li>junta-0604</li><li>junta-0611</li><li>junta-0618</li></ol>
-<ol class="pagina" data-pagina="91" data-cheia="66"><li class="borda">página 91</li><li>junta-0625</li><li>junta-0632</li><li>junta-0639</li><li>junta-0646</li><li>junta-0653</li><li>junta-0660</li><li>junta-0667</li><li>junta-0674</li><li>junta-0681</li><li>junta-0688</li><li>junta-0695</li><li>junta-0702</li><li>junta-0709</li><li>junta-0716</li><li>junta-0723</li><li>junta-0730</li><li>junta-0737</li></ol>
-<ol class="pagina" data-pagina="21" data-cheia="96"><li class="borda">página 21</li><li>junta-0744</li><li>junta-0751</li><li>junta-0758</li><li>junta-0765</li><li>junta-0772</li><li>junta-0779</li><li>junta-0786</li><li>junta-0793</li><li>junta-0800</li><li>junta-0807</li><li>junta-0814</li><li>junta-0821</li><li>junta-0828</li><li>junta-0835</li><li>junta-0842</li><li>junta-0849</li><li>junta-0856</li><li>junta-0863</li><li>junta-0870</li><li>junta-0877</li><li>junta-0884</li><li>junta-0891</li><li>junta-0898</li><li>parafuso-0003</li><li>parafuso-0010</li></ol>
-<ol class="pagina" data-pagina="53" data-cheia="51"><li class="borda">página 53</li><li>parafuso-0017</li><li>parafuso-0024</li><li>parafuso-0031</li><li>parafuso-0038</li><li>parafuso-0045</li><li>parafuso-0052</li><li>parafuso-0059</li><li>parafuso-0066</li><li>parafuso-0073</li><li>parafuso-0080</li><li>parafuso-0087</li><li>parafuso-0094</li><li>parafuso-0101</li></ol>
-<ol class="pagina" data-pagina="94" data-cheia="55"><li class="borda">página 94</li><li>parafuso-0108</li><li>parafuso-0115</li><li>parafuso-0122</li><li>parafuso-0129</li><li>parafuso-0136</li><li>parafuso-0143</li><li>parafuso-0150</li><li>parafuso-0157</li><li>parafuso-0164</li><li>parafuso-0171</li><li>parafuso-0178</li><li>parafuso-0185</li><li>parafuso-0192</li><li>parafuso-0199</li></ol>
-<ol class="pagina" data-pagina="30" data-cheia="83"><li class="borda">página 30</li><li>parafuso-0206</li><li>parafuso-0213</li><li>parafuso-0220</li><li>parafuso-0227</li><li>parafuso-0234</li><li>parafuso-0241</li><li>parafuso-0248</li><li>parafuso-0255</li><li>parafuso-0262</li><li>parafuso-0269</li><li>parafuso-0276</li><li>parafuso-0283</li><li>parafuso-0290</li><li>parafuso-0297</li><li>parafuso-0304</li><li>parafuso-0311</li><li>parafuso-0318</li><li>parafuso-0325</li><li>parafuso-0332</li><li>parafuso-0339</li><li>parafuso-0346</li></ol>
-<ol class="pagina" data-pagina="76" data-cheia="59"><li class="borda">página 76</li><li>parafuso-0353</li><li>parafuso-0360</li><li>parafuso-0367</li><li>parafuso-0374</li><li>parafuso-0381</li><li>parafuso-0388</li><li>parafuso-0395</li><li>parafuso-0402</li><li>parafuso-0409</li><li>parafuso-0416</li><li class=lida>parafuso-0423</li><li>parafuso-0430</li><li>parafuso-0437</li><li>parafuso-0444</li><li>parafuso-0451</li></ol>
-<ol class="pagina" data-pagina="75" data-cheia="8"><li class="borda">página 75</li><li>parafuso-0458</li><li>parafuso-0465</li></ol>
-<ol class="pagina" data-pagina="13" data-cheia="55"><li class="borda">página 13</li><li>parafuso-0472</li><li>parafuso-0479</li><li>parafuso-0486</li><li>parafuso-0493</li><li>parafuso-0500</li><li>parafuso-0507</li><li>parafuso-0514</li><li>parafuso-0521</li><li>parafuso-0528</li><li>parafuso-0535</li><li>parafuso-0542</li><li>parafuso-0549</li><li>parafuso-0556</li><li>parafuso-0563</li></ol>
-<ol class="pagina" data-pagina="111" data-cheia="47"><li class="borda">página 111</li><li>parafuso-0570</li><li>parafuso-0577</li><li>parafuso-0584</li><li>parafuso-0591</li><li>parafuso-0598</li><li>parafuso-0605</li><li>parafuso-0612</li><li>parafuso-0619</li><li>parafuso-0626</li><li>parafuso-0633</li><li>parafuso-0640</li><li>parafuso-0647</li></ol>
-<ol class="pagina" data-pagina="66" data-cheia="71"><li class="borda">página 66</li><li>parafuso-0654</li><li>parafuso-0661</li><li>parafuso-0668</li><li>parafuso-0675</li><li>parafuso-0682</li><li>parafuso-0689</li><li>parafuso-0696</li><li>parafuso-0703</li><li>parafuso-0710</li><li>parafuso-0717</li><li>parafuso-0724</li><li>parafuso-0731</li><li>parafuso-0738</li><li>parafuso-0745</li><li>parafuso-0752</li><li>parafuso-0759</li><li>parafuso-0766</li><li>parafuso-0773</li></ol>
-<ol class="pagina" data-pagina="24" data-cheia="98"><li class="borda">página 24</li><li>parafuso-0780</li><li>parafuso-0787</li><li>parafuso-0794</li><li>parafuso-0801</li><li>parafuso-0808</li><li>parafuso-0815</li><li>parafuso-0822</li><li>parafuso-0829</li><li>parafuso-0836</li><li>parafuso-0843</li><li>parafuso-0850</li><li>parafuso-0857</li><li>parafuso-0864</li><li>parafuso-0871</li><li>parafuso-0878</li><li>parafuso-0885</li><li>parafuso-0892</li><li>parafuso-0899</li><li>pino-0004</li><li>pino-0011</li><li>pino-0018</li><li>pino-0025</li><li>pino-0032</li><li>pino-0039</li><li>pino-0046</li></ol>
-<ol class="pagina" data-pagina="38" data-cheia="54"><li class="borda">página 38</li><li>pino-0053</li><li>pino-0060</li><li>pino-0067</li><li>pino-0074</li><li>pino-0081</li><li>pino-0088</li><li>pino-0095</li><li>pino-0102</li><li>pino-0109</li><li>pino-0116</li><li>pino-0123</li><li>pino-0130</li><li>pino-0137</li><li>pino-0144</li></ol>
-<ol class="pagina" data-pagina="109" data-cheia="50"><li class="borda">página 109</li><li>pino-0151</li><li>pino-0158</li><li>pino-0165</li><li>pino-0172</li><li>pino-0179</li><li>pino-0186</li><li>pino-0193</li><li>pino-0200</li><li>pino-0207</li><li>pino-0214</li><li>pino-0221</li><li>pino-0228</li><li>pino-0235</li></ol>
-<ol class="pagina" data-pagina="55" data-cheia="62"><li class="borda">página 55</li><li>pino-0242</li><li>pino-0249</li><li>pino-0256</li><li>pino-0263</li><li>pino-0270</li><li>pino-0277</li><li>pino-0284</li><li>pino-0291</li><li>pino-0298</li><li>pino-0305</li><li>pino-0312</li><li>pino-0319</li><li>pino-0326</li><li>pino-0333</li><li>pino-0340</li><li>pino-0347</li></ol>
-<ol class="pagina" data-pagina="7" data-cheia="54"><li class="borda">página 7</li><li>pino-0354</li><li>pino-0361</li><li>pino-0368</li><li>pino-0375</li><li>pino-0382</li><li>pino-0389</li><li>pino-0396</li><li>pino-0403</li><li>pino-0410</li><li>pino-0417</li><li>pino-0424</li><li>pino-0431</li><li>pino-0438</li><li>pino-0445</li></ol>
-<ol class="pagina" data-pagina="110" data-cheia="50"><li class="borda">página 110</li><li>pino-0452</li><li>pino-0459</li><li>pino-0466</li><li>pino-0473</li><li>pino-0480</li><li>pino-0487</li><li>pino-0494</li><li>pino-0501</li><li>pino-0508</li><li>pino-0515</li><li>pino-0522</li><li>pino-0529</li><li>pino-0536</li></ol>
-<ol class="pagina" data-pagina="63" data-cheia="99"><li class="borda">página 63</li><li>pino-0543</li><li>pino-0550</li><li>pino-0557</li><li>pino-0564</li><li>pino-0571</li><li>pino-0578</li><li>pino-0585</li><li>pino-0592</li><li>pino-0599</li><li>pino-0606</li><li>pino-0613</li><li>pino-0620</li><li>pino-0627</li><li>pino-0634</li><li>pino-0641</li><li>pino-0648</li><li>pino-0655</li><li>pino-0662</li><li>pino-0669</li><li>pino-0676</li><li>pino-0683</li><li>pino-0690</li><li>pino-0697</li><li>pino-0704</li><li>pino-0711</li><li>pino-0718</li></ol>
-<ol class="pagina" data-pagina="59" data-cheia="4"><li class="borda">página 59</li><li>pino-0725</li></ol>
-<ol class="pagina" data-pagina="31" data-cheia="53"><li class="borda">página 31</li><li>pino-0732</li><li>pino-0739</li><li>pino-0746</li><li>pino-0753</li><li>pino-0760</li><li>pino-0767</li><li>pino-0774</li><li>pino-0781</li><li>pino-0788</li><li>pino-0795</li><li>pino-0802</li><li>pino-0809</li><li>pino-0816</li><li>pino-0823</li></ol>
-<ol class="pagina" data-pagina="93" data-cheia="50"><li class="borda">página 93</li><li>pino-0830</li><li>pino-0837</li><li>pino-0844</li><li>pino-0851</li><li>pino-0858</li><li>pino-0865</li><li>pino-0872</li><li>pino-0879</li><li>pino-0886</li><li>pino-0893</li><li>pino-0900</li><li>porca-0005</li><li>porca-0012</li></ol>
-<ol class="pagina" data-pagina="49" data-cheia="62"><li class="borda">página 49</li><li>porca-0019</li><li>porca-0026</li><li>porca-0033</li><li>porca-0040</li><li>porca-0047</li><li>porca-0054</li><li>porca-0061</li><li>porca-0068</li><li>porca-0075</li><li>porca-0082</li><li>porca-0089</li><li>porca-0096</li><li>porca-0103</li><li>porca-0110</li><li>porca-0117</li><li>porca-0124</li></ol>
-<ol class="pagina" data-pagina="106" data-cheia="47"><li class="borda">página 106</li><li>porca-0131</li><li>porca-0138</li><li>porca-0145</li><li>porca-0152</li><li>porca-0159</li><li>porca-0166</li><li>porca-0173</li><li>porca-0180</li><li>porca-0187</li><li>porca-0194</li><li>porca-0201</li><li>porca-0208</li></ol>
-<ol class="pagina" data-pagina="17" data-cheia="70"><li class="borda">página 17</li><li>porca-0215</li><li>porca-0222</li><li>porca-0229</li><li>porca-0236</li><li>porca-0243</li><li>porca-0250</li><li>porca-0257</li><li>porca-0264</li><li>porca-0271</li><li>porca-0278</li><li>porca-0285</li><li>porca-0292</li><li>porca-0299</li><li>porca-0306</li><li>porca-0313</li><li>porca-0320</li><li>porca-0327</li><li>porca-0334</li></ol>
-<ol class="pagina" data-pagina="83" data-cheia="54"><li class="borda">página 83</li><li>porca-0341</li><li>porca-0348</li><li>porca-0355</li><li>porca-0362</li><li>porca-0369</li><li>porca-0376</li><li>porca-0383</li><li>porca-0390</li><li>porca-0397</li><li>porca-0404</li><li>porca-0411</li><li>porca-0418</li><li>porca-0425</li><li>porca-0432</li></ol>
-<ol class="pagina" data-pagina="39" data-cheia="96"><li class="borda">página 39</li><li>porca-0439</li><li>porca-0446</li><li>porca-0453</li><li>porca-0460</li><li>porca-0467</li><li>porca-0474</li><li>porca-0481</li><li>porca-0488</li><li>porca-0495</li><li>porca-0502</li><li>porca-0509</li><li>porca-0516</li><li>porca-0523</li><li>porca-0530</li><li>porca-0537</li><li>porca-0544</li><li>porca-0551</li><li>porca-0558</li><li>porca-0565</li><li>porca-0572</li><li>porca-0579</li><li>porca-0586</li><li>porca-0593</li><li>porca-0600</li><li>porca-0607</li></ol>
-<ol class="pagina" data-pagina="10" data-cheia="58"><li class="borda">página 10</li><li>porca-0614</li><li>porca-0621</li><li>porca-0628</li><li>porca-0635</li><li>porca-0642</li><li>porca-0649</li><li>porca-0656</li><li>porca-0663</li><li>porca-0670</li><li>porca-0677</li><li>porca-0684</li><li>porca-0691</li><li>porca-0698</li><li>porca-0705</li><li>porca-0712</li></ol>
-<ol class="pagina" data-pagina="90" data-cheia="54"><li class="borda">página 90</li><li>porca-0719</li><li>porca-0726</li><li>porca-0733</li><li>porca-0740</li><li>porca-0747</li><li>porca-0754</li><li>porca-0761</li><li>porca-0768</li><li>porca-0775</li><li>porca-0782</li><li>porca-0789</li><li>porca-0796</li><li>porca-0803</li><li>porca-0810</li></ol>
-<ol class="pagina" data-pagina="68" data-cheia="86"><li class="borda">página 68</li><li>porca-0817</li><li>porca-0824</li><li>porca-0831</li><li>porca-0838</li><li>porca-0845</li><li>porca-0852</li><li>porca-0859</li><li>porca-0866</li><li>porca-0873</li><li>porca-0880</li><li>porca-0887</li><li>porca-0894</li><li>rolamento-0006</li><li>rolamento-0013</li><li>rolamento-0020</li><li>rolamento-0027</li><li>rolamento-0034</li><li>rolamento-0041</li><li>rolamento-0048</li><li>rolamento-0055</li><li>rolamento-0062</li><li>rolamento-0069</li></ol>
-<ol class="pagina" data-pagina="40" data-cheia="79"><li class="borda">página 40</li><li>rolamento-0076</li><li>rolamento-0083</li><li>rolamento-0090</li><li>rolamento-0097</li><li>rolamento-0104</li><li>rolamento-0111</li><li>rolamento-0118</li><li>rolamento-0125</li><li>rolamento-0132</li><li>rolamento-0139</li><li>rolamento-0146</li><li>rolamento-0153</li><li>rolamento-0160</li><li>rolamento-0167</li><li>rolamento-0174</li><li>rolamento-0181</li><li>rolamento-0188</li><li>rolamento-0195</li><li>rolamento-0202</li><li>rolamento-0209</li></ol>
-<ol class="pagina" data-pagina="72" data-cheia="67"><li class="borda">página 72</li><li>rolamento-0216</li><li>rolamento-0223</li><li>rolamento-0230</li><li>rolamento-0237</li><li>rolamento-0244</li><li>rolamento-0251</li><li>rolamento-0258</li><li>rolamento-0265</li><li>rolamento-0272</li><li>rolamento-0279</li><li>rolamento-0286</li><li>rolamento-0293</li><li>rolamento-0300</li><li>rolamento-0307</li><li>rolamento-0314</li><li>rolamento-0321</li><li>rolamento-0328</li></ol>
-<ol class="pagina" data-pagina="20" data-cheia="95"><li class="borda">página 20</li><li>rolamento-0335</li><li>rolamento-0342</li><li>rolamento-0349</li><li>rolamento-0356</li><li>rolamento-0363</li><li>rolamento-0370</li><li>rolamento-0377</li><li>rolamento-0384</li><li>rolamento-0391</li><li>rolamento-0398</li><li>rolamento-0405</li><li>rolamento-0412</li><li>rolamento-0419</li><li>rolamento-0426</li><li>rolamento-0433</li><li>rolamento-0440</li><li>rolamento-0447</li><li>rolamento-0454</li><li>rolamento-0461</li><li>rolamento-0468</li><li>rolamento-0475</li><li>rolamento-0482</li><li>rolamento-0489</li><li>rolamento-0496</li></ol>
-<ol class="pagina" data-pagina="70" data-cheia="91"><li class="borda">página 70</li><li>rolamento-0503</li><li>rolamento-0510</li><li>rolamento-0517</li><li>rolamento-0524</li><li>rolamento-0531</li><li>rolamento-0538</li><li>rolamento-0545</li><li>rolamento-0552</li><li>rolamento-0559</li><li>rolamento-0566</li><li>rolamento-0573</li><li>rolamento-0580</li><li>rolamento-0587</li><li>rolamento-0594</li><li>rolamento-0601</li><li>rolamento-0608</li><li>rolamento-0615</li><li>rolamento-0622</li><li>rolamento-0629</li><li>rolamento-0636</li><li>rolamento-0643</li><li>rolamento-0650</li><li>rolamento-0657</li></ol>
-<ol class="pagina" data-pagina="45" data-cheia="59"><li class="borda">página 45</li><li>rolamento-0664</li><li>rolamento-0671</li><li>rolamento-0678</li><li>rolamento-0685</li><li>rolamento-0692</li><li>rolamento-0699</li><li>rolamento-0706</li><li>rolamento-0713</li><li>rolamento-0720</li><li>rolamento-0727</li><li>rolamento-0734</li><li>rolamento-0741</li><li>rolamento-0748</li><li>rolamento-0755</li><li>rolamento-0762</li></ol>
-<ol class="pagina" data-pagina="95" data-cheia="52"><li class="borda">página 95</li><li>rolamento-0769</li><li>rolamento-0776</li><li>rolamento-0783</li><li>rolamento-0790</li><li>rolamento-0797</li><li>rolamento-0804</li><li>rolamento-0811</li><li>rolamento-0818</li><li>rolamento-0825</li><li>rolamento-0832</li><li>rolamento-0839</li><li>rolamento-0846</li><li>rolamento-0853</li></ol>
-<ol class="pagina" data-pagina="18" data-cheia="24"><li class="borda">página 18</li><li>rolamento-0860</li><li>rolamento-0867</li><li>rolamento-0874</li><li>rolamento-0881</li><li>rolamento-0888</li><li>rolamento-0895</li></ol>
-</div></div>
-</div>
-<!-- folhas:fim -->
-      </div>
-    </div>
-
-    <hr class="picote">
-    <section class="largura queda" id="queda" aria-labelledby="queda-titulo">
-      <h2 id="queda-titulo">Matar o processo não apaga um commit confirmado</h2>
-      <div>
-        <p>Antes de confirmar, o banco grava a transação inteira no WAL e espera o disco. Ao abrir de novo, lê o WAL e aplica o que chegou inteiro.</p>
-        <ol class="passos">
-          <li><span>As páginas alteradas ficam só em memória até o <code>COMMIT</code>.</span></li>
-          <li><span>Todas vão para o fim do WAL em uma escrita, com soma de verificação em cada uma.</span></li>
-          <li><span>O banco chama <code>sync</code> e só então confirma.</span></li>
-          <li><span>Depois de uma queda, a abertura aplica as transações completas e descarta a que ficou pela metade.</span></li>
-        </ol>
-        <figure class="listagem">
-          <figcaption>A queda: 1553 commits confirmados até o <code>kill -9</code></figcaption>
-          <a href="midia/print-queda.png"><picture><source srcset="midia/print-queda-escuro.png" media="(prefers-color-scheme: dark)"><img src="midia/print-queda.png" width="1280" height="336" loading="lazy" alt="Terminal: o pagebase sql grava uma carga de INSERT, leva kill -9 depois de 5 segundos e deixa 1553 commits confirmados no registro."></picture></a>
-        </figure>
-      </div>
-      <figure class="listagem">
-        <figcaption>Gravado em 23/12/2026 no macOS ARM64: SQL no prompt, carga, <code>kill -9</code> no meio, recuperação e conferência</figcaption>
-        <video controls preload="none" playsinline width="1280" height="840" poster="midia/print-recuperacao.png" aria-label="Vídeo do terminal: queda com kill -9 e recuperação, 61 segundos, sem som">
-          <source src="midia/demo-escuro.mp4" type="video/mp4" media="(prefers-color-scheme: dark)">
-          <source src="midia/demo.mp4" type="video/mp4">
-          <a href="midia/demo.mp4">Baixar o vídeo</a>
-        </video>
-        <p class="legenda">O vídeo é a saída do terminal impressa neste papel, com os tempos da gravação e pausas de leitura entre os comandos. Nesta rodada o <code>pagebase sql</code> confirmou 1553 commits antes do <code>kill -9</code> e o banco voltou com 1554 linhas: a última chegou ao disco, mas a confirmação não chegou a sair.</p>
-        <details>
-          <summary>Transcrição do vídeo</summary>
-          <pre class="papel" tabindex="0" aria-label="Transcrição do vídeo"><i># 1. SQL no terminal, sem servidor</i>
+        <div class="crash">
+          <div>
+            <p>Antes de confirmar, o banco grava a transação inteira no WAL e espera o disco. Ao abrir de novo, lê o WAL e aplica o que chegou inteiro.</p>
+            <ol class="steps">
+              <li><span>As páginas alteradas ficam só em memória até o <code>COMMIT</code>.</span></li>
+              <li><span>Todas vão para o fim do WAL em uma escrita, com soma de verificação em cada uma.</span></li>
+              <li><span>O banco chama <code>sync</code> e só então confirma.</span></li>
+              <li><span>Depois de uma queda, a abertura aplica as transações completas e descarta a que ficou pela metade.</span></li>
+            </ol>
+            <p>O vídeo é a saída do terminal impressa neste papel, com os tempos da gravação e pausas de leitura entre os comandos. Nesta rodada o <code>pagebase sql</code> confirmou 1553 commits antes do <code>kill&nbsp;-9</code> e o banco voltou com 1554 linhas: a última chegou ao disco, mas a confirmação não chegou a sair.</p>
+          </div>
+          <figure class="leaf">
+            <figcaption>Gravado em 23/12/2026 no macOS ARM64: SQL no prompt, carga, <code>kill&nbsp;-9</code> no meio, recuperação e conferência</figcaption>
+            <div class="media" style="--ratio: 840/1280">
+              <video controls preload="none" playsinline width="1280" height="840" poster="media/print-recovery.png" aria-label="Vídeo do terminal: queda com kill -9 e recuperação, 61 segundos, sem som">
+                <source src="media/demo-dark.mp4" type="video/mp4" media="(prefers-color-scheme: dark)">
+                <source src="media/demo.mp4" type="video/mp4">
+                <a href="media/demo.mp4">Baixar o vídeo</a>
+              </video>
+            </div>
+            <details>
+              <summary>Transcrição do vídeo</summary>
+              <pre tabindex="0" role="region" aria-label="Transcrição do vídeo"><i># 1. SQL no terminal, sem servidor</i>
 <b>$ pagebase sql --dados ./meubanco</b>
 pagebase 0.1.0 em ./meubanco. Cada instrução termina com ;. Para fechar: sair ou Ctrl+D.
 <b>pagebase&gt; CREATE TABLE cliente (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, cidade TEXT);</b>
@@ -236,147 +261,142 @@ leitura direta dos arquivos, sem trava e sem recuperação: um commit em andamen
 pagebase.wal: 24 bytes
 cabeçalho: mágica PAGEBWAL, versão do formato 1, sal 38ed0061cda4ab41, crc confere
 quadros: 0</pre>
-        </details>
-      </figure>
-    </section>
+            </details>
+          </figure>
+        </div>
+      </section>
 
-    <hr class="picote">
-    <section class="largura sql" id="sql" aria-labelledby="sql-titulo">
-      <h2 id="sql-titulo">O SQL começa no próprio comando</h2>
-      <p class="intro">Aponte um diretório e escreva. Há <code>JOIN</code>, <code>GROUP BY</code>, restrições, índices, <code>EXPLAIN</code>, transações e erros com SQLSTATE. <a href="https://github.com/edsuuu/pagebase/blob/main/docs/sql.md">Todo o SQL aceito</a>.</p>
-      <figure class="listagem print">
-        <figcaption><code>pagebase sql</code>: o <code>ROLLBACK</code> devolve as três linhas</figcaption>
-        <a href="midia/print-prompt.png"><picture><source srcset="midia/print-prompt-escuro.png" media="(prefers-color-scheme: dark)"><img src="midia/print-prompt.png" width="1280" height="840" loading="lazy" alt="Terminal: no prompt do pagebase, cria a tabela cliente, insere três linhas, consulta duas, apaga tudo dentro de uma transação, desfaz com ROLLBACK, conta 3 linhas e sai."></picture></a>
-      </figure>
-      <figure class="listagem quebra erro">
-        <figcaption>Erro com SQLSTATE</figcaption>
-        <pre class="papel" tabindex="0" aria-label="Saída do terminal: erro"><b>pagebase&gt; INSERT INTO cliente
+      <section class="sheet paper" id="sql" aria-labelledby="sql-titulo">
+        <div class="title">
+          <h2 id="sql-titulo">O SQL começa no próprio comando</h2>
+          <p>Folha 3 de 5</p>
+        </div>
+        <div class="sql">
+          <figure class="leaf session">
+            <figcaption><code>pagebase sql</code>: o <code>ROLLBACK</code> devolve as três linhas</figcaption>
+            <div class="media print" style="--ratio: 840/1280">
+            <a href="media/print-prompt.png"><picture><source srcset="media/print-prompt-dark.png" media="(prefers-color-scheme: dark)"><img src="media/print-prompt.png" width="1280" height="840" loading="lazy" alt="Terminal: no prompt do pagebase, cria a tabela cliente, insere três linhas, consulta duas, apaga tudo dentro de uma transação, desfaz com ROLLBACK, conta 3 linhas e sai."></picture></a>
+          </div>
+          <pre class="typed"><b>$ pagebase sql --dados ./meubanco</b>
+pagebase 0.1.0 em ./meubanco. Cada instrução termina com ;. Para fechar: sair ou Ctrl+D.
+<b>pagebase&gt; CREATE TABLE cliente (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, cidade TEXT);</b>
+CREATE TABLE
+<b>pagebase&gt; INSERT INTO cliente VALUES (1, 'Ana', 'Recife'), (2, 'Bia', NULL),</b>
+<b>     ...&gt;   (3, 'Caio', 'Belém');</b>
+INSERT 0 3
+<b>pagebase&gt; SELECT nome, cidade FROM cliente WHERE id &gt;= 2 ORDER BY nome;</b>
+ nome | cidade
+------+--------
+ Bia  | NULL
+ Caio | Belém
+(2 linhas)
+<b>pagebase&gt; BEGIN;</b>
+BEGIN
+<b>pagebase&gt; DELETE FROM cliente;</b>
+DELETE 3
+<b>pagebase&gt; ROLLBACK;</b>
+ROLLBACK
+<b>pagebase&gt; SELECT COUNT(*) FROM cliente;</b>
+ count
+-------
+     3
+(1 linha)
+<b>pagebase&gt; sair</b></pre>
+          </figure>
+          <div class="aside">
+            <p>Aponte um diretório e escreva. Há <code>JOIN</code>, <code>GROUP BY</code>, restrições, índices e transações. Veja <a href="https://github.com/edsuuu/pagebase/blob/main/docs/sql.md">todo o SQL aceito</a>.</p>
+            <p>Todo erro sai com o SQLSTATE, o código que o PostgreSQL usa. Aqui, uma chave repetida:</p>
+            <figure class="leaf error">
+              <figcaption>Erro com SQLSTATE</figcaption>
+              <pre><b>pagebase&gt; INSERT INTO cliente
      ...&gt; VALUES (1, 'Duda', NULL);</b>
 pagebase: valor repetido no índice único "cliente_pkey" (23505)</pre>
-      </figure>
-      <figure class="listagem plano">
-        <figcaption>Plano da consulta</figcaption>
-        <pre class="papel" tabindex="0" aria-label="Saída do terminal: plano de consulta"><b>pagebase&gt; EXPLAIN SELECT nome FROM cliente WHERE id = 2;</b>
+            </figure>
+          </div>
+          <p class="why">O <code>EXPLAIN</code> mostra como a consulta vai ser lida. Esta entra pelo índice da chave primária; sem índice que sirva, o plano diz <q>Varredura completa</q>.</p>
+          <figure class="leaf plan">
+            <figcaption>Plano da consulta</figcaption>
+            <pre><b>pagebase&gt; EXPLAIN SELECT nome FROM cliente WHERE id = 2;</b>
                              plano
----------------------------------------------------------------
- Filtro
+<span class="dashes">---------------------------------------------------------------</span> Filtro
    Busca em cliente pelo índice cliente_pkey (igualdade em id)
 (2 linhas)</pre>
-      </figure>
-    </section>
+          </figure>
+        </div>
+      </section>
 
-    <hr class="picote">
-    <section class="largura provas" aria-labelledby="provas-titulo">
-      <h2 id="provas-titulo">Como se sabe que não perde</h2>
-      <p class="intro">Os testes derrubam um disco simulado em cada escrita, matam o processo de verdade e comparam as respostas com as do SQLite. Queda de energia real não foi testada: ela é simulada.</p>
-      <dl>
-        <div>
-          <dt>229 de 229</dt>
-          <dd>pontos de escrita das páginas derrubados, um por um. Em cada queda o banco reabre no último commit confirmado ou no que estava em andamento.</dd>
+      <section class="sheet paper" id="provas" aria-labelledby="provas-titulo">
+        <div class="title">
+          <h2 id="provas-titulo">Como se sabe que não perde</h2>
+          <p>Folha 4 de 5</p>
         </div>
-        <div>
-          <dt>146 de 146</dt>
-          <dd>pontos de escrita de uma carga de SQL, com queda também durante a recuperação.</dd>
-        </div>
-        <div>
-          <dt>20 quedas</dt>
-          <dd>com <code>kill -9</code> enquanto três clientes gravavam pelo servidor: nenhuma transação confirmada se perdeu nem apareceu pela metade.</dd>
-        </div>
-        <div>
-          <dt>16 mil</dt>
-          <dd>instruções geradas por semente, sem divergência do SQLite 3.55.0 dentro do subconjunto comparado.</dd>
-        </div>
-      </dl>
-    </section>
+        <p>Os testes derrubam um disco simulado em cada escrita, matam o processo de verdade e comparam as respostas com as do SQLite. Queda de energia real não foi testada: ela é simulada. Cada ponto impresso aqui é uma queda.</p>
+        <dl class="proofs">
+          <div>
+            <dt>229 de 229</dt>
+            <dd>pontos de escrita das páginas derrubados, um por um. Em cada queda o banco reabre no último commit confirmado ou no que estava em andamento.</dd>
+            <dd class="dots" aria-hidden="true">.......... .......... .......... .......... .......... .......... .......... .......... .......... .......... .......... .......... .......... .......... .......... .......... .......... .......... .......... .......... .......... .......... .........</dd>
+          </div>
+          <div>
+            <dt>146 de 146</dt>
+            <dd>pontos de escrita de uma carga de SQL, com queda também durante a recuperação.</dd>
+            <dd class="dots" aria-hidden="true">.......... .......... .......... .......... .......... .......... .......... .......... .......... .......... .......... .......... .......... .......... ......</dd>
+          </div>
+          <div>
+            <dt>20 quedas</dt>
+            <dd>com <code>kill&nbsp;-9</code> enquanto três clientes gravavam pelo servidor: nenhuma transação confirmada se perdeu nem apareceu pela metade.</dd>
+            <dd class="dots" aria-hidden="true">.......... ..........</dd>
+          </div>
+          <div>
+            <dt>16 mil</dt>
+            <dd>instruções geradas por semente, sem divergência do SQLite 3.55.0 dentro do subconjunto comparado.</dd>
+          </div>
+        </dl>
+      </section>
 
-    <hr class="picote">
-    <section class="largura comecar" id="comecar" aria-labelledby="comecar-titulo">
-      <div>
-        <h2 id="comecar-titulo">Começar</h2>
-        <p>Precisa só de Rust 1.89 ou mais novo, em macOS ou Linux.</p>
-        <figure class="listagem quebra">
-          <figcaption>Baixar, instalar e abrir um banco</figcaption>
-          <pre class="papel" tabindex="0" aria-label="Comandos para começar"><b>git clone https://github.com/edsuuu/pagebase
+      <section class="sheet paper" id="comecar" aria-labelledby="comecar-titulo">
+        <div class="title">
+          <h2 id="comecar-titulo">Começar</h2>
+          <p>Folha 5 de 5</p>
+        </div>
+        <div class="start">
+          <div>
+            <p>Precisa só de Rust 1.89 ou mais novo, em macOS ou Linux.</p>
+            <figure class="leaf">
+              <figcaption>Baixar, instalar e abrir um banco</figcaption>
+              <pre><b>git clone https://github.com/edsuuu/<wbr>pagebase
 cd pagebase
-cargo install --path . --locked
+cargo install --path . <span class="flag">--locked</span>
 pagebase sql --dados ./meubanco</b></pre>
-        </figure>
-        <h3>Usar de outro programa</h3>
-        <p><code>pagebase servir --dados ./meubanco</code> atende em 127.0.0.1:4220 e fala o protocolo de consulta simples do PostgreSQL. <a href="https://github.com/edsuuu/pagebase#usar-de-outro-programa">Como conectar</a>.</p>
-      </div>
-      <div>
-        <h3>Antes de confiar dados a ele</h3>
-        <ul>
-          <li>Um processo por vez abre o banco, e há uma transação por vez.</li>
-          <li>O servidor não tem senha nem TLS; só escuta em loopback.</li>
-          <li>Não é para produção nem substitui o PostgreSQL ou o SQLite.</li>
-        </ul>
-        <p><a href="https://github.com/edsuuu/pagebase#limites-conhecidos">Todos os limites conhecidos</a></p>
-        <p>Para entender o código, siga o <a href="https://github.com/edsuuu/pagebase/blob/main/docs/leitura.md">roteiro de leitura</a>. Para contribuir, há <a href="https://github.com/edsuuu/pagebase/blob/main/docs/primeiras-tarefas.md">primeiras tarefas</a>.</p>
-      </div>
-    </section>
-  </main>
+            </figure>
+            <h3>Usar de outro programa</h3>
+            <p><code>pagebase servir --dados ./meubanco</code> atende em 127.0.0.1:4220 e fala o protocolo de consulta simples do PostgreSQL. <a href="https://github.com/edsuuu/pagebase#usar-de-outro-programa">Como conectar</a>.</p>
+          </div>
+          <div>
+            <h3>Antes de confiar dados a ele</h3>
+            <ul>
+              <li><span>Um processo por vez abre o banco, e há uma transação por vez.</span></li>
+              <li><span>O servidor não tem senha nem TLS; só escuta em loopback.</span></li>
+              <li><span>Não é para produção nem substitui o PostgreSQL ou o SQLite.</span></li>
+            </ul>
+            <p>Veja <a href="https://github.com/edsuuu/pagebase#limites-conhecidos">todos os limites conhecidos</a>.</p>
+            <p>Para entender o código, siga o <a href="https://github.com/edsuuu/pagebase/blob/main/docs/leitura.md">roteiro de leitura</a>. Para contribuir, há <a href="https://github.com/edsuuu/pagebase/blob/main/docs/primeiras-tarefas.md">primeiras tarefas</a>.</p>
+          </div>
+        </div>
+      </section>
+    </main>
 
-  <footer>
-    <div class="largura">Licença Apache-2.0. Letra IBM Plex Mono, licença <a href="fonts/IBMPlexMono-OFL.txt">SIL OFL</a>.</div>
-  </footer>
+    <footer class="paper totals">
+      <dl aria-label="Totais da listagem">
+        <div><dt>Quedas na escrita das páginas</dt><dd>229 de 229</dd></div>
+        <div><dt>Quedas na carga de SQL</dt><dd>146 de 146</dd></div>
+        <div><dt>Quedas com kill&nbsp;-9</dt><dd>20 de 20</dd></div>
+        <div><dt>Instruções iguais às do SQLite</dt><dd>16 mil</dd></div>
+      </dl>
+      <p>Licença Apache-2.0. Letra IBM Plex Mono, licença <a href="fonts/IBMPlexMono-OFL.txt">SIL OFL</a>.</p>
+    </footer>
+  </div>
 
-  <script>
-    // Sem JavaScript a página já vem com a leitura de parafuso-0423 impressa.
-    const niveis = [...document.querySelectorAll('.nivel')];
-    const chaves = [...niveis[2].querySelectorAll('li:not(.borda)')];
-    const miniaturas = [...document.querySelectorAll('#tira i')];
-    const folhas = [...niveis[2].querySelectorAll('.pagina')];
-    const controle = document.getElementById('posicao');
-    const total = document.querySelectorAll('.pagina').length;
-    const linhas = new Map(niveis.flatMap((nivel) => [...nivel.querySelectorAll('li')].map((linha, ordem) => [linha, ordem])));
-
-    function mostrar(posicao) {
-      // Da folha para a raiz: cada página é o filho de uma linha do nível de cima.
-      const lidas = [chaves[posicao - 1]];
-      while (lidas.length < niveis.length) {
-        const pagina = lidas[0].parentElement.dataset.pagina;
-        lidas.unshift(document.querySelector(`[data-filho="${pagina}"]`));
-      }
-      document.querySelectorAll('.nivel .lida, .tira .lida').forEach((marca) => marca.classList.remove('lida'));
-      const paginas = lidas.map((linha, ordem) => {
-        const { pagina, cheia } = linha.parentElement.dataset;
-        const quantas = linha.parentElement.children.length - 1;
-        linha.classList.add('lida');
-        niveis[ordem].querySelector('.formulario').style.setProperty('--avanco', linhas.get(linha));
-        niveis[ordem].querySelector('.numero').textContent = `p. ${pagina}`;
-        niveis[ordem].querySelector('small').textContent = `${quantas} ${ordem < 2 ? 'filhos' : 'chaves'}, ${cheia}% ocupada`;
-        return pagina;
-      });
-      miniaturas[folhas.indexOf(lidas[2].parentElement)].classList.add('lida');
-
-      const chave = lidas[2].textContent;
-      const id = String(Number(chave.split('-')[1]));
-      const largura = Math.max(id.length, 2);
-      document.getElementById('consulta').firstChild.textContent =
-        `pagebase> SELECT id FROM estoque\n     ...> WHERE ficha BETWEEN\n     ...> '${chave} '\n     ...> AND '${chave}!';`;
-      document.getElementById('consulta').childNodes[1].textContent =
-        `\n id\n${'-'.repeat(largura + 2)}\n ${id.padStart(largura)}\n(1 linha)\n\n`;
-      document.getElementById('chave').textContent = chave;
-      document.getElementById('total').textContent = `Páginas lidas: ${paginas.join(', ')}. São 3, de ${total} do índice.`;
-      controle.setAttribute('aria-valuetext', chave);
-    }
-
-    if (matchMedia('(prefers-color-scheme: dark)').matches) {
-      document.querySelector('video').poster = 'midia/print-recuperacao-escuro.png';
-    }
-
-    controle.hidden = false;
-    controle.addEventListener('input', () => mostrar(Number(controle.value)));
-    miniaturas.forEach((miniatura, ordem) => miniatura.addEventListener('click', () => {
-      controle.value = chaves.indexOf(folhas[ordem].children[1]) + 1;
-      mostrar(Number(controle.value));
-    }));
-    // Na chegada, o papel parte do começo e avança na ordem da leitura: raiz, página interna, folha.
-    const formularios = document.querySelectorAll('.formulario');
-    formularios.forEach((formulario) => formulario.style.setProperty('--avanco', 0));
-    document.body.getBoundingClientRect();
-    mostrar(Number(controle.value));
-  </script>
+  <script src="page.js"></script>
 </body>
 </html>

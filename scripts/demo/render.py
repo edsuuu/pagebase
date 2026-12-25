@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Desenha a gravação do terminal como listagem em formulário contínuo e tira os prints do vídeo.
 
-    render.py SAIDA.cast PASTA    # grava demo.mp4 e print-{prompt,queda,recuperacao}.png, e os mesmos com -escuro
+    render.py SAIDA.cast PASTA    # grava demo.mp4 e print-{prompt,crash,recovery}.png, e os mesmos com -dark
 
 Precisa do ffmpeg com o filtro `ass` (libass) e, no macOS, usa a fonte Menlo do sistema.
 """
@@ -13,17 +13,17 @@ import tempfile
 from pathlib import Path
 
 # As telas que viram print, no último estado antes da limpeza seguinte. A quarta fica só no vídeo.
-PRINTS = {0: "prompt", 1: "queda", 2: "recuperacao"}
+PRINTS = {0: "prompt", 1: "crash", 2: "recovery"}
 # A tela da queda só tem dez linhas: o resto do papel sai do print. A altura está também em site/index.html.
-PRINT_HEIGHTS = {"queda": 336}
+PRINT_HEIGHTS = {"crash": 336}
 PROMPTS = ("$ ", "pagebase> ", "     ...> ")
-# As cores são as de site/style.css, nos dois temas.
+# As cores são as de site/styles.css, nos dois temas.
 THEMES = {
     "": {
         "paper": "fcfdfa", "band": "dcefdd", "hole": "cbd8cd", "edge": "9aac9e",
         "text": "0f1920", "command": "125a2e", "comment": "475a4f",
     },
-    "-escuro": {
+    "-dark": {
         "paper": "0c130f", "band": "15251a", "hole": "050806", "edge": "3d5243",
         "text": "e6f0e6", "command": "a8dfb0", "comment": "a5b9a9",
     },
