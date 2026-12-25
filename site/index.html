@@ -163,14 +163,14 @@
           <div class="media print" style="--ratio: 336/1280">
             <a href="media/print-crash.png"><picture><source srcset="media/print-crash-dark.png" media="(prefers-color-scheme: dark)"><img src="media/print-crash.png" width="1280" height="336" loading="lazy" alt="Terminal: o pagebase sql grava uma carga de INSERT, leva kill -9 depois de 5 segundos e deixa 1553 commits confirmados no registro."></picture></a>
           </div>
-          <pre class="typed"><b>$ pagebase sql --dados ./meubanco -c 'CREATE TABLE evento (id INTEGER, nota TEXT)'</b>
+          <pre class="typed"><b>$ pagebase sql <span class="flag">--dados</span> ./meubanco <span class="flag">-c</span> 'CREATE TABLE evento (id INTEGER, nota TEXT)'</b>
 CREATE TABLE
 <b>$ seq 100000 | sed "s/.*/INSERT INTO evento VALUES (&amp;, 'pedido &amp;');/" &gt; carga.sql</b>
-<b>$ pagebase sql --dados ./meubanco &lt; carga.sql &gt; carga.log &amp;</b>
+<b>$ pagebase sql <span class="flag">--dados</span> ./meubanco &lt; carga.sql &gt; carga.log &amp;</b>
 <b>$ sleep 5</b>
-<b>$ kill -9 74151   # o pagebase que está gravando</b>
+<b>$ kill <span class="flag">-9</span> 74151   # o pagebase que está gravando</b>
 <i># commits que ele confirmou antes de morrer:</i>
-<b>$ grep -c '^INSERT 0 1' carga.log</b>
+<b>$ grep <span class="flag">-c</span> '^INSERT 0 1' carga.log</b>
 1553</pre>
         </figure>
         <div class="crash">
@@ -196,7 +196,7 @@ CREATE TABLE
             <details>
               <summary>Transcrição do vídeo</summary>
               <pre tabindex="0" role="region" aria-label="Transcrição do vídeo"><i># 1. SQL no terminal, sem servidor</i>
-<b>$ pagebase sql --dados ./meubanco</b>
+<b>$ pagebase sql <span class="flag">--dados</span> ./meubanco</b>
 pagebase 0.1.0 em ./meubanco. Cada instrução termina com ;. Para fechar: sair ou Ctrl+D.
 <b>pagebase&gt; CREATE TABLE cliente (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, cidade TEXT);</b>
 CREATE TABLE
@@ -223,18 +223,18 @@ ROLLBACK
 <b>pagebase&gt; sair</b>
 
 <i># 2. uma carga, e a queda no meio dela</i>
-<b>$ pagebase sql --dados ./meubanco -c 'CREATE TABLE evento (id INTEGER, nota TEXT)'</b>
+<b>$ pagebase sql <span class="flag">--dados</span> ./meubanco <span class="flag">-c</span> 'CREATE TABLE evento (id INTEGER, nota TEXT)'</b>
 CREATE TABLE
 <b>$ seq 100000 | sed "s/.*/INSERT INTO evento VALUES (&amp;, 'pedido &amp;');/" &gt; carga.sql</b>
-<b>$ pagebase sql --dados ./meubanco &lt; carga.sql &gt; carga.log &amp;</b>
+<b>$ pagebase sql <span class="flag">--dados</span> ./meubanco &lt; carga.sql &gt; carga.log &amp;</b>
 <b>$ sleep 5</b>
-<b>$ kill -9 74151   # o pagebase que está gravando</b>
+<b>$ kill <span class="flag">-9</span> 74151   # o pagebase que está gravando</b>
 <i># commits que ele confirmou antes de morrer:</i>
-<b>$ grep -c '^INSERT 0 1' carga.log</b>
+<b>$ grep <span class="flag">-c</span> '^INSERT 0 1' carga.log</b>
 1553
 
 <i># 3. o WAL que ficou no disco</i>
-<b>$ pagebase inspecionar --dados ./meubanco --wal | sed -n 1,9p</b>
+<b>$ pagebase inspecionar <span class="flag">--dados</span> ./meubanco <span class="flag">--wal</span> | sed <span class="flag">-n</span> 1,9p</b>
 leitura direta dos arquivos, sem trava e sem recuperação: um commit em andamento pode aparecer pela metade
 pagebase.wal: 2455544 bytes
 cabeçalho: mágica PAGEBWAL, versão do formato 1, sal d3c920870c472c56, crc confere
@@ -245,7 +245,7 @@ quadro  página  marca de commit  transação  estado
      2      14               15          3  íntegro
      3      14               15          4  íntegro
 <i># abrir de novo já recupera</i>
-<b>$ pagebase sql --dados ./meubanco -c 'SELECT COUNT(*) FROM evento'</b>
+<b>$ pagebase sql <span class="flag">--dados</span> ./meubanco <span class="flag">-c</span> 'SELECT COUNT(*) FROM evento'</b>
  count
 -------
   1554
@@ -253,10 +253,10 @@ quadro  página  marca de commit  transação  estado
 <i># confirmados: 1553, no banco: 1554</i>
 
 <i># 4. conferência do banco inteiro</i>
-<b>$ pagebase verificar --dados ./meubanco; echo "saída: $?"</b>
+<b>$ pagebase verificar <span class="flag">--dados</span> ./meubanco; echo "saída: $?"</b>
 banco íntegro: ./meubanco
 saída: 0
-<b>$ pagebase inspecionar --dados ./meubanco --wal</b>
+<b>$ pagebase inspecionar <span class="flag">--dados</span> ./meubanco <span class="flag">--wal</span></b>
 leitura direta dos arquivos, sem trava e sem recuperação: um commit em andamento pode aparecer pela metade
 pagebase.wal: 24 bytes
 cabeçalho: mágica PAGEBWAL, versão do formato 1, sal 38ed0061cda4ab41, crc confere
@@ -277,7 +277,7 @@ quadros: 0</pre>
             <div class="media print" style="--ratio: 840/1280">
             <a href="media/print-prompt.png"><picture><source srcset="media/print-prompt-dark.png" media="(prefers-color-scheme: dark)"><img src="media/print-prompt.png" width="1280" height="840" loading="lazy" alt="Terminal: no prompt do pagebase, cria a tabela cliente, insere três linhas, consulta duas, apaga tudo dentro de uma transação, desfaz com ROLLBACK, conta 3 linhas e sai."></picture></a>
           </div>
-          <pre class="typed"><b>$ pagebase sql --dados ./meubanco</b>
+          <pre class="typed"><b>$ pagebase sql <span class="flag">--dados</span> ./meubanco</b>
 pagebase 0.1.0 em ./meubanco. Cada instrução termina com ;. Para fechar: sair ou Ctrl+D.
 <b>pagebase&gt; CREATE TABLE cliente (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, cidade TEXT);</b>
 CREATE TABLE
@@ -366,8 +366,8 @@ pagebase: valor repetido no índice único "cliente_pkey" (23505)</pre>
               <figcaption>Baixar, instalar e abrir um banco</figcaption>
               <pre><b>git clone https://github.com/edsuuu/<wbr>pagebase
 cd pagebase
-cargo install --path . <span class="flag">--locked</span>
-pagebase sql --dados ./meubanco</b></pre>
+cargo install <span class="flag">--path</span> . <span class="flag">--locked</span>
+pagebase sql <span class="flag">--dados</span> ./meubanco</b></pre>
             </figure>
             <h3>Usar de outro programa</h3>
             <p><code>pagebase servir --dados ./meubanco</code> atende em 127.0.0.1:4220 e fala o protocolo de consulta simples do PostgreSQL. <a href="https://github.com/edsuuu/pagebase#usar-de-outro-programa">Como conectar</a>.</p>

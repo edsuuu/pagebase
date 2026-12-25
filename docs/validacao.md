@@ -131,7 +131,7 @@ OK: o Tab mandou 2 consulta(s) a pg_catalog, o prompt ficou em * e as duas linha
 
 ## Sessão gravada
 
-`scripts/demo/session.sh`, gravada por `record.py` e desenhada por `render.py` em `site/media/demo.mp4` (50,5 s, 1280x720) e nos três prints. A transcrição inteira está na página.
+`scripts/demo/session.sh`, gravada por `record.py` e desenhada por `render.py` em `site/media/demo.mp4` (61,1 s, 1280x840) e nos três prints. A transcrição inteira está na página.
 
 | Passo | Gravação publicada | Mesma sessão, nesta rodada |
 |---|---|---|
