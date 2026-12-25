@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pagebase: sistema de design</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../site/styles.css">
+  <style>
+    /* Só a arrumação desta página: os componentes vêm todos de site/styles.css. */
+    .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: var(--row); }
+    .swatches li::before { content: ""; display: block; height: calc(3 * var(--row)); outline: 2px solid var(--text); background: var(--c); }
+    .swatches span { display: block; }
+    .examples { display: grid; gap: calc(2 * var(--row)); margin-top: var(--row); }
+    .examples .level { --rows: 6; --before: 3; }
+    .examples .level::before { content: none; }
+    .sheet { min-height: 0; }
+    .first p + p { margin-top: var(--row); }
+    .title + p { margin-bottom: var(--row); }
+    .buttons { display: flex; flex-wrap: wrap; gap: var(--row); margin-top: var(--row); }
+    .masthead { min-height: calc(2 * var(--row)); align-items: center; box-shadow: 0 2px var(--text); }
+    .first { padding-top: 0; }
+    .first h2 { margin-top: var(--row); font-size: var(--size-title); line-height: calc(2 * var(--row)); }
+    .wires { margin-inline: 0; grid-template-columns: 1fr; gap: var(--row); max-width: 20rem; }
+    .wires .level::before { content: ""; }
+    @media (min-width: 64rem) {
+      .paper { padding-left: calc(var(--strip) + var(--gutter)); }
+      .examples:not(.wires) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .rail { position: static; width: auto; }
+      .rail ol { display: flex; position: static; margin-block: var(--row) calc(2 * var(--row)); }
+      .rail li { width: var(--rail); }
+      .rail span { top: 100%; left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="form">
+    <section class="sheet paper first">
+      <header class="masthead"><a href="../site/index.html">pagebase</a><h1>Sistema de design</h1><p>Folha 1 de 6</p></header>
+      <h2>Papel</h2>
+      <p>A página inteira é uma listagem em formulário contínuo. Tudo anda em uma pauta de 24 px (<code class="flag">--row</code>): uma linha de texto por linha da pauta, duas por faixa, um furo em cada. A tarja dos furos se destaca pelo pontilhado, e o picote separa uma folha da outra.</p>
+      <p>Os tokens e os componentes moram em <code>site/styles.css</code>. Troque o tema do sistema para ver o claro e o escuro.</p>
+    </section>
+
+    <section class="sheet paper">
+      <div class="title"><h2>Cores</h2><p>Folha 2 de 6</p></div>
+      <ul class="swatches">
+        <li style="--c: var(--background)"><code>--background</code><span>fundo, a faixa verde</span></li>
+        <li style="--c: var(--band)"><code>--band</code><span>faixa clara, tarja e folha impressa</span></li>
+        <li style="--c: var(--text)"><code>--text</code><span>texto e folha lida</span></li>
+        <li style="--c: var(--text-soft)"><code>--text-soft</code><span>texto suave, picote, borda de botão</span></li>
+        <li style="--c: var(--accent)"><code>--accent</code><span>link, comando, foco</span></li>
+        <li style="--c: var(--on-accent)"><code>--on-accent</code><span>texto sobre o destaque</span></li>
+        <li style="--c: var(--line)"><code>--line</code><span>divisória</span></li>
+        <li style="--c: var(--bar)"><code>--bar</code><span>ocupação de folha não lida</span></li>
+        <li style="--c: var(--hole)"><code>--hole</code><span>furo</span></li>
+        <li style="--c: var(--hole-edge)"><code>--hole-edge</code><span>borda do furo</span></li>
+      </ul>
+    </section>
+
+    <section class="sheet paper">
+      <div class="title"><h2>Letra</h2><p>Folha 3 de 6</p></div>
+      <p>IBM Plex Mono em tudo, pesos 400 e 500. Título de folha com 28 px, cabeçalho com 16 px em caixa alta, texto com 15 px e dado impresso com 14 px. Um <code>comando</code> no meio da frase vai em 500, e um <a href="#">link</a> vai sublinhado.</p>
+      <ul class="contents">
+        <li><a href="#"><span>Linha do índice, com o pontilhado até o número</span><b>folha 2</b></a></li>
+      </ul>
+    </section>
+
+    <section class="sheet paper">
+      <div class="title"><h2>Folhas da árvore</h2><p>Folha 4 de 6</p></div>
+      <p>Três estados. A lida fica em negativo, com a linha escolhida na mesma tinta do fio que sai dela. A que está na fila tem borda tracejada. A não lida é papel comum.</p>
+      <div class="examples">
+        <div class="level" data-state="read">
+          <p class="label"><b>Lida</b> <span class="number">p. 76</span><small>15 chaves, 59% ocupada</small><i class="gauge" style="--fill: 59%"></i></p>
+          <div class="window"><div class="roll" style="--feed: 3"><ol><li class="edge">página 76</li><li>parafuso-0409</li><li>parafuso-0416</li><li class="read">parafuso-0423</li><li>parafuso-0430</li><li>parafuso-0437</li></ol></div></div>
+        </div>
+        <div class="level" data-state="queued">
+          <p class="label"><b>Na fila</b> <span class="number">p. 76</span><small>na fila</small><i class="gauge" style="--fill: 59%"></i></p>
+          <div class="window"><div class="roll" style="--feed: 3"><ol><li class="edge">página 76</li><li>parafuso-0409</li><li>parafuso-0416</li><li class="read">parafuso-0423</li><li>parafuso-0430</li><li>parafuso-0437</li></ol></div></div>
+        </div>
+        <div class="level">
+          <p class="label"><b>Não lida</b> <span class="number">p. 75</span><small>2 chaves, 8% ocupada</small><i class="gauge" style="--fill: 8%"></i></p>
+          <div class="window"><div class="roll" style="--feed: 3"><ol><li class="edge">página 75</li><li>parafuso-0458</li><li>parafuso-0465</li><li class="edge">página 13</li><li>parafuso-0472</li><li>parafuso-0479</li></ol></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sheet paper">
+      <div class="title"><h2>Movimento</h2><p>Folha 5 de 6</p></div>
+      <p>Um só: a busca desce uma folha a cada 400 ms, e o fio até a próxima se traça em 200 ms (<code class="flag">--wire-time</code>). Com <code>prefers-reduced-motion</code>, tudo aparece lido de uma vez.</p>
+      <div class="buttons">
+        <button class="button" type="button" id="play">Repetir</button>
+        <button class="button" type="button" disabled>Desabilitado</button>
+      </div>
+      <div class="examples wires" id="demo">
+        <div class="level" data-state="read" data-linked style="--rows: 1; --before: 0"><p class="label"><b>Raiz</b> <span class="number">p. 4</span><small>3 filhos, 8% ocupada</small><i class="gauge" style="--fill: 8%"></i></p><div class="window"><div class="roll" style="--feed: 0"><ol><li class="read">&gt;= junta-0240 <span>p. 97</span></li></ol></div></div></div>
+        <div class="level" data-state="read" data-linked style="--rows: 1; --before: 0"><p class="label"><b>Página interna</b> <span class="number">p. 97</span><small>14 filhos, 56% ocupada</small><i class="gauge" style="--fill: 56%"></i></p><div class="window"><div class="roll" style="--feed: 0"><ol><li class="read">&gt;= parafuso-0353 <span>p. 76</span></li></ol></div></div></div>
+        <div class="level" data-state="read" data-linked style="--rows: 1; --before: 0"><p class="label"><b>Folha</b> <span class="number">p. 76</span><small>15 chaves, 59% ocupada</small><i class="gauge" style="--fill: 59%"></i></p><div class="window"><div class="roll" style="--feed: 0"><ol><li class="read">parafuso-0423</li></ol></div></div></div>
+      </div>
+    </section>
+
+    <section class="sheet paper">
+      <div class="title"><h2>Listagem e controles</h2><p>Folha 6 de 6</p></div>
+      <nav class="rail" aria-label="Exemplo do número na margem"><ol><li><a href="#" aria-current="true">1 <span>Folha atual</span></a></li><li><a href="#">2 <span>Outra folha</span></a></li></ol></nav>
+      <figure class="leaf">
+        <figcaption>SQL com a saída</figcaption>
+        <pre><b>pagebase&gt; SELECT nome FROM cliente WHERE id = 1;</b>
+ nome
+------
+ Ana
+(1 linha)
+<i># comentário em tinta suave</i></pre>
+      </figure>
+      <div class="search">
+        <div class="asked"><label for="example">Procurar <output>parafuso-0423</output></label></div>
+        <div class="occupancy">
+          <div class="bars" aria-hidden="true"><i style="--keys: 21; --fill: 83%"></i><i class="read" style="--keys: 15; --fill: 59%"></i><i style="--keys: 2; --fill: 8%"></i><i style="--keys: 14; --fill: 55%"></i><i style="--keys: 18; --fill: 71%"></i></div>
+          <input type="range" id="example" min="1" max="70" value="29">
+        </div>
+      </div>
+      <dl class="proofs"><div><dt>20 quedas</dt><dd>um ponto impresso por queda.</dd><dd class="dots" aria-hidden="true">.......... ..........</dd></div></dl>
+    </section>
+  </main>
+  <script>
+    const demo = [...document.querySelectorAll('#demo .level')];
+    document.getElementById('play').addEventListener('click', () => {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+
+        demo.forEach((level) => { level.dataset.state = 'queued'; level.removeAttribute('data-linked'); });
+        document.body.getBoundingClientRect();
+        demo[0].setAttribute('data-linked', '');
+        demo.forEach((level, order) => setTimeout(() => {
+            level.dataset.state = 'read';
+            demo[order + 1]?.setAttribute('data-linked', '');
+        }, (order + 1) * 400));
+    });
+  </script>
+</body>
+</html>

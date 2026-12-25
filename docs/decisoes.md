@@ -358,3 +358,21 @@ O projeto passou a se chamar `pagebase`, sempre em minúsculas: crate, bibliotec
 - **Página: cada nível da árvore é um formulário contínuo e cada página, uma folha.** O controle anda na ordem das chaves, e a largura de cada miniatura é a quantidade de chaves dela: a bolinha fica embaixo da folha que está sendo lida.
 - **IBM Plex Mono em títulos e listagens**, copiada de outro projeto desta máquina, com a licença OFL ao lado. Nada foi baixado.
 - **Vídeo e prints existem nos dois temas**, desenhados da mesma gravação com as cores da página.
+
+## Página em formulário contínuo, 2026-12-25
+
+O dono pediu que cada projeto tivesse um design próprio. A direção nova está na ficha do programa: o papel, que ficava preso em caixinhas dentro de uma página branca, virou a página inteira.
+
+- **Título de 16 px, na linha de cabeçalho da listagem.** O maior elemento da tela é a escada de folhas. Saíram o título de 84 px, o menu do alto e a fonte do sistema no texto.
+- **O menu virou número de folha na margem**, com o nome ao passar o mouse ou focar. No celular não há margem para ele: o índice pontilhado da primeira folha leva às outras.
+- **Dado impresso em 14 px, e não nos 15 da ficha.** Com 15, `>= rolamento-0664  p. 111` ficava justo na folha em 1344 px.
+- **`>=` no lugar de `≥`.** É como o SQL escreve, e o `≥` não era desenhado pela fonte da página.
+- **A busca não anda sozinha na chegada.** A página abre com a leitura pronta; mexer no controle ou apertar Repetir faz a busca descer. Assim não precisa de botão de pausar.
+- **Chave nova no meio da busca recomeça da raiz.** Quem arrasta vê a chave e a barra mudarem na hora, e a leitura acontece quando para.
+- **As miniaturas deixaram de ser clicáveis uma a uma.** O controle cobre a faixa inteira: clicar em uma folha leva a moldura até lá, e as setas andam de chave em chave.
+- **No celular, a sessão aparece em texto no lugar do print**, que ficaria com letra de 6 px. O texto é o mesmo da transcrição do vídeo.
+- **Um ponto impresso por queda**, como na saída do `cargo test -q`. As instruções comparadas com o SQLite não têm pontos: seriam 16 mil.
+- **Vídeo e prints não foram regravados.** São a mesma sessão, já desenhada neste papel; só o nome dos arquivos passou para o inglês.
+- **Nomes em inglês só no que foi mexido**: `site/media`, `styles.css`, `scripts/site-pages.py`, classes e marcadores. Os endereços das seções (`#queda`, `#comecar`) continuam em português, porque são rota.
+- **Os três roteiros em Python ficaram.** A regra do programa pede uma linguagem por projeto, mas trocá-los por Rust exige compilar, e esta rodada não compila o produto.
+- **O teste da página é em TypeScript, no Playwright**, em `qa/`, com o mesmo arranjo dos outros projetos.

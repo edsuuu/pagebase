@@ -1,0 +1,12 @@
+{
+  "name": "pagebase-qa",
+  "private": true,
+  "type": "module",
+  "description": "Teste da página de site/ e do design system no Chromium, no Firefox e no WebKit",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

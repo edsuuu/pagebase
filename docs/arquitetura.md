@@ -236,12 +236,14 @@ Falha de `sync` no commit tem caso próprio: com `LoseAll` a reabertura mostra o
 
 ## Página do projeto (`site/`)
 
-HTML e CSS sem build, sem script nem fonte carregados de terceiros. Um script pequeno e em linha move a figura; sem ele o conteúdo continua inteiro.
+HTML, CSS e um script pequeno (`page.js`), sem build e sem nada de terceiros. Sem JavaScript, a leitura de `parafuso-0423` já vem impressa e o conteúdo continua inteiro.
 
-**Direção** (padrão de design do programa): papel de formulário contínuo, com faixas verdes de três linhas, furos na margem e tinta quase preta. No escuro, o verde do papel vira a cor de destaque. A primeira dobra é o próprio produto: um índice de verdade do pagebase, com cada nível da árvore impresso em um formulário e cada página em uma folha. Procurar uma chave faz o papel avançar até a linha lida, da raiz para a folha.
+**Direção**: a página inteira é uma listagem em papel de formulário contínuo. Furos nas duas margens (no celular, só na esquerda), faixas verdes e claras alternadas, picote entre as cinco folhas e o número de cada uma na margem. O título é a linha de cabeçalho da listagem. A primeira folha é o próprio produto: um índice de verdade, com a consulta, a raiz, a página interna e a folha em escada, e um fio que sai da linha lida e chega à página que ela aponta.
 
-- **Folhas**: `scripts/site-folhas.py` cria o banco, lê as páginas com `pagebase inspecionar` e escreve as listagens em `site/index.html`. Refazer depois de mudar o formato ou o `inspecionar`.
-- **Tokens e componentes**: no topo de `site/style.css`, mostrados isolados em `docs/design/sistema.html`.
-- **Tipos**: títulos e listagens em IBM Plex Mono 400 e 500 (SIL OFL, `site/fonts/` com a licença); texto corrido na fonte do sistema.
+- **Pauta**: tudo anda em linhas de 24 px (`--row`): uma linha de texto por linha, duas por faixa, um furo em cada. O cabeçalho da folha da árvore tem três linhas e a linha lida é a quarta da janela; por isso cada folha desce cinco linhas e o fio sai reto.
+- **Folhas**: `scripts/site-pages.py` cria o banco, lê as páginas com `pagebase inspecionar` e escreve as listagens em `site/index.html`. Refazer depois de mudar o formato ou o `inspecionar`.
+- **Tokens e componentes**: em `site/styles.css`, mostrados funcionando em `docs/design-system.html`, que usa o mesmo arquivo.
+- **Tipos**: IBM Plex Mono 400 e 500 em tudo (SIL OFL, `site/fonts/` com a licença): 28 px no título de folha, 16 no cabeçalho, 15 no texto e 14 no dado impresso.
 - **Tema**: claro e escuro por `prefers-color-scheme`, com vídeo e prints em cada um.
-- **Movimento**: só o avanço do papel, na ordem em que o banco lê os níveis, desligado com `prefers-reduced-motion`.
+- **Movimento**: a busca lê uma folha a cada 400 ms e o fio até a próxima se traça em 200. Com `prefers-reduced-motion`, aparece lido de uma vez.
+- **Teste**: `qa/page.spec.ts`, no Playwright, no Chromium, no Firefox e no WebKit. É a única parte do repositório que usa Node.

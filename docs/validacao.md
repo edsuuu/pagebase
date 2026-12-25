@@ -1,5 +1,20 @@
 # Validação
 
+## Rodada da página em formulário contínuo
+
+Em 25/12/2026, macOS 27.2 ARM64. Só a página, o design system e os testes de tela mudaram: nada em `src/` nem em `tests/`, e o produto não foi recompilado.
+
+| O que | Resultado |
+|---|---|
+| `npx playwright test --workers=1`, em `qa/` | 303 testes passaram no Chromium, no Firefox e no WebKit: 320, 375, 768, 1024, 1440 e 1920 px, claro e escuro, com e sem movimento, e onze tamanhos entre eles |
+| O que cada tela confere | Rolagem lateral, texto cortado, sobreposto ou coberto, palavra partida, linha pela metade na janela, imagem quebrada, console, alvo de 24 px (44 no celular), contraste de 4,5:1 nas duas faixas e de 3:1 no traço |
+| `WIDE_FONT=Verdana npx playwright test --project=chromium` | 100 passaram e 1 foi pulado de propósito: a página aguenta outra letra no lugar da IBM Plex Mono |
+| As 900 posições do controle | Em 375 e 1440 px, todas ligam raiz, página interna e folha certas, e a consulta não muda de altura |
+| `python3 scripts/site-pages.py`, com o binário que já estava compilado | 62 páginas, 900 chaves, caminho 4, 97, 76, e o mesmo arquivo ao repetir |
+| Teste do cinza | A primeira dobra em 480 px e sem cor, ao lado das 17 da foto de 24/12: não repete nenhuma. Juízo de quem desenhou; falta o de quem revisa |
+
+Não testado: o CI com o trabalho novo da página (não houve push), Linux, leitor de tela e aparelho de verdade. O vídeo não foi tocado nesta rodada: só mudou o nome do arquivo.
+
 ## Rodada do nome novo e do comando próprio
 
 Em 23/12/2026, macOS 27.2 ARM64, Rust 1.97.1, depois da troca do nome, do prompt e da página. O que está abaixo desta seção é da rodada anterior; os comandos aparecem com o nome novo e a página e a gravação descritas aqui substituem as de lá.
@@ -13,7 +28,7 @@ Em 23/12/2026, macOS 27.2 ARM64, Rust 1.97.1, depois da troca do nome, do prompt
 | "Usar de outro programa" | `pagebase servir` atendeu o `psql` 18; `pagebase verificar` ao mesmo tempo recusou e mandou fechar o outro processo |
 | Prompt | `cargo test --test cli`: abertura, prompt, continuação, erro que não encerra, `sair`, Ctrl+D e entrada por pipe sem mudança |
 | Gravação | 1553 commits confirmados, `kill -9`, 596 quadros no WAL, 1554 linhas ao abrir de novo, `verificar` com saída 0 e 0 quadros |
-| Folhas da página | `python3 scripts/site-folhas.py` duas vezes deu o mesmo arquivo: 62 páginas, 900 chaves. As 900 posições do controle, conferidas uma a uma no navegador, ligam raiz, página interna e folha certas |
+| Folhas da página | `python3 scripts/site-pages.py` duas vezes deu o mesmo arquivo: 62 páginas, 900 chaves. As 900 posições do controle, conferidas uma a uma no navegador, ligam raiz, página interna e folha certas |
 | 375, 768 e 1440 px, claro e escuro | Sem rolagem horizontal e console sem erro, em Chrome sem janela; também em 1024, 1280 e 1920 px no claro |
 | Menor contraste de texto | 6,13 no claro e 7,71 no escuro, em todos os textos, contando a faixa e o papel como fundo |
 | Teclado | O Tab passa por links, controle, listagens, vídeo e prints, com foco visível; a seta move o controle e as três folhas |
@@ -116,7 +131,7 @@ OK: o Tab mandou 2 consulta(s) a pg_catalog, o prompt ficou em * e as duas linha
 
 ## Sessão gravada
 
-`scripts/demo/session.sh`, gravada por `record.py` e desenhada por `render.py` em `site/midia/demo.mp4` (50,5 s, 1280x720) e nos três prints. A transcrição inteira está na página.
+`scripts/demo/session.sh`, gravada por `record.py` e desenhada por `render.py` em `site/media/demo.mp4` (61,1 s, 1280x840) e nos três prints. A transcrição inteira está na página.
 
 | Passo | Gravação publicada | Mesma sessão, nesta rodada |
 |---|---|---|

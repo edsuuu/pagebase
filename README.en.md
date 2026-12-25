@@ -8,6 +8,11 @@ A small relational database written in Rust (B+tree, WAL, transactions) that run
 
 Meant for learning how a database works and for small local projects. **Not for production.**
 
+<picture>
+  <source srcset="docs/evidencias/design/fold-1440-dark.jpg" media="(prefers-color-scheme: dark)">
+  <img src="docs/evidencias/design/fold-1440-light.jpg" alt="pagebase page: a listing on continuous form paper, with a key lookup going from the root of the index down to its leaf">
+</picture>
+
 [Versão em português](README.md), which is the complete one.
 
 ## Quick start
