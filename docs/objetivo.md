@@ -103,7 +103,7 @@ Cada um é sim ou não. O comando de prova roda na pasta do projeto; os que comp
 - Transação e ordenação cabem em memória.
 - Teto de cerca de 300 commits por segundo neste Mac: cada commit custa um `F_FULLFSYNC`, medido em 2,98 ms no protótipo. Carga grande vai dentro de transação.
 - Queda de energia real não foi testada; é simulada pelo disco de teste. A garantia depende de o disco obedecer ao `sync`. A sincronização do diretório pai quando o diretório de dados é criado existe no código, mas o disco de teste não a enxerga.
-- macOS ARM64 testado localmente. Linux só é conferido no CI depois da publicação. Windows não é suportado.
+- macOS ARM64 testado localmente. Linux só é conferido no CI ([51821676926](https://github.com/edsuuu/pagebase/actions/runs/51821676926)). Windows não é suportado.
 - O formato do arquivo pode mudar antes da 1.0; versão diferente é recusada na abertura. Cópia de segurança: parar o servidor e copiar o diretório.
 
 ## Próximas versões
@@ -121,5 +121,4 @@ Replicação, particionamento, gatilhos, procedimentos, visões, janelas, JSON, 
 
 ## Depende de terceiros ou do dono
 
-- Publicar em `edsuuu/pagebase` e ligar o GitHub Pages: os times não fazem push.
 - Queda de energia real e Linux fora do CI não cabem nesta máquina (Docker parado).

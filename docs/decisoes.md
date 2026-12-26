@@ -1,5 +1,7 @@
 # pagebase: decisões
 
+> **Nota de 26/12/2026.** Cada entrada vale para a data dela. O que elas dizem não ter rodado por falta de publicação já rodou: CI em Linux e macOS ([51821676926](https://github.com/edsuuu/pagebase/actions/runs/51821676926)) e Pages ([51821676817](https://github.com/edsuuu/pagebase/actions/runs/51821676817)). O estado atual está em [validacao.md](validacao.md).
+
 Decisões tomadas sem o dono, com o que foi executado para apoiar cada uma. As de arquitetura estão em `docs/arquitetura.md`.
 
 ## Planejamento, 2026-12-22
