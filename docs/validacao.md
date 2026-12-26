@@ -13,7 +13,7 @@ Em 25/12/2026, macOS 27.2 ARM64. Só a página, o design system e os testes de t
 | `python3 scripts/site-pages.py`, com o binário que já estava compilado | 62 páginas, 900 chaves, caminho 4, 97, 76, e o mesmo arquivo ao repetir |
 | Teste do cinza | A primeira dobra em 480 px e sem cor, ao lado das 17 da foto de 24/12: não repete nenhuma. Juízo de quem desenhou; falta o de quem revisa |
 
-Não testado: o CI com o trabalho novo da página (não houve push), Linux, leitor de tela e aparelho de verdade. O vídeo não foi tocado nesta rodada: só mudou o nome do arquivo.
+O CI com o trabalho novo da página passou depois, na execução [51821676926](https://github.com/edsuuu/pagebase/actions/runs/51821676926): 303 testes da página no Ubuntu, nos três motores. Não testado: leitor de tela e aparelho de verdade. O vídeo não foi tocado nesta rodada: só mudou o nome do arquivo.
 
 ## Rodada do nome novo e do comando próprio
 
@@ -35,7 +35,7 @@ Em 23/12/2026, macOS 27.2 ARM64, Rust 1.97.1, depois da troca do nome, do prompt
 | Movimento reduzido e sem JavaScript | Nenhuma transição; sem JavaScript a leitura de `parafuso-0423` já vem impressa e só o controle some |
 | Vídeo | Toca, e a busca foi até os 40 s; 61 s, 1280x840, um arquivo por tema. Quadros a cada 4 s e os prints vistos um por um |
 
-Não testado nesta rodada: `git clone` do endereço novo, CI e Pages (não houve push), Linux, Safari, Firefox, leitor de tela, aparelho de verdade.
+O que faltava nesta rodada e passou depois: `git clone` do endereço novo, CI em Linux e macOS com o Firefox do Playwright ([51821676926](https://github.com/edsuuu/pagebase/actions/runs/51821676926)) e Pages ([51821676817](https://github.com/edsuuu/pagebase/actions/runs/51821676817)). Não testado: Safari, leitor de tela, aparelho de verdade.
 
 # Rodada anterior
 
@@ -49,7 +49,7 @@ Método: clone local em uma pasta temporária nova, README seguido do zero, `scr
 
 | Passo | Resultado | O que se viu |
 |---|---|---|
-| `git clone https://github.com/edsuuu/pagebase` | não testado | O GitHub responde `Repository not found`: ainda não foi publicado. Usado `git clone` da pasta local |
+| `git clone https://github.com/edsuuu/pagebase` | passou depois | Na rodada o repositório ainda não estava no GitHub, e o clone foi da pasta local. Em 26/12/2026 o `git clone` sem credencial trouxe o commit `61ab5d1`; os passos seguintes não foram refeitos a partir dele |
 | `cargo build --release` | passou | 7,6 s |
 | `./target/release/pagebase servir --dados ./meubanco` | passou | `pagebase escutando em 127.0.0.1:4220` |
 | `psql -h 127.0.0.1 -p 4220` | passou | Não está no `PATH` desta máquina; o caminho do Homebrew que o README dá funcionou |
@@ -62,7 +62,7 @@ Método: clone local em uma pasta temporária nova, README seguido do zero, `scr
 
 | # | Critério | Resultado | Comando e evidência |
 |---|---|---|---|
-| 1 | Primeiro uso pelo README | passou, menos o `git clone` do GitHub | Tabela acima; `end_to_end`: 10 testes |
+| 1 | Primeiro uso pelo README | passou | Tabela acima; `end_to_end`: 10 testes |
 | 2 | Subconjunto de SQL | passou | `sql_cases`: 5 testes. À mão, os blocos de `docs/sql.md` em sequência com `ON_ERROR_STOP`, saída 0; 24 construções fora da lista (`ALTER`, `UNION`, subconsulta, `CASE`, `CAST`, `RETURNING`, `WITH`...) deram erro com SQLSTATE e o servidor seguiu de pé. `1/0` deu `22012`; estouro, `22003`; `id = '5'`, `42883`; coluna fora do `GROUP BY`, `42803` |
 | 3 | `psql` 18 | passou | `psql`: 2 testes. À mão: `NULL` por último, contagens, `-c` com duas instruções em que a segunda falha e desfaz a primeira, `23505` com `VERBOSITY=verbose`, saída 1 no `-c` e 3 no `-f` com `ON_ERROR_STOP`. Modo interativo abaixo |
 | 4 | Driver `postgres` | passou | `server`: 12 testes, entre eles `postgres_crate_gets_0a000_from_the_extended_protocol_and_goes_on` |
@@ -78,7 +78,7 @@ Método: clone local em uma pasta temporária nova, README seguido do zero, `scr
 | 14 | Código legível por regra | passou | `scripts/check-readability.sh`: `leitura: regras cumpridas`. `src/` com 7633 linhas, maior arquivo 541 |
 | 15 | Roteiro e raio-x | passou | Todo arquivo de `src/` aparece em `docs/leitura.md`, sem link quebrado. 45 quadros no WAL com o servidor de pé, os mesmos 45 depois do `kill -9` e 0 depois de religar; 185424 bytes = 24 + 45 × 4120. Cabeçalho e CRC das 13 páginas conferidos por um leitor à parte, escrito a partir de `docs/formato.md`. `verificar` com o servidor de pé recusou e mandou pará-lo |
 | 16 | Sem pânico | passou | `robustness`: 1 milhão em `+`, 1 milhão em `OR`, 100 mil `JOIN` e 10 mil parênteses deram `54001`; 100000 mensagens aleatórias. À mão, `--escuta 0.0.0.0` recusado |
-| 17 | Repositório pronto para publicar | passou nos arquivos; CI não testado | Os 4 YAML carregam, arquivos presentes, `LICENSE` Apache, 10 primeiras tarefas, "Limites conhecidos" nos dois READMEs. CI e Pages nunca rodaram |
+| 17 | Repositório pronto para publicar | passou | Os 4 YAML carregam, arquivos presentes, `LICENSE` Apache, 10 primeiras tarefas, "Limites conhecidos" nos dois READMEs. CI em Ubuntu e macOS: [51821676926](https://github.com/edsuuu/pagebase/actions/runs/51821676926). Pages: [51821676817](https://github.com/edsuuu/pagebase/actions/runs/51821676817) |
 | 18 | Página | passou | Ver "Página" |
 
 ## Defeitos abertos
@@ -185,12 +185,11 @@ Em 23/12/2026, até o commit `062b34b`. Cada linha foi reproduzida antes de corr
 
 ## Não testado
 
-- `git clone` do GitHub, CI e Pages: não houve push.
 - Testes no Rust 1.89: o CI só confere que compila.
-- Safari, Firefox, leitor de tela e aparelho de verdade.
+- Safari, leitor de tela e aparelho de verdade. O Firefox é o do Playwright, no CI.
 - Queda de energia real; só a simulada.
 - `JOIN ... ON TRUE` grande o bastante para faltar memória.
 
 ## Depende do dono
 
-- Publicar o repositório a partir de um commit novo, só com a árvore atual, ligar o GitHub Pages e o relato privado de vulnerabilidade.
+- Nada para publicar: o repositório está público, com o GitHub Pages e o relato privado de vulnerabilidade ligados, conferidos em 26/12/2026.
